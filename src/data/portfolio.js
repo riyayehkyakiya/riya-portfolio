@@ -481,10 +481,10 @@ ORDER BY 1;`,
         heading: 'how i work',
         text: 'start with the user signal, size the opportunity with data, test small and fast, iterate with honesty.',
       },
-      {
-        heading: 'say hi about',
-        text: 'pm / ai-pm / product analyst roles, product teardowns, growth experiments, or your favorite playlist.',
-      },
     ],
+    sayHiNote: {
+      heading: 'say hi about',
+      text: 'pm / ai-pm / product analyst roles, product teardowns, growth experiments, or your favorite playlist.',
+    },
   },
 };

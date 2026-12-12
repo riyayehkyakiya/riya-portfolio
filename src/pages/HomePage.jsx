@@ -285,6 +285,18 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+
+          {aboutSection.sayHiNote && (
+            <div className="about-say-hi">
+              <a
+                href={`mailto:${site.email}`}
+                className="about-say-hi-heading"
+              >
+                {aboutSection.sayHiNote.heading}
+              </a>
+              <p className="about-say-hi-text">{aboutSection.sayHiNote.text}</p>
+            </div>
+          )}
         </div>
       </section>
     </main>

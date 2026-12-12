@@ -1528,7 +1528,7 @@ img {
 
 .about-highlights {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border: 1px solid var(--border);
 }
 
@@ -1554,6 +1554,36 @@ img {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.65;
+}
+
+.about-say-hi {
+  max-width: 680px;
+  margin: 36px auto 0;
+  text-align: center;
+}
+
+.about-say-hi-heading {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--terracotta);
+  margin: 0 0 8px 0;
+  border-bottom: 1.5px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.about-say-hi-heading:hover {
+  background-color: var(--yellow);
+  border-bottom-color: var(--terracotta);
+}
+
+.about-say-hi-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-muted);
 }
 
 /* ==========================================================================
