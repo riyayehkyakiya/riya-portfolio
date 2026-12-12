@@ -141,11 +141,59 @@ img {
 }
 
 .brand-star-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
   margin-top: -8px;
   flex-shrink: 0;
   animation: navStarWink 0.9s var(--ease-editorial) 0.35s both;
+}
+
+.brand-star-catcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-star-catcher.is-catching {
+  animation: brandStarCatch 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brand-star-burst {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--terracotta);
+  background: radial-gradient(circle, rgba(252, 229, 136, 0.65) 0%, rgba(252, 229, 136, 0) 70%);
+  pointer-events: none;
+  animation: brandStarBurst 0.48s ease-out forwards;
+}
+
+.brand-star-count {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -2px;
+  margin-top: -8px;
+  padding: 1px 6px;
+  border: 1px solid rgba(200, 90, 58, 0.45);
+  background-color: var(--yellow-soft);
+  color: var(--terracotta);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  animation: brandCountPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flying-doodle-star {
+  position: fixed;
+  z-index: 9999;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 3px 6px rgba(200, 90, 58, 0.22));
 }
 
 .brand-star {
@@ -158,6 +206,47 @@ img {
 .brand-name:hover .brand-star,
 .brand-star:hover {
   transform: rotate(360deg) scale(1.12);
+}
+
+@keyframes brandStarCatch {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  42% {
+    transform: scale(1.38) rotate(24deg);
+  }
+  72% {
+    transform: scale(0.92) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes brandStarBurst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes brandCountPop {
+  0% {
+    transform: scale(0.75) translateY(2px);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scale(1.16) translateY(-1px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes navStarWink {
