@@ -890,44 +890,96 @@ img {
 }
 
 /* ==========================================================================
-   ABOUT SECTION (Narrative + Wireframe Polaroids + Currently Grid)
+   ABOUT SECTION (Narrative + Vertical Hover-Pause Polaroid Strip)
    ========================================================================== */
 .about-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
-  gap: clamp(32px, 5vw, 64px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.35fr) 310px;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
   margin-bottom: 56px;
 }
 
 .about-copy p {
-  margin: 0 0 18px 0;
+  margin: 0 0 20px 0;
   font-size: 14.5px;
-  line-height: 1.78;
+  line-height: 1.82;
 }
 
 .about-copy p:last-child {
   margin-bottom: 0;
 }
 
-.polaroid-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  padding-top: 8px;
+/* Vertical Polaroid film-strip: glides calmly upward, pauses smoothly on hover */
+.polaroid-marquee-window {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  padding: 0 18px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  );
+}
+
+.polaroid-marquee-track {
+  display: flex;
+  flex-direction: column;
+  animation: polaroidScrollY 34s linear infinite;
+  will-change: transform;
+}
+
+.polaroid-marquee-window:hover .polaroid-marquee-track,
+.polaroid-marquee-window:focus-within .polaroid-marquee-track {
+  animation-play-state: paused;
+}
+
+.polaroid-marquee-group {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding-bottom: 26px;
+}
+
+@keyframes polaroidScrollY {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-marquee-track {
+    animation: none;
+  }
+  .polaroid-marquee-window {
+    overflow-y: auto;
+  }
 }
 
 .polaroid-card {
   position: relative;
   background-color: var(--bg);
   border: 1px solid var(--border);
-  padding: 10px 10px 14px;
-  box-shadow: 4px 4px 0 var(--sand);
+  padding: 11px 11px 16px;
+  box-shadow: 5px 5px 0 var(--sand);
   transition: transform 0.3s var(--ease-editorial);
 }
 
 .polaroid-card:hover {
-  transform: rotate(0deg) translateY(-4px) !important;
+  transform: rotate(0deg) scale(1.02) !important;
 }
 
 .polaroid-tape {
@@ -1434,6 +1486,13 @@ img {
 
   .about-top {
     grid-template-columns: 1fr;
+  }
+
+  .polaroid-marquee-window {
+    width: 100%;
+    max-width: 310px;
+    height: 390px;
+    margin: 0 auto;
   }
 
   .case-banner {

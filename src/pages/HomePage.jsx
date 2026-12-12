@@ -216,30 +216,43 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="polaroid-strip">
-              {aboutSection.polaroids.map((card, idx) => (
-                <figure
-                  key={card.caption}
-                  className="polaroid-card"
-                  style={{ margin: 0, transform: `rotate(${card.tilt})` }}
-                >
-                  <span
-                    className={`polaroid-tape polaroid-tape--${card.tapeColor}`}
-                    aria-hidden="true"
-                  />
-                  <div className="polaroid-frame">
-                    {card.image ? (
-                      <img src={card.image} alt={card.caption} />
-                    ) : (
-                      <>
-                        <PolaroidSketch index={idx} />
-                        <span className="polaroid-tag">{card.tag}</span>
-                      </>
-                    )}
+            <div
+              className="polaroid-marquee-window"
+              aria-label="Personal photo strip — hover to pause"
+            >
+              <div className="polaroid-marquee-track">
+                {[0, 1].map((loopIdx) => (
+                  <div
+                    key={loopIdx}
+                    className="polaroid-marquee-group"
+                    aria-hidden={loopIdx === 1}
+                  >
+                    {aboutSection.polaroids.map((card, idx) => (
+                      <figure
+                        key={`${loopIdx}-${card.caption}`}
+                        className="polaroid-card"
+                        style={{ margin: 0, transform: `rotate(${card.tilt})` }}
+                      >
+                        <span
+                          className={`polaroid-tape polaroid-tape--${card.tapeColor}`}
+                          aria-hidden="true"
+                        />
+                        <div className="polaroid-frame">
+                          {card.image ? (
+                            <img src={card.image} alt={card.caption} loading="lazy" />
+                          ) : (
+                            <>
+                              <PolaroidSketch index={idx % 3} />
+                              <span className="polaroid-tag">{card.tag}</span>
+                            </>
+                          )}
+                        </div>
+                        <figcaption className="polaroid-caption">{card.caption}</figcaption>
+                      </figure>
+                    ))}
                   </div>
-                  <figcaption className="polaroid-caption">{card.caption}</figcaption>
-                </figure>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
