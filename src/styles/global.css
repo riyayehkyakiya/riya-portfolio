@@ -934,13 +934,15 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
+  gap: 10px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
 .work-card-order {
   font-weight: 500;
   color: var(--terracotta);
+  flex-shrink: 0;
 }
 
 .work-card-title-band {

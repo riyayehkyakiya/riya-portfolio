@@ -78,8 +78,8 @@ export const portfolioData = {
     {
       slug: 'aura-spotify',
       orderLabel: '01',
-      duration: '2026 · ai-pm',
-      title: 'aura — spotify',
+      duration: 'may – june 2026 · ideation',
+      title: 'spotify aura',
       cardRole: 'ai-pm · live interactive demo',
       /**
        * Card visual theme — stays strictly inside the white + terracotta + warm sand + pastel yellow palette:
@@ -180,7 +180,7 @@ export const portfolioData = {
     {
       slug: 'pixelpay-growth',
       orderLabel: '02',
-      duration: '9-week capstone · core pm',
+      duration: 'oct – dec 2026 · pm capstone',
       title: 'pixelpay growth',
       cardRole: 'core pm · experimentation · monetization',
       theme: 'sand',
