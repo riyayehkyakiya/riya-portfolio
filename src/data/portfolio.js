@@ -430,35 +430,31 @@ ORDER BY 1;`,
     title: 'about',
     subtitle: 'a little bit more about me :)',
     paragraphs: [
-      "hey! i'm riya—a curious product thinker who loves sitting at the intersection of user empathy, messy datasets, and thoughtful execution.",
-      "whether i'm dissecting a payment funnel in sql, sketching an ai discovery flow, or running growth experiments, i care most about shipping things that feel intuitive for users and measurable for the business.",
-      'edit these lines in src/data/portfolio.js to add your personal story—where you are based, what sparked your love for product & analytics, and what keeps you curious outside of work!',
+      "delhi-raised, lived in a few cities, and picked up a little something from each one along the way. i'm currently wrapping up my final semester of mechanical engineering at iit roorkee—and deliberately steering my way into product, business, and everything in between.",
+      "outside of work, you'll usually find me curating playlists for oddly specific moods, doodling in the margins, experimenting in the kitchen, or hunting down good coffee and new places to eat. i keep a running digital diary of places, people, and small moments—and have a habit of turning an ordinary day into a photo dump.",
+      "i'm the person who takes ownership very seriously, dresses up for any excuse (and occasionally invents one), and still overthinks a movie ending three days later. still learning, building things, and making the most of it all :)",
     ],
-    /**
-     * Swap in your own photos later by adding files to `public/`
-     * and setting `image: '/photo-1.jpg'`, etc.
-     */
     polaroids: [
       {
-        caption: 'brainstorming flows',
-        tag: '01 · craft',
+        caption: 'coffee + playlists',
+        tag: '01 · coffee',
         tilt: '-2.5deg',
         tapeColor: 'yellow',
-        image: '',
+        image: asset('/polaroid-coffee.jpg'),
       },
       {
-        caption: 'coffee + sql queries',
-        tag: '02 · data',
+        caption: 'manali snow',
+        tag: '02 · travel',
         tilt: '2deg',
         tapeColor: 'terracotta',
-        image: '',
+        image: asset('/polaroid-manali.jpg'),
       },
       {
-        caption: 'testing ai prototypes',
-        tag: '03 · curiosity',
+        caption: 'invented an occasion',
+        tag: '03 · dress up',
         tilt: '-1.5deg',
         tapeColor: 'sand',
-        image: '',
+        image: asset('/polaroid-dressup.jpg'),
       },
     ],
     highlights: [
