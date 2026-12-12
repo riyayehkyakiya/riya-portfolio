@@ -15,6 +15,8 @@
  * ============================================================================
  */
 
+const asset = (file) => `${import.meta.env.BASE_URL}${file.replace(/^\//, '')}`;
+
 export const portfolioData = {
   site: {
     name: 'riya nigam',
@@ -43,7 +45,7 @@ export const portfolioData = {
      * The site automatically converts it to crisp B&W and wraps it in your
      * chosen organic sticker outline (`yellow` or `terracotta`)!
      */
-    photoUrl: '/riya-cutout.png',
+    photoUrl: asset('/riya-cutout.png'),
     photoAlt: 'Riya Nigam cutout portrait',
     photoOutline: 'yellow', // 'yellow' (#FCE588) or 'terracotta' (#C85A3A)
     photoCaption: "that's me!",
@@ -52,10 +54,10 @@ export const portfolioData = {
      * or click/tap to flip immediately. Edit, reorder, or remove any entry here!
      */
     photos: [
-      { src: '/riya-cutout.png', caption: "that's me!", alt: 'Riya Nigam smiling portrait' },
-      { src: '/riya-cutout-3.png', caption: 'always curious', alt: 'Riya Nigam holding phone' },
-      { src: '/riya-cutout-4.png', caption: 'in pm mode', alt: 'Riya Nigam thoughtful pose' },
-      { src: '/riya-cutout-5.png', caption: 'hi there :)', alt: 'Riya Nigam warm close-up smile' },
+      { src: asset('/riya-cutout.png'), caption: "that's me!", alt: 'Riya Nigam smiling portrait' },
+      { src: asset('/riya-cutout-3.png'), caption: 'always curious', alt: 'Riya Nigam holding phone' },
+      { src: asset('/riya-cutout-4.png'), caption: 'in pm mode', alt: 'Riya Nigam thoughtful pose' },
+      { src: asset('/riya-cutout-5.png'), caption: 'hi there :)', alt: 'Riya Nigam warm close-up smile' },
     ],
     /**
      * Highlighted hero intro — `accent` can be 'yellow', 'terracotta', or null.
