@@ -892,12 +892,17 @@ img {
 /* ==========================================================================
    ABOUT SECTION (Narrative + Vertical Hover-Pause Polaroid Strip)
    ========================================================================== */
+#about-section .section-body {
+  padding-top: clamp(20px, 2.6vw, 32px);
+  padding-bottom: clamp(44px, 5vw, 64px);
+}
+
 .about-top {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) 310px;
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
-  margin-bottom: 56px;
+  margin-bottom: 44px;
 }
 
 .about-copy p {
@@ -919,15 +924,15 @@ img {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 9%,
-    #000 91%,
+    #000 4%,
+    #000 96%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 9%,
-    #000 91%,
+    #000 4%,
+    #000 96%,
     transparent 100%
   );
 }
