@@ -28,7 +28,7 @@ export const portfolioData = {
     footerNote: 'built from scratch :)',
     socials: [
       { label: 'linkedin', url: 'https://linkedin.com', placeholder: true },
-      { label: 'github', url: 'https://github.com', placeholder: true },
+      { label: 'github', url: 'https://github.com/riyayehkyakiya', placeholder: false },
     ],
   },
 
