@@ -27,11 +27,8 @@ export const portfolioData = {
      */
     resumeUrl: '',
     copyrightYear: '2026',
-    footerNote: 'built from scratch :)',
-    socials: [
-      { label: 'linkedin', url: 'https://linkedin.com', placeholder: true },
-      { label: 'github', url: 'https://github.com/riyayehkyakiya', placeholder: false },
-    ],
+    footerNote: 'fueled by coffee & good playlists :)',
+    socials: [],
   },
 
   hero: {
@@ -49,15 +46,8 @@ export const portfolioData = {
     photoAlt: 'Riya Nigam cutout portrait',
     photoOutline: 'yellow', // 'yellow' (#FCE588) or 'terracotta' (#C85A3A)
     photoCaption: "that's me!",
-    /**
-     * Interactive Hero Flipbook photos — hover to gently cycle through them,
-     * or click/tap to flip immediately. Edit, reorder, or remove any entry here!
-     */
     photos: [
       { src: asset('/riya-cutout.png'), caption: "that's me!", alt: 'Riya Nigam smiling portrait' },
-      { src: asset('/riya-cutout-3.png'), caption: 'always curious', alt: 'Riya Nigam holding phone' },
-      { src: asset('/riya-cutout-4.png'), caption: 'in pm mode', alt: 'Riya Nigam thoughtful pose' },
-      { src: asset('/riya-cutout-5.png'), caption: 'hi there :)', alt: 'Riya Nigam warm close-up smile' },
     ],
     /**
      * Highlighted hero intro — `accent` can be 'yellow', 'terracotta', or null.

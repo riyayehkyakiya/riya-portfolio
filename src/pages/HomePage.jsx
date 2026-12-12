@@ -65,11 +65,6 @@ export default function HomePage() {
           />
 
           <div className="hero-copy">
-            <div className="status-pill">
-              <span className="status-dot" aria-hidden="true" />
-              <span>{hero.statusPill}</span>
-            </div>
-
             <h1 className="hero-greeting">
               {greetingLead}{' '}
               <span className="hero-greeting-highlight">{greetingHighlight}</span>
@@ -108,6 +103,21 @@ export default function HomePage() {
               </a>
             </div>
           </div>
+        </div>
+
+        {/* Subtle editorial bottom-edge colophon bar */}
+        <div className="hero-bottom-bar">
+          <div className="hero-bottom-status">
+            <span className="status-dot" aria-hidden="true" />
+            <span>{hero.statusPill}</span>
+          </div>
+          <button
+            type="button"
+            className="hero-scroll-cue"
+            onClick={scrollToWork}
+          >
+            scroll ↓
+          </button>
         </div>
       </section>
 

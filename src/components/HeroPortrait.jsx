@@ -139,7 +139,7 @@ export default function HeroPortrait({
           </div>
         ) : null}
 
-        {/* Hand-drawn zine doodles that gently come alive on hover */}
+        {/* Hand-drawn zine doodles that draw themselves on & float on hover */}
         <svg
           className="portrait-doodle portrait-doodle--loop"
           viewBox="0 0 92 72"
@@ -147,6 +147,8 @@ export default function HeroPortrait({
           aria-hidden="true"
         >
           <path
+            className="doodle-draw doodle-draw--1"
+            pathLength="100"
             d="M8 58 C18 32, 34 34, 28 48 C22 60, 12 46, 28 28 C44 10, 56 18, 48 32 C42 42, 34 28, 52 14 C64 4, 78 12, 82 22"
             stroke={doodlePrimary}
             strokeWidth="3.2"
@@ -161,6 +163,8 @@ export default function HeroPortrait({
           aria-hidden="true"
         >
           <path
+            className="doodle-draw doodle-draw--3"
+            pathLength="100"
             d="M34 34 C34 28, 42 28, 42 35 C42 44, 28 46, 25 36 C21 24, 34 15, 46 21 C58 27, 58 46, 44 54 C30 62, 12 52, 12 34 C12 18, 26 8, 42 10"
             stroke={doodlePrimary}
             strokeWidth="3"
@@ -175,6 +179,8 @@ export default function HeroPortrait({
           aria-hidden="true"
         >
           <path
+            className="doodle-draw doodle-draw--2"
+            pathLength="100"
             d="M28 6 L28 50 M6 28 L50 28 M13 13 L43 43 M43 13 L13 43"
             stroke={doodleSecondary}
             strokeWidth="2.8"

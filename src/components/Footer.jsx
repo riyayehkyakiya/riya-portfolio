@@ -21,17 +21,6 @@ export default function Footer() {
         </div>
 
         <div className="footer-right">
-          {site.socials.map((item) => (
-            <a
-              key={item.label}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social"
-            >
-              {item.label}
-            </a>
-          ))}
           <span className="footer-meta">{site.footerNote}</span>
         </div>
       </div>
