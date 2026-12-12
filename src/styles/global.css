@@ -170,22 +170,6 @@ img {
   animation: brandStarBurst 0.48s ease-out forwards;
 }
 
-.brand-star-count {
-  display: inline-flex;
-  align-items: center;
-  margin-left: -2px;
-  margin-top: -8px;
-  padding: 1px 6px;
-  border: 1px solid rgba(200, 90, 58, 0.45);
-  background-color: var(--yellow-soft);
-  color: var(--terracotta);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.4;
-  animation: brandCountPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .flying-doodle-star {
   position: fixed;
   z-index: 9999;
@@ -231,21 +215,6 @@ img {
   100% {
     opacity: 0;
     transform: scale(1.75);
-  }
-}
-
-@keyframes brandCountPop {
-  0% {
-    transform: scale(0.75) translateY(2px);
-    opacity: 0.6;
-  }
-  60% {
-    transform: scale(1.16) translateY(-1px);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1) translateY(0);
-    opacity: 1;
   }
 }
 

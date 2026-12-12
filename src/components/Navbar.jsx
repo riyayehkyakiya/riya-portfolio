@@ -1,23 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { portfolioData } from '../data/portfolio';
-import { getTotalCollectedStars } from './CaseStudyRating';
 
 export default function Navbar() {
   const { site } = portfolioData;
   const [menuOpen, setMenuOpen] = useState(false);
   const [showResumeNotice, setShowResumeNotice] = useState(false);
-  const [collectedStars, setCollectedStars] = useState(() => getTotalCollectedStars());
   const [catchTick, setCatchTick] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onStarCatch = (e) => {
-      const nextTotal = e.detail?.total;
-      if (typeof nextTotal === 'number') {
-        setCollectedStars(nextTotal);
-      }
+    const onStarCatch = () => {
       setCatchTick((prev) => prev + 1);
     };
 
@@ -98,16 +92,6 @@ export default function Navbar() {
                 {catchTick > 0 && <span className="brand-star-burst" />}
               </span>
             </span>
-            {collectedStars > 0 && (
-              <span
-                key={`count-${collectedStars}`}
-                className="brand-star-count"
-                title={`${collectedStars} star${collectedStars === 1 ? '' : 's'} collected from your case study reviews`}
-                aria-label={`${collectedStars} stars collected`}
-              >
-                ×{collectedStars}
-              </span>
-            )}
           </Link>
 
           <nav className="nav-links" aria-label="Main navigation">
