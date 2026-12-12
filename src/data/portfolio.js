@@ -33,6 +33,7 @@ export const portfolioData = {
 
   hero: {
     statusPill: 'open to: pm · ai-pm · product analyst · growth',
+    wipNote: 'p.s. portfolio still in the making :)',
     greeting: "Hi, I'm Riya!",
     /**
      * PHOTO CUTOUT INSTRUCTIONS:
@@ -78,9 +79,10 @@ export const portfolioData = {
     {
       slug: 'aura-spotify',
       orderLabel: '01',
-      duration: 'may – june 2026 · ideation',
+      duration: 'may – jun 2026',
+      basis: 'ideation',
       title: 'spotify aura',
-      cardRole: 'ai-pm · live interactive demo',
+      cardRole: 'ai-pm · live prototype',
       /**
        * Card visual theme — stays strictly inside the white + terracotta + warm sand + pastel yellow palette:
        * 'terracotta' | 'sand' | 'yellow'
@@ -88,8 +90,8 @@ export const portfolioData = {
       theme: 'terracotta',
       accentHex: '#C85A3A',
       /**
-       * Optional: replace the built-in wireframe graphic with your own screenshot
-       * by placing an image in `public/` and setting e.g. `cardImage: '/aura-preview.png'`.
+       * Optional: replace the built-in preview with a static image in `public/`.
+       * Aura uses the live re-themed Deep Focus Recovery Arc screen component.
        */
       cardImage: '',
       cardVisualType: 'aura',
@@ -180,12 +182,13 @@ export const portfolioData = {
     {
       slug: 'pixelpay-growth',
       orderLabel: '02',
-      duration: 'oct – dec 2026 · pm capstone',
+      duration: 'oct – dec 2026',
+      basis: 'pm capstone',
       title: 'pixelpay growth',
-      cardRole: 'core pm · experimentation · monetization',
+      cardRole: 'core pm · experimentation',
       theme: 'sand',
       accentHex: '#C85A3A',
-      cardImage: '',
+      cardImage: asset('/cover-pixelpay.jpg'),
       cardVisualType: 'pixelpay',
       bannerRole: 'Core PM · Experimentation & Monetization',
       metadata: [
@@ -277,12 +280,13 @@ export const portfolioData = {
     {
       slug: 'analytics-project',
       orderLabel: '03',
-      duration: '2026 · analytics',
+      duration: 'tbd · 2026',
+      basis: 'wip · analytics',
       title: 'growth analytics',
-      cardRole: 'product analytics · sql · python · power bi',
+      cardRole: 'sql · python · power bi',
       theme: 'yellow',
       accentHex: '#B87A14',
-      cardImage: '',
+      cardImage: asset('/cover-analytics.jpg'),
       cardVisualType: 'analytics',
       bannerRole: 'Product Analytics & Growth · SQL + Python + Power BI',
       metadata: [

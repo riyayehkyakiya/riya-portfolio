@@ -4,67 +4,117 @@
  */
 export default function ProjectVisual({ type, image, alt }) {
   if (image) {
-    return <img src={image} alt={alt} />;
+    return (
+      <div className="work-card-photo-frame">
+        <img src={image} alt={alt} className="work-card-photo" loading="lazy" />
+      </div>
+    );
   }
 
   if (type === 'aura') {
     return (
-      <svg
-        viewBox="0 0 260 175"
-        width="100%"
-        height="175"
+      <div
+        className="aura-cover-screen"
         role="img"
-        aria-label="Aura Spotify AI-PM wireframe preview"
+        aria-label="Spotify Aura Deep Focus Recovery Arc screen re-themed in warm cream, terracotta, warm sand, and pastel yellow"
       >
-        {/* Outer phone / player wireframe */}
-        <rect
-          x="18"
-          y="10"
-          width="224"
-          height="155"
-          fill="#FFFFFF"
-          stroke="#111111"
-          strokeWidth="1.5"
-        />
-        {/* Top bar */}
-        <line x1="18" y1="34" x2="242" y2="34" stroke="#111111" strokeWidth="1.2" />
-        <circle cx="32" cy="22" r="4" fill="#C85A3A" stroke="#111111" strokeWidth="1" />
-        <rect x="44" y="18" width="64" height="8" fill="#FCE588" stroke="#111111" strokeWidth="1" />
-        <rect x="196" y="18" width="34" height="8" fill="#EBDCC8" stroke="#111111" strokeWidth="1" />
+        {/* Top Aura Session Bar */}
+        <div className="aura-cover-topbar">
+          <span className="aura-cover-chevron" aria-hidden="true">⌄</span>
+          <div className="aura-cover-session">
+            <span className="aura-cover-kicker">AURA SESSION</span>
+            <span className="aura-cover-arc-title">Deep Focus Recovery Arc</span>
+          </div>
+          <span className="aura-cover-dots" aria-hidden="true">•••</span>
+        </div>
 
-        {/* AI Mood Prompt Input Box */}
-        <rect x="30" y="46" width="200" height="28" fill="#FAF6EF" stroke="#111111" strokeWidth="1.2" />
-        <text x="38" y="64" fontFamily="IBM Plex Mono, monospace" fontSize="9.5" fill="#111111">
-          "rainy late-night focus..."
-        </text>
-        <circle cx="216" cy="60" r="6" fill="#C85A3A" />
+        {/* Luminous 3D Aura Orb (terracotta + pastel yellow theme) */}
+        <div className="aura-cover-orb-stage" aria-hidden="true">
+          <div className="aura-cover-orb-halo" />
+          <div className="aura-cover-orb" />
+        </div>
 
-        {/* Adaptive Mood Sliders */}
-        <text x="30" y="92" fontFamily="IBM Plex Mono, monospace" fontSize="8.5" fill="#4A4540">
-          ENERGY
-        </text>
-        <line x1="82" y1="89" x2="226" y2="89" stroke="#111111" strokeWidth="1.3" />
-        <rect x="134" y="83" width="12" height="12" fill="#FCE588" stroke="#111111" strokeWidth="1.2" />
+        {/* Phase + Now Playing Track Bar */}
+        <div className="aura-cover-track-wrap">
+          <div className="aura-cover-track-row">
+            <div className="aura-cover-track-info">
+              <span className="aura-cover-phase">✳ PHASE 2 OF 4 · ACTIVATE</span>
+              <div className="aura-cover-song-line">
+                <span className="aura-cover-song">Kerala</span>
+                <span className="aura-cover-artist">· Bonobo</span>
+              </div>
+            </div>
+            <div className="aura-cover-controls" aria-hidden="true">
+              <svg className="aura-cover-heart" viewBox="0 0 20 20" width="13" height="13" fill="none">
+                <path
+                  d="M10 16.5C10 16.5 3 12.1 3 7.2C3 5 4.7 3.5 6.8 3.5C8.1 3.5 9.3 4.2 10 5.3C10.7 4.2 11.9 3.5 13.2 3.5C15.3 3.5 17 5 17 7.2C17 12.1 10 16.5 10 16.5Z"
+                  stroke="#C85A3A"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="aura-cover-pause">
+                <span />
+                <span />
+              </span>
+            </div>
+          </div>
+          <div className="aura-cover-progress" aria-hidden="true">
+            <div className="aura-cover-progress-fill" />
+          </div>
+        </div>
 
-        <text x="30" y="112" fontFamily="IBM Plex Mono, monospace" fontSize="8.5" fill="#4A4540">
-          DISCOVERY
-        </text>
-        <line x1="82" y1="109" x2="226" y2="109" stroke="#111111" strokeWidth="1.3" />
-        <rect x="176" y="103" width="12" height="12" fill="#C85A3A" stroke="#111111" strokeWidth="1.2" />
+        {/* Emotional Arc Live Curve */}
+        <div className="aura-cover-arc-wrap">
+          <div className="aura-cover-arc-head">
+            <span className="aura-cover-arc-label">EMOTIONAL ARC</span>
+            <span className="aura-cover-arc-live">
+              <span className="aura-cover-live-dot" aria-hidden="true" />
+              adapting live
+            </span>
+          </div>
 
-        {/* Audio wave / generated queue bars */}
-        <rect x="30" y="126" width="200" height="28" fill="#EBDCC8" stroke="#111111" strokeWidth="1.2" />
-        <g stroke="#111111" strokeWidth="1.6" strokeLinecap="round">
-          <line x1="46" y1="145" x2="46" y2="135" />
-          <line x1="54" y1="148" x2="54" y2="132" />
-          <line x1="62" y1="144" x2="62" y2="136" />
-          <line x1="70" y1="149" x2="70" y2="131" />
-          <line x1="78" y1="145" x2="78" y2="135" />
-        </g>
-        <text x="94" y="143" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#111111">
-          AURA QUEUE · 18 TRACKS
-        </text>
-      </svg>
+          <svg
+            className="aura-cover-arc-svg"
+            viewBox="0 0 260 32"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="auraArcStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#E4B35B" />
+                <stop offset="40%" stopColor="#C85A3A" />
+                <stop offset="100%" stopColor="#D89B72" />
+              </linearGradient>
+              <linearGradient id="auraArcFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#C85A3A" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#FCE588" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="27" x2="260" y2="27" stroke="rgba(17,17,17,0.08)" strokeWidth="1" />
+            <path
+              d="M4 26 C26 24, 48 6, 86 6 C122 6, 146 21, 186 20 C216 19, 236 22, 256 21 L256 30 L4 30 Z"
+              fill="url(#auraArcFill)"
+            />
+            <path
+              d="M4 26 C26 24, 48 6, 86 6 C122 6, 146 21, 186 20 C216 19, 236 22, 256 21"
+              fill="none"
+              stroke="url(#auraArcStroke)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <circle cx="80" cy="6.5" r="5" fill="rgba(252, 229, 136, 0.7)" />
+            <circle cx="80" cy="6.5" r="2.7" fill="#C85A3A" stroke="#FAF6F0" strokeWidth="1.2" />
+          </svg>
+
+          <div className="aura-cover-arc-phases" aria-hidden="true">
+            <span>Settle</span>
+            <span className="is-active">Activate</span>
+            <span>Flow</span>
+            <span>Release</span>
+          </div>
+        </div>
+      </div>
     );
   }
 

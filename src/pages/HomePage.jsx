@@ -55,6 +55,13 @@ export default function HomePage() {
     <main>
       {/* HERO SECTION */}
       <section className="hero" aria-label="Introduction">
+        {hero.wipNote && (
+          <div className="hero-wip-corner">
+            <span className="hero-wip-spark" aria-hidden="true">✦</span>
+            <span>{hero.wipNote}</span>
+          </div>
+        )}
+
         <div className="hero-grid">
           <HeroPortrait
             photoUrl={hero.photoUrl}
@@ -147,8 +154,12 @@ export default function HomePage() {
                 />
                 <article className="work-card">
                   <div className="work-card-band work-card-meta">
-                    <span>{project.duration}</span>
-                    <span className="work-card-order">{project.orderLabel}</span>
+                    <span className="work-card-date">{project.duration}</span>
+                    {project.basis ? (
+                      <span className="work-card-basis">{project.basis}</span>
+                    ) : (
+                      <span className="work-card-order">{project.orderLabel}</span>
+                    )}
                   </div>
 
                   <div className="work-card-band work-card-title-band">
