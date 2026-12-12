@@ -17,7 +17,7 @@ const PERSONAS = [
   {
     id: 'focus',
     name: 'Focus Seekers',
-    who: 'Students & knowledge workers · 22–35',
+    who: 'Students & knowledge workers · Age 22–35',
     prompt: '“Exhausted, two deadlines left, and every vocal playlist breaks my concentration.”',
     pain: 'Needs cognitive regulation — sudden vocals or tempo spikes derail deep work.',
     normalNarration:
@@ -34,7 +34,7 @@ const PERSONAS = [
   {
     id: 'emotional',
     name: 'Emotional Listeners',
-    who: 'Expressive listeners · 18–30',
+    who: 'Expressive listeners · Age 18–30',
     prompt: '“Late-night calm — I don’t want upbeat pop yet, I want songs that actually get how tonight feels.”',
     pain: 'Processes feelings through music; needs lyrical resonance and familiar emotional anchors.',
     normalNarration:
@@ -51,7 +51,7 @@ const PERSONAS = [
   {
     id: 'recovery',
     name: 'Recovery Users',
-    who: 'Burnout, stress & anxiety · 25–40',
+    who: 'Burnout, stress & anxiety · Age 25–40',
     prompt: '“It’s 11pm after a brutal week — I need to decompress, not hunt through 20 playlists.”',
     pain: 'High cognitive & emotional exhaustion; needs gradual decompression, not a static playlist.',
     normalNarration:
