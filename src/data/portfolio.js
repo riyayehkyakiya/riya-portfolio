@@ -474,8 +474,8 @@ ORDER BY 1;`,
     ],
     highlights: [
       {
-        heading: 'currently exploring',
-        text: 'consumer ai interfaces, evaluation rubrics for llm features, and retention-first growth loops.',
+        heading: 'how i landed here',
+        text: 'started in graphic and ui/ux design, got curious about the data and decisions behind the pixels, and found my way into product.',
       },
       {
         heading: 'how i work',
