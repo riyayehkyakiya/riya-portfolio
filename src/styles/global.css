@@ -1568,7 +1568,7 @@ img {
   font-size: 24px;
   font-weight: 400;
   line-height: 1.1;
-  color: var(--terracotta);
+  color: var(--ink);
   margin: 0 0 8px 0;
   border-bottom: 1.5px solid transparent;
   transition: background-color 0.2s ease, border-color 0.2s ease;
