@@ -278,26 +278,6 @@ export default function PixelPayCaseStudy() {
 
       {/* Main Story Container */}
       <article className="case-container">
-        {/* Metadata Chips */}
-        <div className="case-meta-chips">
-          <div className="meta-chip">
-            <span className="meta-chip-label">ROLE</span>
-            <span>Product Manager (Capstone)</span>
-          </div>
-          <div className="meta-chip">
-            <span className="meta-chip-label">TIMELINE</span>
-            <span>9 Weeks (4 Phases)</span>
-          </div>
-          <div className="meta-chip">
-            <span className="meta-chip-label">SEGMENT</span>
-            <span>Tier-1 &amp; Tier-2 SMB Merchants</span>
-          </div>
-          <div className="meta-chip">
-            <span className="meta-chip-label">EVIDENCE KEY</span>
-            <span>Inline badges label targets vs. signals</span>
-          </div>
-        </div>
-
         {/* Methods Row */}
         <div className="case-methods-row">
           <span className="case-methods-label">Methods</span>

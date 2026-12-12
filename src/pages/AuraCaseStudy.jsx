@@ -273,33 +273,6 @@ export default function AuraCaseStudy() {
 
       {/* Main Story Container */}
       <article className="case-container">
-        {/* Metadata Chips */}
-        <div className="case-meta-chips">
-          <div className="meta-chip">
-            <span className="meta-chip-label">ROLE</span>
-            <span>AI Product Manager</span>
-          </div>
-          <div className="meta-chip">
-            <span className="meta-chip-label">TYPE</span>
-            <span>Open Project 2026 · 0→1 Concept</span>
-          </div>
-          <div className="meta-chip">
-            <span className="meta-chip-label">FOCUS</span>
-            <span>Gen-AI · Emotional Adaptation · Retention</span>
-          </div>
-          <div className="meta-chip">
-            <span className="meta-chip-label">PROTOTYPE</span>
-            <a
-              href={PROTOTYPE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ textDecoration: 'underline', color: 'var(--terracotta)' }}
-            >
-              vibe-adapt.vercel.app ↗
-            </a>
-          </div>
-        </div>
-
         {/* Methods Row */}
         <div className="case-methods-row">
           <span className="case-methods-label">Methods</span>

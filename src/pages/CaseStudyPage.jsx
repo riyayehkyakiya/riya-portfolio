@@ -113,16 +113,6 @@ export default function CaseStudyPage() {
 
       {/* Main Case Study Body */}
       <article className="case-container">
-        {/* Metadata Chips */}
-        <div className="case-meta-chips">
-          {project.metadata.map((chip) => (
-            <div key={chip.label} className="meta-chip">
-              <span className="meta-chip-label">{chip.label}</span>
-              <span>{chip.value}</span>
-            </div>
-          ))}
-        </div>
-
         {/* Summary Intro */}
         <p className="case-intro">
           {renderHighlightedText(project.introParagraph, project.highlightedPhrases)}
