@@ -454,7 +454,7 @@ ORDER BY 1;`,
         image: asset('/polaroid-pines.jpg'),
       },
       {
-        caption: 'invented an occasion',
+        caption: 'overdressed for a tuesday',
         tag: '05 · dress up',
         tilt: '-1.8deg',
         tapeColor: 'terracotta',
