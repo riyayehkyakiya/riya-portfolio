@@ -109,7 +109,7 @@ export default function Navbar() {
                     className="brand-star-shimmer-fall"
                     style={{ '--drift-x': `${burst.driftShift}px` }}
                   >
-                    {/* Tiny colorless needle-fine sparkles drifting gently downward */}
+                    {/* Tiny golden needle-fine sparkles drifting gently downward */}
                     <svg
                       className="shimmer-mote shimmer-mote--1"
                       viewBox="0 0 16 16"
@@ -120,7 +120,7 @@ export default function Navbar() {
                     >
                       <path
                         d="M8 1 L8.8 7.2 L15 8 L8.8 8.8 L8 15 L7.2 8.8 L1 8 L7.2 7.2 Z"
-                        fill="#B5AFA6"
+                        fill="#D4A037"
                       />
                     </svg>
                     <svg
@@ -133,7 +133,7 @@ export default function Navbar() {
                     >
                       <path
                         d="M8 1.5 L8.7 7.3 L14.5 8 L8.7 8.7 L8 14.5 L7.3 8.7 L1.5 8 L7.3 7.3 Z"
-                        fill="#A8A29A"
+                        fill="#C4902C"
                       />
                     </svg>
                     <svg
@@ -146,7 +146,7 @@ export default function Navbar() {
                     >
                       <path
                         d="M8 2 L8.6 7.4 L14 8 L8.6 8.6 L8 14 L7.4 8.6 L2 8 L7.4 7.4 Z"
-                        fill="#C4BFB6"
+                        fill="#E3B94E"
                       />
                     </svg>
                     <span className="shimmer-dot shimmer-dot--1" />
