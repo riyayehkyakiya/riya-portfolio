@@ -15,16 +15,16 @@ export default function Navbar() {
     let glowTimer = null;
     const onStarCatch = () => {
       const id = Date.now() + Math.random();
-      const rot = Math.floor(Math.random() * 360);
-      setSparkleBursts((prev) => [...prev.slice(-5), { id, rot }]);
+      const driftShift = Math.round((Math.random() - 0.5) * 10);
+      setSparkleBursts((prev) => [...prev.slice(-4), { id, driftShift }]);
       setIsGlowing(true);
 
       if (glowTimer) window.clearTimeout(glowTimer);
-      glowTimer = window.setTimeout(() => setIsGlowing(false), 950);
+      glowTimer = window.setTimeout(() => setIsGlowing(false), 700);
 
       window.setTimeout(() => {
         setSparkleBursts((prev) => prev.filter((b) => b.id !== id));
-      }, 1350);
+      }, 1500);
     };
 
     window.addEventListener('riya-star-catch', onStarCatch);
@@ -106,50 +106,52 @@ export default function Navbar() {
                 {sparkleBursts.map((burst) => (
                   <span
                     key={burst.id}
-                    className="brand-star-sparkles"
-                    style={{ '--burst-rot': `${burst.rot}deg` }}
+                    className="brand-star-shimmer-fall"
+                    style={{ '--drift-x': `${burst.driftShift}px` }}
                   >
+                    {/* Tiny colorless needle-fine sparkles drifting gently downward */}
                     <svg
-                      viewBox="0 0 64 64"
-                      width="52"
-                      height="52"
+                      className="shimmer-mote shimmer-mote--1"
+                      viewBox="0 0 16 16"
+                      width="10"
+                      height="10"
                       fill="none"
                       aria-hidden="true"
                     >
-                      {/* Delicate colorless needle-fine starlight glints & shimmer dust */}
-                      <g className="sparkle-item sparkle-item--1">
-                        <path
-                          d="M47 10 L47.9 14.1 L52 15 L47.9 15.9 L47 20 L46.1 15.9 L42 15 L46.1 14.1 Z"
-                          fill="#B8B2A8"
-                        />
-                        <circle cx="47" cy="15" r="0.9" fill="#FFFFFF" />
-                      </g>
-                      <g className="sparkle-item sparkle-item--2">
-                        <path
-                          d="M17 44 L17.7 47.3 L21 48 L17.7 48.7 L17 52 L16.3 48.7 L13 48 L16.3 47.3 Z"
-                          fill="#ACA69C"
-                        />
-                        <circle cx="17" cy="48" r="0.7" fill="#FFFFFF" />
-                      </g>
-                      <g className="sparkle-item sparkle-item--3">
-                        <path
-                          d="M52 37 L52.55 39.45 L55 40 L52.55 40.55 L52 43 L51.45 40.55 L49 40 L51.45 39.45 Z"
-                          fill="#C7C2B8"
-                        />
-                      </g>
-                      <g className="sparkle-item sparkle-item--4">
-                        <path
-                          d="M21 15 L21.45 17.05 L23.5 17.5 L21.45 17.95 L21 20 L20.55 17.95 L18.5 17.5 L20.55 17.05 Z"
-                          fill="#BDB8AE"
-                        />
-                      </g>
-                      {/* Fine shimmer pinpoints */}
-                      <circle className="sparkle-item sparkle-item--1" cx="35" cy="9" r="0.85" fill="#B8B2A8" />
-                      <circle className="sparkle-item sparkle-item--2" cx="44" cy="52" r="0.8" fill="#C4BFB6" />
-                      <circle className="sparkle-item sparkle-item--3" cx="11" cy="31" r="0.75" fill="#B8B2A8" />
-                      <circle className="sparkle-item sparkle-item--4" cx="55" cy="24" r="0.7" fill="#D1CCC3" />
-                      <circle className="sparkle-item sparkle-item--3" cx="29" cy="54" r="0.65" fill="#C4BFB6" />
+                      <path
+                        d="M8 1 L8.8 7.2 L15 8 L8.8 8.8 L8 15 L7.2 8.8 L1 8 L7.2 7.2 Z"
+                        fill="#B5AFA6"
+                      />
                     </svg>
+                    <svg
+                      className="shimmer-mote shimmer-mote--2"
+                      viewBox="0 0 16 16"
+                      width="8"
+                      height="8"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M8 1.5 L8.7 7.3 L14.5 8 L8.7 8.7 L8 14.5 L7.3 8.7 L1.5 8 L7.3 7.3 Z"
+                        fill="#A8A29A"
+                      />
+                    </svg>
+                    <svg
+                      className="shimmer-mote shimmer-mote--3"
+                      viewBox="0 0 16 16"
+                      width="7"
+                      height="7"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M8 2 L8.6 7.4 L14 8 L8.6 8.6 L8 14 L7.4 8.6 L2 8 L7.4 7.4 Z"
+                        fill="#C4BFB6"
+                      />
+                    </svg>
+                    <span className="shimmer-dot shimmer-dot--1" />
+                    <span className="shimmer-dot shimmer-dot--2" />
+                    <span className="shimmer-dot shimmer-dot--3" />
                   </span>
                 ))}
               </span>
