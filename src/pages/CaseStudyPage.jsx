@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { portfolioData } from '../data/portfolio';
-import ProjectVisual from '../components/ProjectVisual';
 import CaseStudyRating from '../components/CaseStudyRating';
 import PixelPayCaseStudy from './PixelPayCaseStudy';
 import AuraCaseStudy from './AuraCaseStudy';
+import '../styles/dossier.css';
 
 function renderHighlightedText(text, phrases = []) {
   if (!phrases.length) return text;
@@ -16,18 +16,25 @@ function renderHighlightedText(text, phrases = []) {
     const isMatch = phrases.some((p) => p.toLowerCase() === part.toLowerCase());
     if (!isMatch) return <span key={idx}>{part}</span>;
     return (
-      <span
-        key={idx}
-        className={
-          idx % 2 === 0
-            ? 'accent-underline accent-underline--terracotta'
-            : 'accent-underline accent-underline--yellow'
-        }
-      >
+      <span key={idx} className="dossier-hl">
         {part}
       </span>
     );
   });
+}
+
+function makeShortTabLabel(sec, idx) {
+  if (sec.tabLabel) return sec.tabLabel;
+  const clean = sec.heading.replace(/&amp;/g, '&').trim();
+  if (clean.length <= 22) return clean;
+  const words = clean.split(/\s+/);
+  let out = '';
+  for (const w of words) {
+    const candidate = out ? `${out} ${w}` : w;
+    if (candidate.length > 20) break;
+    out = candidate;
+  }
+  return out || `Chapter ${idx + 1}`;
 }
 
 export default function CaseStudyPage() {
@@ -41,21 +48,64 @@ export default function CaseStudyPage() {
     return <PixelPayCaseStudy />;
   }
 
-  const { projects } = portfolioData;
+  return <GenericDossierCaseStudy slug={slug} />;
+}
 
+function GenericDossierCaseStudy({ slug }) {
+  const { projects } = portfolioData;
   const currentIndex = projects.findIndex((p) => p.slug === slug);
   const project = projects[currentIndex];
 
+  const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const [slideDir, setSlideDir] = useState('next');
+  const activeTabRef = useRef(0);
+  const dossierRef = useRef(null);
+
+  const sections = project?.sections || [];
+
   useEffect(() => {
+    activeTabRef.current = 0;
+    setActiveTabIdx(0);
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
   }, [slug]);
 
+  useEffect(() => {
+    activeTabRef.current = activeTabIdx;
+  }, [activeTabIdx]);
+
+  const selectTab = (nextIdx, shouldScroll = true) => {
+    const currentIdx = activeTabRef.current;
+    if (nextIdx < 0 || nextIdx >= sections.length || nextIdx === currentIdx) return;
+    setSlideDir(nextIdx > currentIdx ? 'next' : 'prev');
+    activeTabRef.current = nextIdx;
+    setActiveTabIdx(nextIdx);
+    if (shouldScroll && dossierRef.current) {
+      const top = dossierRef.current.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const cur = activeTabRef.current;
+      if (e.key === 'ArrowRight' && cur < sections.length - 1) {
+        selectTab(cur + 1, true);
+      } else if (e.key === 'ArrowLeft' && cur > 0) {
+        selectTab(cur - 1, true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sections.length]);
+
   if (!project) {
     return (
-      <main className="case-page">
+      <main className="dossier-page">
         <div className="case-container" style={{ textAlign: 'center', padding: '120px 24px' }}>
           <h1 className="hero-greeting">case study not found</h1>
           <p style={{ marginBottom: 28 }}>
@@ -73,194 +123,237 @@ export default function CaseStudyPage() {
   }
 
   const nextProject = projects[(currentIndex + 1) % projects.length];
+  const tabs = sections.map((sec, idx) => ({
+    id: sec.id,
+    num: String(idx + 1).padStart(2, '0'),
+    label: makeShortTabLabel(sec, idx),
+  }));
+  const activeSection = sections[activeTabIdx] || sections[0];
+  const readMins = Math.max(2, sections.length);
 
   return (
-    <main className="case-page">
-      {/* Sub-header breadcrumb bar */}
-      <div className="case-back-bar">
-        <Link to="/" className="case-back-link">
-          ← back to all work
-        </Link>
-        <span>
-          case study {project.orderLabel} / 0{projects.length}
-        </span>
-      </div>
+    <main className="dossier-page">
+      {/* Medium-Inspired Minimalist Header */}
+      <header className="dossier-cover">
+        <div className="dossier-header-row">
+          <Link
+            to="/"
+            className="dossier-back-btn"
+            aria-label="Back to all work"
+            title="Back to all work"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+              <path
+                d="M15.5 4.5L8 12L15.5 19.5"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
 
-      {/* Horizontal Wireframe Header Banner */}
-      <header className="case-banner">
-        <div className="case-banner-cell">
-          <span style={{ fontSize: 12.5, color: 'var(--terracotta)' }}>
-            {project.duration}
-          </span>
-          <h1 className="case-banner-title">{project.title}</h1>
-        </div>
+          <div className="dossier-header-main">
+            <div className="dossier-methods-top" aria-label="Methods">
+              {project.methods.map((method) => (
+                <span key={method} className="dossier-mono-chip">
+                  {method}
+                </span>
+              ))}
+            </div>
 
-        <div className="case-banner-cell case-banner-visual">
-          <ProjectVisual
-            type={project.cardVisualType}
-            image={project.cardImage}
-            alt={`${project.title} preview`}
-          />
-        </div>
+            <h1 className="dossier-title">{project.title}</h1>
 
-        <div className="case-banner-cell">
-          <span style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginBottom: 6 }}>
-            SCOPE
-          </span>
-          <div className="case-banner-role">{project.bannerRole}</div>
+            <div className="dossier-meta-line">
+              <span>~{readMins} min read</span>
+              <span className="dossier-meta-dot" aria-hidden="true">·</span>
+              <span>{sections.length} chapters</span>
+              {project.basis && (
+                <>
+                  <span className="dossier-meta-dot" aria-hidden="true">·</span>
+                  <span>{project.basis}</span>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Methods Band (above the main case study breakdown) */}
-      <div className="case-methods-band">
-        <div className="case-methods-row">
-          <span className="case-methods-label">Methods</span>
-          {project.methods.map((method) => (
-            <span key={method} className="skill-tag">
-              {method}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Case Study Body */}
-      <article className="case-container">
-        {/* Summary Intro */}
-        <p className="case-intro">
-          {renderHighlightedText(project.introParagraph, project.highlightedPhrases)}
-        </p>
-
-        {/* 3 Key Highlights Band */}
-        {project.highlights && (
-          <div className="case-highlights-grid">
-            {project.highlights.map((item) => (
-              <div key={item.label} className="case-highlight-box">
-                <div className="case-highlight-val">{item.value}</div>
-                <div className="case-highlight-label">{item.label}</div>
-              </div>
-            ))}
+      {/* THE TABBED EDITORIAL DOSSIER */}
+      <section
+        ref={dossierRef}
+        className="dossier-shell"
+        aria-label={`${project.title} interactive dossier`}
+      >
+        <div className="dossier-tabs-row">
+          <div className="dossier-tabs" role="tablist" aria-label="Case study chapters">
+            {tabs.map((tab, idx) => {
+              const isActive = activeTabIdx === idx;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`dossier-tab ${isActive ? 'is-active' : ''}`}
+                  onClick={() => selectTab(idx, true)}
+                >
+                  <span className="dossier-tab-num">{tab.num}</span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        {/* Narrative Sections */}
-        {project.sections.map((section, idx) => {
-          const borderVariant =
-            idx % 3 === 1
-              ? 'case-section-body--yellow'
-              : idx % 3 === 2
-              ? 'case-section-body--sand'
-              : '';
+          <div className="dossier-progress-readout">
+            tab {activeTabIdx + 1} of {tabs.length}
+          </div>
+        </div>
 
-          return (
-            <section key={section.id} className="case-section">
-              <h2 className="case-section-heading">{section.heading}</h2>
-              <div className={`case-section-body ${borderVariant}`}>
-                {section.body.map((paragraph, pIdx) => (
-                  <p key={pIdx}>{paragraph}</p>
-                ))}
+        <article className="dossier-sheet" role="tabpanel">
+          {activeTabIdx > 0 && (
+            <button
+              type="button"
+              className="dossier-edge-zone dossier-edge-zone--left"
+              aria-label={`Previous chapter: ${tabs[activeTabIdx - 1].label}`}
+              title={`← Previous: ${tabs[activeTabIdx - 1].num} ${tabs[activeTabIdx - 1].label}`}
+              onClick={() => selectTab(activeTabIdx - 1, true)}
+            />
+          )}
+          {activeTabIdx < tabs.length - 1 && (
+            <button
+              type="button"
+              className="dossier-edge-zone dossier-edge-zone--right"
+              aria-label={`Next chapter: ${tabs[activeTabIdx + 1].label}`}
+              title={`Next: ${tabs[activeTabIdx + 1].num} ${tabs[activeTabIdx + 1].label} →`}
+              onClick={() => selectTab(activeTabIdx + 1, true)}
+            />
+          )}
 
-                {section.bullets && (
-                  <ul className="case-bullets">
-                    {section.bullets.map((bullet, bIdx) => (
-                      <li key={bIdx}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
+          {activeSection && (
+            <div
+              key={activeSection.id}
+              className={`dossier-slide-panel ${
+                slideDir === 'prev' ? 'dossier-slide-panel--prev' : ''
+              }`}
+            >
+              <div className="dossier-ch-head">
+                <h2 className="dossier-ch-title">{activeSection.heading}</h2>
+              </div>
 
-                {section.callout && (
-                  <div className="case-callout">
-                    <div className="case-callout-label">{section.callout.label}</div>
-                    <p>{section.callout.text}</p>
-                  </div>
-                )}
+              {activeTabIdx === 0 && project.introParagraph && (
+                <aside className="dossier-thesis-note">
+                  <div className="dossier-thesis-label">OVERVIEW</div>
+                  <p className="dossier-thesis-text">
+                    {renderHighlightedText(project.introParagraph, project.highlightedPhrases)}
+                  </p>
+                </aside>
+              )}
 
-                {section.table && (
-                  <div className="case-table-wrap">
-                    <table className="case-table">
-                      <thead>
-                        <tr>
-                          {section.table.headers.map((header) => (
-                            <th key={header}>{header}</th>
+              {activeTabIdx === 0 && project.highlights && (
+                <div className="dossier-stat-row">
+                  {project.highlights.map((item) => (
+                    <div key={item.label} className="dossier-stat-cell">
+                      <div className="dossier-stat-val">{item.value}</div>
+                      <div className="dossier-stat-desc">{item.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeSection.body.map((paragraph, pIdx) => (
+                <p key={pIdx} className="dossier-body">
+                  {paragraph}
+                </p>
+              ))}
+
+              {activeSection.bullets && (
+                <ul className="dossier-bullets" style={{ marginBottom: 22 }}>
+                  {activeSection.bullets.map((bullet, bIdx) => (
+                    <li key={bIdx}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+
+              {activeSection.callout && (
+                <aside className="dossier-thesis-note" style={{ marginTop: 18 }}>
+                  <div className="dossier-thesis-label">{activeSection.callout.label}</div>
+                  <p className="dossier-thesis-text">{activeSection.callout.text}</p>
+                </aside>
+              )}
+
+              {activeSection.table && (
+                <div className="dossier-table-wrap">
+                  <table className="dossier-table">
+                    <thead>
+                      <tr>
+                        {activeSection.table.headers.map((header) => (
+                          <th key={header}>{header}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeSection.table.rows.map((row, rIdx) => (
+                        <tr key={rIdx}>
+                          {row.map((cell, cIdx) => (
+                            <td key={cIdx}>
+                              {cIdx === 0 ? <strong>{cell}</strong> : cell}
+                            </td>
                           ))}
                         </tr>
-                      </thead>
-                      <tbody>
-                        {section.table.rows.map((row, rIdx) => (
-                          <tr key={rIdx}>
-                            {row.map((cell, cIdx) => (
-                              <td key={cIdx}>{cell}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
-                {section.codeSnippet && (
-                  <div className="case-code-box">
-                    <div className="case-code-header">{section.codeSnippet.label}</div>
-                    <pre>
-                      <code>{section.codeSnippet.code}</code>
-                    </pre>
-                  </div>
-                )}
+              {activeSection.codeSnippet && (
+                <div className="dossier-code-box">
+                  <div className="dossier-code-head">{activeSection.codeSnippet.label}</div>
+                  <pre>
+                    <code>{activeSection.codeSnippet.code}</code>
+                  </pre>
+                </div>
+              )}
 
-                {section.isDemoSlot && project.liveDemo && (
-                  <div className="case-demo-slot">
-                    <div style={{ maxWidth: 480 }}>
-                      <div className="case-callout-label">INTERACTIVE PROTOTYPE</div>
-                      <p style={{ margin: 0, fontSize: 14 }}>
-                        {project.liveDemo.url
-                          ? 'Explore the working Aura concept prototype directly in your browser.'
-                          : project.liveDemo.placeholderNote}
-                      </p>
-                    </div>
-                    <div className="offset-btn-wrap">
-                      <div className="offset-btn-back" aria-hidden="true" />
-                      {project.liveDemo.url ? (
-                        <a
-                          href={project.liveDemo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="offset-btn"
-                        >
-                          {project.liveDemo.ctaLabel}
-                        </a>
-                      ) : (
-                        <span className="offset-btn" style={{ cursor: 'default' }}>
-                          demo link slot (ready) ↗
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </section>
-          );
-        })}
-      </article>
-
-      {/* 5-STAR DOODLE REVIEW */}
-      <CaseStudyRating slug={project.slug} title={project.title} />
-
-      {/* UP NEXT BANNER */}
-      <section className="up-next-section" aria-label="Next case study">
-        <Link to={`/work/${nextProject.slug}`} className="up-next-wrapper">
-          <div
-            className={`up-next-backing work-card-backing--${nextProject.theme}`}
-            aria-hidden="true"
-          />
-          <div className="up-next-card">
-            <div className="up-next-label">up next →</div>
-            <div className="up-next-content">
-              <h3 className="up-next-title">{nextProject.title}</h3>
-              <div className="up-next-role">{nextProject.cardRole}</div>
+              {activeTabIdx === sections.length - 1 && (
+                <CaseStudyRating
+                  slug={project.slug}
+                  title={project.title}
+                  variant="inline"
+                />
+              )}
             </div>
-            <div className="up-next-arrow" aria-hidden="true">
-              ↗
+          )}
+
+          {/* Minimal Centered Chapter Dots Footer */}
+          <div className="dossier-pager dossier-pager--dots-only">
+            <div className="dossier-dots" aria-label="Jump to chapter">
+              {tabs.map((tab, idx) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`dossier-dot ${activeTabIdx === idx ? 'is-active' : ''}`}
+                  aria-label={`Chapter ${tab.num}: ${tab.label}`}
+                  onClick={() => selectTab(idx, true)}
+                />
+              ))}
             </div>
           </div>
+        </article>
+      </section>
+
+      {/* MINIMAL EDITORIAL UP NEXT */}
+      <section className="dossier-up-next-wrap" aria-label="Next case study">
+        <Link to={`/work/${nextProject.slug}`} className="dossier-up-next">
+          <div className="dossier-up-next-left">
+            <span className="dossier-up-next-eyebrow">up next</span>
+            <h3 className="dossier-up-next-title">{nextProject.title}</h3>
+            <span className="dossier-up-next-role">{nextProject.cardRole}</span>
+          </div>
+          <span className="dossier-up-next-arrow" aria-hidden="true">
+            →
+          </span>
         </Link>
       </section>
     </main>

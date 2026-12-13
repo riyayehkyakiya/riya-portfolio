@@ -313,6 +313,7 @@ export const portfolioData = {
       sections: [
         {
           id: 'question',
+          tabLabel: 'Business Question',
           heading: 'Business Question & Dataset',
           body: [
             'Draft placeholder: Update the project title (`title` in src/data/portfolio.js) and describe your exact dataset, row volume, time window, and the core business question you investigated.',
@@ -321,6 +322,7 @@ export const portfolioData = {
         },
         {
           id: 'sql-python',
+          tabLabel: 'SQL & Python',
           heading: 'SQL & Python Investigation',
           body: [
             'Built modular SQL CTEs to compute weekly signup cohorts, activation milestones, and rolling retention curves—then used Python to validate behavioral correlations and run significance checks across segments.',
@@ -347,6 +349,7 @@ ORDER BY 1;`,
         },
         {
           id: 'dashboard',
+          tabLabel: 'Power BI',
           heading: 'Power BI Dashboard & Visual Insights',
           body: [
             'Designed a clean, stakeholder-ready Power BI report separating executive KPI health (top band), funnel & cohort diagnostics (middle), and sliceable segment filters (channel, device, plan).',
@@ -359,6 +362,7 @@ ORDER BY 1;`,
         },
         {
           id: 'recommendations',
+          tabLabel: 'Recommendations',
           heading: 'Prioritized Growth Recommendations',
           body: [
             'Translated analytical findings into three concrete product & lifecycle experiments ranked by expected retention lift and engineering effort.',

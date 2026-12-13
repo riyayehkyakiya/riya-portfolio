@@ -1,21 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { portfolioData } from '../data/portfolio';
 import { MerchantDoodle, StakeholderDoodle } from '../components/CaseDoodles';
 import CaseStudyRating from '../components/CaseStudyRating';
+import '../styles/dossier.css';
 
-const CHAPTERS = [
-  { id: 'ch-1', label: '01 · Discovery & Strategy (Wks 1–3)' },
-  { id: 'ch-2', label: '02 · Prioritise & Define (Wks 4–5)' },
-  { id: 'ch-3', label: '03 · Craft & Validate (Wks 6–7)' },
-  { id: 'ch-4', label: '04 · Ship & Grow (Wks 8–9)' },
+const TABS = [
+  { id: 'discovery', num: '01', label: 'Discovery', time: '~1.5 min' },
+  { id: 'prd', num: '02', label: 'Prioritise & PRD', time: '~1.5 min' },
+  { id: 'validate', num: '03', label: 'Craft & A/B Test', time: '~1.5 min' },
+  { id: 'ship', num: '04', label: 'Ship & Grow', time: '~1.5 min' },
+];
+
+const METHODS = [
+  'Ownership Audit',
+  'Merchant Interviews & JTBD',
+  'North Star Strategy',
+  'RICE Prioritisation',
+  'PRD & Edge Cases',
+  'WCAG & Heuristics',
+  'A/B Experimentation',
+  'Crisis Playbook',
+  'Pricing & Unit Economics',
 ];
 
 const MERCHANTS = [
   {
     id: 'deepak',
     name: 'Deepak',
-    context: 'Kirana Store · Pune',
+    role: 'Kirana Store',
+    city: 'Pune',
     quote:
       '“Even when it worked, the settlement took three days. My cash flow... I need money fast.”',
     jtbd: 'When a customer wants to pay digitally at my shop, I want the transaction to complete instantly, so I can look competent and not lose the sale to cash.',
@@ -25,7 +39,8 @@ const MERCHANTS = [
   {
     id: 'rashida',
     name: 'Rashida',
-    context: 'Salon Owner · Mumbai',
+    role: 'Salon Owner',
+    city: 'Mumbai',
     quote:
       '“That money didn’t hit my account for five days. I had to dip into my personal savings.”',
     jtbd: 'When I complete a large service, I want the payment to settle in my account the same day, so I can pay my suppliers the next morning without touching my personal savings.',
@@ -35,7 +50,8 @@ const MERCHANTS = [
   {
     id: 'vikram',
     name: 'Vikram',
-    context: 'Restaurant · Bengaluru',
+    role: 'Restaurant Owner',
+    city: 'Bengaluru',
     quote:
       '“The device was idle 40% of the time but I was still paying the monthly fee.”',
     jtbd: 'When I review my monthly expenses, I want clear reports showing which payment tool is actually earning its cost, so I can make confident decisions about what to keep paying for.',
@@ -68,10 +84,8 @@ const SUMMARY_STATES = [
     id: 'empty',
     label: 'No Transactions (₹0)',
     dateLabel: '15 Aug · Shop Closed / Quiet Day',
-    banner: {
-      type: 'warn',
-      text: 'No digital transactions were recorded on 15 Aug. Your account is active and ready.',
-    },
+    banner:
+      'No digital transactions were recorded on 15 Aug. Your account is active and ready.',
     gross: '₹0',
     txCount: '0 successful payments',
     rows: [
@@ -89,10 +103,8 @@ const SUMMARY_STATES = [
     id: 'delayed',
     label: 'Delayed Settlement',
     dateLabel: '16 Aug · Bank Processing Delay',
-    banner: {
-      type: 'warn',
-      text: 'Bank settlement is taking longer than usual. Your ₹14,500 is safe and marked Pending.',
-    },
+    banner:
+      'Bank settlement is taking longer than usual. Your ₹14,500 is safe and marked Pending.',
     gross: '₹14,500',
     txCount: '39 successful payments',
     rows: [
@@ -110,10 +122,8 @@ const SUMMARY_STATES = [
     id: 'offline',
     label: 'Offline / Outdated',
     dateLabel: 'Last synced: 14 Aug, 7:05 AM',
-    banner: {
-      type: 'offline',
-      text: 'No internet connection — showing your last saved summary. Totals may be outdated. Tap to retry.',
-    },
+    banner:
+      'No internet connection — showing your last saved summary. Totals may be outdated. Tap to retry.',
     gross: '₹14,850',
     txCount: 'Cached snapshot (14 Aug)',
     rows: [
@@ -180,20 +190,24 @@ const CRISIS_STEPS = [
 ];
 
 export default function PixelPayCaseStudy() {
-  const [activeChapter, setActiveChapter] = useState('ch-1');
+  const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const [slideDir, setSlideDir] = useState('next');
   const [activeMerchantId, setActiveMerchantId] = useState('deepak');
   const [activeProtoId, setActiveProtoId] = useState('normal');
   const [activeCrisisIdx, setActiveCrisisIdx] = useState(0);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const activeTabRef = useRef(0);
+  const dossierRef = useRef(null);
 
-  const projects = portfolioData.projects;
-  const nextProject = projects[2]; // growth analytics
-
-  const activeMerchant =
-    MERCHANTS.find((m) => m.id === activeMerchantId) || MERCHANTS[0];
-  const activeProto =
-    SUMMARY_STATES.find((s) => s.id === activeProtoId) || SUMMARY_STATES[0];
+  const nextProject = portfolioData.projects[2]; // growth analytics
+  const activeTab = TABS[activeTabIdx];
+  const activeMerchant = MERCHANTS.find((m) => m.id === activeMerchantId) || MERCHANTS[0];
+  const activeProto = SUMMARY_STATES.find((s) => s.id === activeProtoId) || SUMMARY_STATES[0];
   const activeCrisis = CRISIS_STEPS[activeCrisisIdx];
+
+  useEffect(() => {
+    activeTabRef.current = activeTabIdx;
+  }, [activeTabIdx]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -202,967 +216,1055 @@ export default function PixelPayCaseStudy() {
     }
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const offset = 180;
-      let current = CHAPTERS[0].id;
-      for (const ch of CHAPTERS) {
-        const el = document.getElementById(ch.id);
-        if (el && el.getBoundingClientRect().top <= offset) {
-          current = ch.id;
-        }
-      }
-      setActiveChapter(current);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const jumpTo = (id) => {
-    setActiveChapter(id);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const selectTab = (nextIdx, shouldScroll = true) => {
+    const currentIdx = activeTabRef.current;
+    if (nextIdx < 0 || nextIdx >= TABS.length || nextIdx === currentIdx) return;
+    setSlideDir(nextIdx > currentIdx ? 'next' : 'prev');
+    activeTabRef.current = nextIdx;
+    setActiveTabIdx(nextIdx);
+    if (shouldScroll && dossierRef.current) {
+      const top = dossierRef.current.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
   };
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const cur = activeTabRef.current;
+      if (e.key === 'ArrowRight' && cur < TABS.length - 1) {
+        selectTab(cur + 1, true);
+      } else if (e.key === 'ArrowLeft' && cur > 0) {
+        selectTab(cur - 1, true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
-    <main className="case-page">
-      {/* Breadcrumb bar */}
-      <div className="case-back-bar">
-        <Link to="/" className="case-back-link">
-          ← back to all work
-        </Link>
-        <span>case study 02 / 03 · 9-week pm capstone</span>
-      </div>
+    <main className="dossier-page">
+      {/* Medium-Inspired Minimalist Header */}
+      <header className="dossier-cover">
+        <div className="dossier-header-row">
+          <Link
+            to="/"
+            className="dossier-back-btn"
+            aria-label="Back to all work"
+            title="Back to all work"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+              <path
+                d="M15.5 4.5L8 12L15.5 19.5"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
 
-      {/* Hero Banner — Warm Sand & Terracotta Dot-Grid */}
-      <header className="pp-hero-banner">
-        <div className="pp-hero-left">
-          <div className="pp-hero-kicker">
-            FINLATICS PM SIMULATOR · 9-WEEK CAPSTONE STORY
-          </div>
-          <h1 className="pp-hero-title">PixelPay: Merchant Growth</h1>
-          <p className="pp-hero-subtitle">
-            How I took an SMB digital-payments problem end-to-end across nine weeks—from
-            drawing a sharp onboarding boundary and interviewing merchants to writing a PRD,
-            auditing accessibility, designing a 14-day A/B test, handling a launch crisis,
-            and pricing PixelPay Pro.
-          </p>
-        </div>
+          <div className="dossier-header-main">
+            <div className="dossier-methods-top" aria-label="Methods">
+              {METHODS.map((method) => (
+                <span key={method} className="dossier-mono-chip">
+                  {method}
+                </span>
+              ))}
+            </div>
 
-        <div className="pp-hero-right pp-dot-bg">
-          <div className="pp-throughline-card">
-            <div className="pp-throughline-label">THE THROUGH-LINE</div>
-            <p className="pp-throughline-text">
-              Merchant trust isn&apos;t created by sign-up alone. It is earned when payments
-              work reliably, money is visible and accessible, and the product helps small
-              merchants make calmer day-to-day cash-flow decisions.
-            </p>
+            <h1 className="dossier-title">PixelPay: Merchant Growth</h1>
+
+            <div className="dossier-meta-line">
+              <span>~6 min read</span>
+              <span className="dossier-meta-dot" aria-hidden="true">·</span>
+              <span>4 chapters</span>
+              <span className="dossier-meta-dot" aria-hidden="true">·</span>
+              <span>9-week PM capstone</span>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Methods Band (above the 4-chapter navigator) */}
-      <div className="case-methods-band">
-        <div className="case-methods-row">
-          <span className="case-methods-label">Methods</span>
-          {[
-            'Ownership Audit',
-            'Merchant Interviews & JTBD',
-            'North Star Strategy',
-            'RICE Prioritisation',
-            'PRD & Edge Cases',
-            'WCAG & Heuristics',
-            'A/B Experimentation',
-            'Crisis Playbook',
-            'Pricing & Unit Economics',
-          ].map((method) => (
-            <span key={method} className="skill-tag">
-              {method}
-            </span>
-          ))}
+      {/* THE TABBED EDITORIAL DOSSIER */}
+      <section
+        ref={dossierRef}
+        className="dossier-shell"
+        aria-label="PixelPay Merchant Growth interactive dossier"
+      >
+        {/* Top Protruding Binder Tabs */}
+        <div className="dossier-tabs-row">
+          <div className="dossier-tabs" role="tablist" aria-label="Case study chapters">
+            {TABS.map((tab, idx) => {
+              const isActive = activeTabIdx === idx;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`dossier-tab ${isActive ? 'is-active' : ''}`}
+                  onClick={() => selectTab(idx, true)}
+                >
+                  <span className="dossier-tab-num">{tab.num}</span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="dossier-progress-readout">
+            tab {activeTabIdx + 1} of {TABS.length} · {activeTab.time}
+          </div>
         </div>
-      </div>
 
-      {/* Sticky 4-Chapter Story Navigator */}
-      <nav className="pp-chapter-nav" aria-label="Case study chapters">
-        {CHAPTERS.map((ch) => (
-          <button
-            key={ch.id}
-            type="button"
-            className={`pp-chapter-pill ${activeChapter === ch.id ? 'is-active' : ''}`}
-            onClick={() => jumpTo(ch.id)}
+        {/* Warm Cream-Paper Dossier Sheet */}
+        <article className="dossier-sheet" role="tabpanel">
+          {/* Full-Height Soothing Clickable Left & Right Sheet Edges */}
+          {activeTabIdx > 0 && (
+            <button
+              type="button"
+              className="dossier-edge-zone dossier-edge-zone--left"
+              aria-label={`Previous chapter: ${TABS[activeTabIdx - 1].label}`}
+              title={`← Previous: ${TABS[activeTabIdx - 1].num} ${TABS[activeTabIdx - 1].label}`}
+              onClick={() => selectTab(activeTabIdx - 1, true)}
+            />
+          )}
+          {activeTabIdx < TABS.length - 1 && (
+            <button
+              type="button"
+              className="dossier-edge-zone dossier-edge-zone--right"
+              aria-label={`Next chapter: ${TABS[activeTabIdx + 1].label}`}
+              title={`Next: ${TABS[activeTabIdx + 1].num} ${TABS[activeTabIdx + 1].label} →`}
+              onClick={() => selectTab(activeTabIdx + 1, true)}
+            />
+          )}
+
+          <div
+            key={activeTab.id}
+            className={`dossier-slide-panel ${
+              slideDir === 'prev' ? 'dossier-slide-panel--prev' : ''
+            }`}
           >
-            {ch.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* Main Story Container */}
-      <article className="case-container">
-        {/* =================================================================
-            CHAPTER 1 — WEEKS 1–3: DISCOVERY & STRATEGY
-            ================================================================= */}
-        <section id="ch-1" className="pp-chapter">
-          <div className="pp-chapter-header pp-dot-bg--subtle">
-            <div>
-              <div className="pp-chapter-tag">Chapter 01 · Problem &amp; Direction</div>
-              <h2 className="pp-chapter-title">
-                Finding the real churn driver &amp; setting direction
-              </h2>
-            </div>
-            <span className="pp-chapter-weeks">Weeks 1 – 3</span>
-          </div>
-
-          <p className="pp-narrative">
-            In <strong>Weeks 1 to 3</strong>, I resisted jumping straight into feature
-            ideas. First, I drew a clear <strong>ownership boundary</strong>: owning the
-            merchant journey strictly up to their <em>first successful payment</em>,
-            separating direct PM ownership from cross-functional influence. Next, I went
-            behind the funnel numbers to hear merchants in their own words—and turned what
-            they told me into a sharp strategy and North Star Metric.
-          </p>
-
-          <h3 className="pp-subhead">
-            <span>Week 1: Drawing the Ownership Boundary</span>
-            <span className="ev-pill ev-pill--target">Proposed Targets</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 12 }}>
-            Instead of a vague goal like &ldquo;improve onboarding,&rdquo; my audit isolated
-            three measurable bottlenecks in the pre-first-payment funnel and paired each
-            with a concrete partner team (Engineering, Design, and Sales):
-          </p>
-
-          <div className="pp-stat-grid">
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">01 · Bank-Account Linking</div>
-              <div className="pp-stat-num">
-                40% <span>→ 25%</span>
-              </div>
-              <div className="pp-stat-desc">
-                Drop-off reduction target (Aug 2026) · Partner: Engineering &amp; Design
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">02 · First-Week Activation</div>
-              <div className="pp-stat-num">
-                38% <span>→ 55%</span>
-              </div>
-              <div className="pp-stat-desc">
-                Activation lift target (Sep 2026) · Partner: Sales feedback loop
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">03 · Time-to-First-Payment</div>
-              <div className="pp-stat-num">
-                11m <span>→ 7m</span>
-              </div>
-              <div className="pp-stat-desc">
-                Journey compression target (Aug 2026) · Partner: Engineering bottlenecks
-              </div>
-            </div>
-          </div>
-
-          <h3 className="pp-subhead">
-            <span>Week 2: Listening to Merchants</span>
-            <span className="ev-pill ev-pill--research">Research Signal · n=3</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 16 }}>
-            Using an open-ended interview prompt (<em>&ldquo;Walk me through the last time
-            you tried to collect a payment using PixelPay—from setup to when you
-            stopped&rdquo;</em>), I interviewed three small business owners. Click each
-            merchant below to hear what surfaced and the Job to Be Done behind it:
-          </p>
-
-          {/* INTERACTIVE WIDGET 1: Merchant Voices & JTBD Switcher */}
-          <div className="pp-offset-box">
-            <div className="pp-offset-inner">
-              <div className="pp-merchant-tabs" role="tablist" aria-label="Merchant interviews">
-                {MERCHANTS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeMerchantId === m.id}
-                    className={`pp-merchant-btn ${
-                      activeMerchantId === m.id ? 'is-active' : ''
-                    }`}
-                    onClick={() => setActiveMerchantId(m.id)}
-                  >
-                    <MerchantDoodle person={m.id} active={activeMerchantId === m.id} />
-                    <span className="pp-merchant-name">{m.name}</span>
-                    <span className="pp-merchant-ctx">{m.context}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="pp-speech-panel" role="tabpanel">
-                <div className="pp-quote-bubble">
-                  <div>{activeMerchant.quote}</div>
-                  <div className="pp-quote-author">
-                    — {activeMerchant.name}, {activeMerchant.context}
-                  </div>
+            {/* ===============================================================
+                TAB 01 — DISCOVERY & STRATEGY (WEEKS 1–3)
+                =============================================================== */}
+            {activeTabIdx === 0 && (
+              <>
+                <div className="dossier-ch-head">
+                  <h2 className="dossier-ch-title">
+                    Finding the real churn driver &amp; setting direction
+                  </h2>
                 </div>
 
-                <div className="pp-jtbd-grid">
-                  <div className="pp-jtbd-box">
-                    <div className="pp-micro-label">Job to Be Done</div>
-                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>
-                      {activeMerchant.jtbd}
-                    </p>
-                  </div>
-                  <div className="pp-jtbd-box pp-jtbd-box--sand">
-                    <div className="pp-micro-label">Product Signal</div>
-                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>
-                      {activeMerchant.implication}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="case-callout" style={{ marginTop: 22 }}>
-            <div className="case-callout-label">CORE DISCOVERY PIVOT</div>
-            <p>
-              Merchants weren&apos;t leaving only because of app bugs.{' '}
-              <strong>Delayed settlement &amp; invisible cash flow</strong> forced them into
-              personal savings—making <em>settlement confidence</em> and clear value
-              reporting the real retention unlock. (As a 3-interview directional study, I
-              flagged larger cohort validation as a prerequisite before full commitment.)
-            </p>
-          </div>
-
-          <h3 className="pp-subhead">
-            <span>Week 3: Strategy, North Star &amp; Three Bets</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 14 }}>
-            To earn a permanent spot as a Tier-1/Tier-2 merchant&apos;s{' '}
-            <strong>primary</strong> digital payment tool (50–500 weekly orders), I anchored
-            the strategy around sustained habit rather than one-off sign-ups:
-          </p>
-
-          <div className="pp-northstar pp-dot-bg--subtle">
-            <div className="pp-micro-label">North Star Metric</div>
-            <div className="pp-northstar-metric">
-              New merchants routing ≥80% of weekly digital payment volume through PixelPay
-              for at least 3 weeks per month.
-            </div>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
-              <strong>Input metrics:</strong> (1) Median time from payment capture to
-              settlement credit · (2) Same-day settlement success rate · (3) First-week
-              repeat collection rate.
-            </p>
-          </div>
-
-          <div className="pp-bets-grid">
-            <div className="pp-bet-card">
-              <div className="pp-bet-num">BET 01</div>
-              <div className="pp-bet-title">Win on Settlement Speed</div>
-              <p>
-                Reliable same-day settlement for eligible merchants removes cash-flow panic
-                and encourages primary volume routing.
-              </p>
-            </div>
-            <div className="pp-bet-card">
-              <div className="pp-bet-num">BET 02</div>
-              <div className="pp-bet-title">Win on Transparency</div>
-              <p>
-                Clear visibility into settled vs. pending funds and daily totals builds
-                confidence in when money can be spent.
-              </p>
-            </div>
-            <div className="pp-bet-card">
-              <div className="pp-bet-num">BET 03</div>
-              <div className="pp-bet-title">Win the First Week</div>
-              <p>
-                Lowering onboarding friction gets merchants to their first real collection
-                faster—where trust actually begins.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* =================================================================
-            CHAPTER 2 — WEEKS 4–5: PRIORITISE & DEFINE
-            ================================================================= */}
-        <section id="ch-2" className="pp-chapter">
-          <div className="pp-chapter-header pp-dot-bg--subtle">
-            <div>
-              <div className="pp-chapter-tag">Chapter 02 · Trade-offs &amp; Execution</div>
-              <h2 className="pp-chapter-title">
-                Choosing the right bet &amp; writing the PRD
-              </h2>
-            </div>
-            <span className="pp-chapter-weeks">Weeks 4 – 5</span>
-          </div>
-
-          <p className="pp-narrative">
-            In <strong>Weeks 4 and 5</strong>, strategy met real engineering constraints. I
-            scored six candidate initiatives using RICE, defended SMB focus against a loud
-            single-client enterprise ask, and translated the winning bet—
-            <strong>Day-End Summary</strong>—into a crisp, edge-case-complete PRD built
-            around our target kirana persona, <strong>Asha Sharma</strong>.
-          </p>
-
-          <h3 className="pp-subhead">
-            <span>Week 4: RICE Prioritisation &amp; Saying No to Arjun</span>
-            <span className="ev-pill ev-pill--estimate">Planning Estimates</span>
-          </h3>
-
-          <div className="case-table-wrap" style={{ marginTop: 12 }}>
-            <table className="case-table">
-              <thead>
-                <tr>
-                  <th>Candidate Feature</th>
-                  <th>Reach / Qtr</th>
-                  <th>Impact</th>
-                  <th>Conf.</th>
-                  <th>Effort</th>
-                  <th>RICE</th>
-                  <th>Horizon</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style={{ backgroundColor: 'var(--yellow-soft)', fontWeight: 600 }}>
-                  <td>Day-End Summary ★</td>
-                  <td>18,000</td>
-                  <td>3</td>
-                  <td>80%</td>
-                  <td>4 wks</td>
-                  <td>10,800</td>
-                  <td>NOW</td>
-                </tr>
-                <tr>
-                  <td>Settlement Tracking Dashboard</td>
-                  <td>18,000</td>
-                  <td>2</td>
-                  <td>80%</td>
-                  <td>5 wks</td>
-                  <td>5,760</td>
-                  <td>NOW</td>
-                </tr>
-                <tr>
-                  <td>Same-Day Settlement Improvements</td>
-                  <td>12,000</td>
-                  <td>3</td>
-                  <td>70%</td>
-                  <td>6 wks</td>
-                  <td>4,200</td>
-                  <td>NEXT</td>
-                </tr>
-                <tr>
-                  <td>Onboarding Redesign</td>
-                  <td>6,000</td>
-                  <td>2</td>
-                  <td>70%</td>
-                  <td>3 wks</td>
-                  <td>2,800</td>
-                  <td>NEXT</td>
-                </tr>
-                <tr>
-                  <td>First-Week Activation Nudges</td>
-                  <td>6,000</td>
-                  <td>2</td>
-                  <td>60%</td>
-                  <td>3 wks</td>
-                  <td>2,400</td>
-                  <td>LATER</td>
-                </tr>
-                <tr style={{ color: 'var(--ink-muted)' }}>
-                  <td>Custom Invoicing (Enterprise Ask)</td>
-                  <td>1</td>
-                  <td>3</td>
-                  <td>50%</td>
-                  <td>5 wks</td>
-                  <td>0.3</td>
-                  <td>DEFERRED</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Stakeholder Pushback Doodle */}
-          <div className="pp-dialogue-box">
-            <div className="pp-dialogue-turn">
-              <StakeholderDoodle role="arjun" />
-              <div>
-                <div className="pp-micro-label">Arjun · Enterprise Stakeholder</div>
-                <p>
-                  &ldquo;We have a ₹40 lakh enterprise deal waiting—can we pause the SMB
-                  roadmap and build custom invoicing right now?&rdquo;
-                </p>
-              </div>
-            </div>
-            <div className="pp-dialogue-turn pp-dialogue-turn--pm">
-              <StakeholderDoodle role="pm" />
-              <div>
-                <div className="pp-micro-label">My PM Pushback + Alternative</div>
-                <p>
-                  &ldquo;I see the commercial upside, but Custom Invoicing scores{' '}
-                  <strong>0.3</strong> vs. <strong>10,800</strong> for Day-End Summary
-                  across 18,000 SMBs. Let&apos;s protect core engineering and explore a{' '}
-                  <strong>lightweight, self-configurable invoice template</strong> to
-                  unblock this client.&rdquo;
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <h3 className="pp-subhead">
-            <span>Week 5: Defining Day-End Summary for Asha</span>
-            <span className="ev-pill ev-pill--target">30-Day Targets</span>
-          </h3>
-
-          {/* Asha Persona + User Stories Doodle */}
-          <div className="pp-asha-block">
-            <div style={{ textAlign: 'center' }}>
-              <MerchantDoodle person="asha" />
-              <div
-                style={{
-                  fontFamily: 'var(--font-hand)',
-                  fontSize: 20,
-                  color: 'var(--terracotta)',
-                  marginTop: 2,
-                }}
-              >
-                Asha · Kirana
-              </div>
-            </div>
-            <div className="pp-story-bubbles">
-              <div className="pp-micro-label" style={{ marginBottom: 2 }}>
-                Core User Stories (Tier-2 Kirana · 50–500 orders/week)
-              </div>
-              <div className="pp-story-line">
-                &ldquo;As a merchant, I want to see <strong>total successful collections</strong> so
-                I understand my daily earnings.&rdquo;
-              </div>
-              <div className="pp-story-line">
-                &ldquo;I want <strong>failed &amp; refunded transactions separated</strong>, and{' '}
-                <strong>settled vs. pending amounts</strong> clearly split to manage cash flow.&rdquo;
-              </div>
-              <div className="pp-story-line">
-                &ldquo;I want <strong>past summaries</strong> and a{' '}
-                <strong>7:00 AM ready notification</strong> so I don&apos;t have to check
-                manually.&rdquo;
-              </div>
-            </div>
-          </div>
-
-          {/* Scope Boundary & 30-day targets */}
-          <div className="pp-stat-grid" style={{ marginBottom: 26 }}>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Reliability Target</div>
-              <div className="pp-stat-num">
-                ≥99% <span>/ 99.5%</span>
-              </div>
-              <div className="pp-stat-desc">
-                Generation success (≥99%) &amp; source data accuracy (≥99.5%)
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Availability SLA</div>
-              <div className="pp-stat-num">7:00 AM</div>
-              <div className="pp-stat-desc">
-                Overnight batch ready before shop opens (no real-time WebSocket overhead)
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Explicit Non-Goals</div>
-              <div className="pp-stat-num" style={{ fontSize: 24 }}>
-                No Accounting Bloat
-              </div>
-              <div className="pp-stat-desc">
-                Excluded GST filing, full P&amp;L bookkeeping, &amp; multi-store BI from v1
-              </div>
-            </div>
-          </div>
-
-          {/* INTERACTIVE WIDGET 2: Asha's Interactive Day-End Summary Wireframe + Edge Cases */}
-          <div className="pp-offset-box">
-            <div className="pp-offset-inner">
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                  marginBottom: 14,
-                }}
-              >
-                <div className="pp-micro-label" style={{ marginBottom: 0 }}>
-                  Interactive Spec · Toggle Merchant States &amp; Edge Cases
-                </div>
-                <span className="ev-pill ev-pill--plan">PRD + UX States</span>
-              </div>
-
-              <div className="pp-proto-tabs" role="tablist" aria-label="Day-End Summary states">
-                {SUMMARY_STATES.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeProtoId === st.id}
-                    className={`pp-proto-tab ${activeProtoId === st.id ? 'is-active' : ''}`}
-                    onClick={() => setActiveProtoId(st.id)}
-                  >
-                    {st.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="pp-proto-grid">
-                {/* Mobile Wireframe */}
-                <div className="pp-phone-frame">
-                  <div className="pp-phone-topbar">
-                    <span>PIXELPAY</span>
-                    <span>{activeProto.dateLabel}</span>
-                  </div>
-                  <div className="pp-phone-body">
-                    {activeProto.banner && (
-                      <div
-                        className={`pp-phone-banner ${
-                          activeProto.banner.type === 'offline'
-                            ? 'pp-phone-banner--offline'
-                            : 'pp-phone-banner--warn'
-                        }`}
-                      >
-                        {activeProto.banner.text}
-                      </div>
-                    )}
-
-                    <div className="pp-phone-total">
-                      <div className="pp-micro-label" style={{ marginBottom: 2 }}>
-                        Day-End Summary · Gross Collections
-                      </div>
-                      <div className="pp-phone-amount">{activeProto.gross}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                        {activeProto.txCount}
-                      </div>
-                    </div>
-
-                    <div>
-                      {activeProto.rows.map((r) => (
-                        <div key={r.label} className="pp-phone-row">
-                          <span style={{ color: 'var(--ink-muted)' }}>{r.label}</span>
-                          <span
-                            style={{
-                              fontWeight: r.tone === 'strong' || r.tone === 'accent' ? 600 : 400,
-                              color:
-                                r.tone === 'accent' ? 'var(--terracotta)' : 'var(--ink)',
-                            }}
-                          >
-                            {r.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Synced PRD Edge-Case Explanation */}
-                <div className="pp-proto-spec">
-                  <div className="pp-micro-label">PRD Behaviour &amp; Acceptance Rule</div>
-                  <h4
-                    style={{
-                      fontFamily: 'var(--font-serif)',
-                      fontSize: 28,
-                      fontWeight: 400,
-                      margin: '0 0 10px',
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    {activeProto.ruleTitle}
-                  </h4>
-                  <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.7 }}>
-                    {activeProto.ruleText}
+                <aside className="dossier-thesis-note" aria-label="Through-line">
+                  <div className="dossier-thesis-label">THE THROUGH-LINE · WEEKS 1–3</div>
+                  <p className="dossier-thesis-text">
+                    Merchant trust isn&apos;t created by sign-up alone. It is earned when
+                    payments work reliably, money is visible and accessible, and the product
+                    helps small merchants make{' '}
+                    <span className="dossier-hl">calmer day-to-day cash-flow decisions</span>.
                   </p>
+                </aside>
+
+                <p className="dossier-body">
+                  In Weeks 1 to 3, I resisted jumping straight into feature ideas. First, I
+                  drew a clear <strong>ownership boundary</strong>—owning the merchant
+                  journey strictly up to their <em>first successful payment</em>, separating
+                  direct PM ownership from cross-functional influence. Next, I went behind
+                  the funnel numbers to hear merchants in their own words and translated
+                  that into a focused North Star strategy.
+                </p>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 1: Drawing the Ownership Boundary</span>
+                  <span className="dossier-tag">Proposed Targets</span>
+                </h3>
+
+                <div className="dossier-stat-row">
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>01 · Bank Linking</span>
+                      <span className="dossier-tag">Eng + Design</span>
+                    </div>
+                    <div className="dossier-stat-val">40% → 25%</div>
+                    <div className="dossier-stat-desc">
+                      Drop-off reduction target in the pre-first-payment funnel.
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>02 · W1 Activation</span>
+                      <span className="dossier-tag">Sales Loop</span>
+                    </div>
+                    <div className="dossier-stat-val">38% → 55%</div>
+                    <div className="dossier-stat-desc">
+                      First-week merchant activation target via tight sales feedback.
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>03 · Time to Pay</span>
+                      <span className="dossier-tag">Speed</span>
+                    </div>
+                    <div className="dossier-stat-val">11m → 7m</div>
+                    <div className="dossier-stat-desc">
+                      Journey compression target to first live customer collection.
+                    </div>
+                  </div>
+                </div>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 2: Listening to Merchants</span>
+                  <span className="dossier-tag">Research Signal · n=3</span>
+                </h3>
+
+                <p className="dossier-body">
+                  Using an open-ended interview prompt (<em>&ldquo;Walk me through the last
+                  time you tried to collect a payment using PixelPay—from setup to when you
+                  stopped&rdquo;</em>), I interviewed three small business owners. Click any
+                  merchant below to hear what surfaced:
+                </p>
+
+                <div className="dossier-interactive-box">
+                  <div
+                    className="dossier-persona-grid"
+                    role="tablist"
+                    aria-label="Merchant interviews"
+                  >
+                    {MERCHANTS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeMerchantId === m.id}
+                        className={`dossier-persona-btn ${
+                          activeMerchantId === m.id ? 'is-active' : ''
+                        }`}
+                        onClick={() => setActiveMerchantId(m.id)}
+                      >
+                        <MerchantDoodle person={m.id} active={activeMerchantId === m.id} />
+                        <span className="dossier-persona-name">{m.name}</span>
+                        <span className="dossier-persona-who">{m.role}</span>
+                        <span className="dossier-persona-age">{m.city}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="dossier-quote-strip">
+                    <div>{activeMerchant.quote}</div>
+                    <div className="dossier-quote-meta">
+                      — {activeMerchant.name}, {activeMerchant.role} · {activeMerchant.city}
+                    </div>
+                  </div>
+
+                  <div className="dossier-two-col" style={{ margin: 0 }}>
+                    <div className="dossier-card">
+                      <div className="dossier-card-kicker">Job to Be Done</div>
+                      <p style={{ color: 'var(--ink)' }}>{activeMerchant.jtbd}</p>
+                    </div>
+                    <div className="dossier-card dossier-card--focus">
+                      <div
+                        className="dossier-card-kicker"
+                        style={{ color: 'var(--terracotta)' }}
+                      >
+                        Product Signal
+                      </div>
+                      <p style={{ color: 'var(--ink)' }}>{activeMerchant.implication}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <aside className="dossier-thesis-note">
+                  <div className="dossier-thesis-label">CORE DISCOVERY PIVOT</div>
+                  <p className="dossier-thesis-text">
+                    Merchants weren&apos;t leaving only because of app bugs.{' '}
+                    <strong>Delayed settlement &amp; invisible cash flow</strong> forced them
+                    into personal savings—making <em>settlement confidence</em> and clear
+                    value reporting the real retention unlock.
+                  </p>
+                </aside>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 3: North Star &amp; Three Strategic Bets</span>
+                </h3>
+
+                <div className="dossier-card dossier-card--focus" style={{ marginBottom: 16 }}>
+                  <div
+                    className="dossier-card-kicker"
+                    style={{ color: 'var(--terracotta)' }}
+                  >
+                    North Star Metric
+                  </div>
                   <div
                     style={{
-                      borderTop: '1px solid var(--border)',
-                      paddingTop: 12,
-                      fontSize: 12,
-                      color: 'var(--terracotta)',
+                      fontFamily: 'var(--font-serif)',
+                      fontSize: 26,
+                      lineHeight: 1.18,
+                      color: 'var(--ink)',
+                      marginBottom: 8,
                     }}
                   >
-                    <strong>Technical guard:</strong> {activeProto.techNote}
+                    New merchants routing <span className="dossier-hl">≥80% of weekly
+                    digital volume</span> through PixelPay for at least 3 weeks/month.
+                  </div>
+                  <p style={{ fontSize: 12.5 }}>
+                    <strong style={{ color: 'var(--ink)', fontWeight: 500 }}>
+                      Input metrics:
+                    </strong>{' '}
+                    (1) Median capture-to-settlement time · (2) Same-day settlement success
+                    rate · (3) First-week repeat collection rate.
+                  </p>
+                </div>
+
+                <div className="dossier-three-col" style={{ marginBottom: 0 }}>
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Bet 01</div>
+                    <h4 className="dossier-card-title">Settlement Speed</h4>
+                    <p>
+                      Reliable same-day settlement removes cash-flow panic and earns primary
+                      volume routing.
+                    </p>
+                  </div>
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Bet 02</div>
+                    <h4 className="dossier-card-title">Transparency</h4>
+                    <p>
+                      Clear visibility into settled vs. pending funds and daily totals builds
+                      spending confidence.
+                    </p>
+                  </div>
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Bet 03</div>
+                    <h4 className="dossier-card-title">Win Week One</h4>
+                    <p>
+                      Lowering onboarding friction gets merchants to their first live
+                      collection faster.
+                    </p>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
+              </>
+            )}
 
-        {/* =================================================================
-            CHAPTER 3 — WEEKS 6–7: CRAFT & VALIDATE
-            ================================================================= */}
-        <section id="ch-3" className="pp-chapter">
-          <div className="pp-chapter-header pp-dot-bg--subtle">
-            <div>
-              <div className="pp-chapter-tag">Chapter 03 · Craft &amp; Experimentation</div>
-              <h2 className="pp-chapter-title">
-                Designing for 40+ SMB clarity &amp; proving retention
-              </h2>
-            </div>
-            <span className="pp-chapter-weeks">Weeks 6 – 7</span>
-          </div>
+            {/* ===============================================================
+                TAB 02 — PRIORITISE & DEFINE (WEEKS 4–5)
+                =============================================================== */}
+            {activeTabIdx === 1 && (
+              <>
+                <div className="dossier-ch-head">
+                  <h2 className="dossier-ch-title">
+                    Choosing the right bet &amp; writing the PRD
+                  </h2>
+                </div>
 
-          <p className="pp-narrative">
-            In <strong>Weeks 6 and 7</strong>, I shifted from <em>what</em> we were building
-            to <em>how it feels</em> in a bustling kirana shop—and how we would know
-            objectively if it worked. Good payment UX should never make a merchant wonder
-            whether a transaction succeeded; and good experimentation pre-registers success
-            and rollback rules <em>before</em> shipping.
-          </p>
-
-          <h3 className="pp-subhead">
-            <span>Week 6: UX Heuristics &amp; Accessibility Audit</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 10 }}>
-            Audited the 7-step merchant payment flow through Nielsen&apos;s heuristics with a
-            deliberate lens on <strong>merchants aged 40+</strong> using{' '}
-            <strong>budget smartphones in bright shop lighting</strong>:
-          </p>
-
-          <div className="pp-a11y-grid">
-            <div className="pp-a11y-card">
-              <div className="pp-a11y-val">≥ 4.5 : 1</div>
-              <p>Minimum WCAG contrast ratio + icons paired with every color status.</p>
-            </div>
-            <div className="pp-a11y-card">
-              <div className="pp-a11y-val">44 × 44 px</div>
-              <p>Minimum tap targets + 18–20 px readable hierarchy for money figures.</p>
-            </div>
-            <div className="pp-a11y-card">
-              <div className="pp-a11y-val">Plain Terms</div>
-              <p>
-                &ldquo;Collections / Pending&rdquo; + Hindi/regional support instead of
-                banking jargon.
-              </p>
-            </div>
-          </div>
-
-          <div className="case-callout" style={{ marginBottom: 28 }}>
-            <div className="case-callout-label">PM ↔ DESIGN COLLABORATION EXAMPLE</div>
-            <p>
-              Instead of saying &ldquo;make this screen cleaner,&rdquo; I framed feedback
-              around merchant impact:{' '}
-              <em>
-                &ldquo;The payment status needs more visible feedback. Merchants should
-                immediately know whether a transaction is processing, successful, or failed.
-                Could we explore clearer status indicators and actionable recovery
-                copy?&rdquo;
-              </em>
-            </p>
-          </div>
-
-          <h3 className="pp-subhead">
-            <span>Week 7: The 14-Day A/B Experiment Blueprint</span>
-            <span className="ev-pill ev-pill--plan">Experiment Plan</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 14 }}>
-            Rather than judging Day-End Summary by vanity views, I designed a merchant-level
-            randomised A/B test anchored on observed repeat behaviour: lifting{' '}
-            <strong>D7 merchant retention from 35% → 40%</strong> (+5 pp absolute lift)
-            over a strict 14-day minimum (zero peeking; allowing final D7 cohorts to mature).
-          </p>
-
-          <div className="pp-stat-grid">
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Primary Metric</div>
-              <div className="pp-stat-num">
-                35% <span>→ 40%</span>
-              </div>
-              <div className="pp-stat-desc">
-                D7 merchant retention · 95% confidence (α=5%) · 80% statistical power
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Conservative Sample Plan</div>
-              <div className="pp-stat-num">3,300 / arm</div>
-              <div className="pp-stat-desc">
-                1,468 raw sample × 2.2× safety multiplier = 6,600 total (~1.03× coverage of
-                10% eligible cohort)
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Minimum Run Window</div>
-              <div className="pp-stat-num">14 Days</div>
-              <div className="pp-stat-desc">
-                ~6-day math recruitment + full weekly seasonality &amp; D7 maturity (no early
-                stopping)
-              </div>
-            </div>
-          </div>
-
-          <div className="pp-micro-label" style={{ marginTop: 22 }}>
-            Pre-Registered Guardrails &amp; Rollback Thresholds
-          </div>
-          <div className="pp-guardrail-list">
-            {[
-              { name: 'Support tickets / 1K merchants / wk', base: '38', warn: 'Warn: 60', stop: 'Stop: 75' },
-              { name: 'App crash rate', base: '0.4%', warn: 'Warn: 0.6%', stop: 'Stop: 0.8%' },
-              { name: 'Push notification opt-out rate', base: '4%', warn: 'Warn: 8%', stop: 'Stop: 10%' },
-              { name: 'Median time-to-action', base: '1.5s', warn: 'Warn: 3s', stop: 'Stop: 4s' },
-              { name: 'Manual settlement requests / 1K / wk', base: '12', warn: 'Warn: 30', stop: 'Stop: 50' },
-            ].map((g) => (
-              <div key={g.name} className="pp-guardrail-row">
-                <span>{g.name}</span>
-                <span className="pp-guardrail-chip pp-guardrail-chip--base">
-                  Base: {g.base}
-                </span>
-                <span className="pp-guardrail-chip pp-guardrail-chip--warn">{g.warn}</span>
-                <span className="pp-guardrail-chip pp-guardrail-chip--stop">{g.stop}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* =================================================================
-            CHAPTER 4 — WEEKS 8–9: SHIP, PROTECT & GROW
-            ================================================================= */}
-        <section id="ch-4" className="pp-chapter">
-          <div className="pp-chapter-header pp-dot-bg--subtle">
-            <div>
-              <div className="pp-chapter-tag">Chapter 04 · Launch, Crisis &amp; Growth</div>
-              <h2 className="pp-chapter-title">
-                Rolling out safely, containing crisis &amp; pricing Pro
-              </h2>
-            </div>
-            <span className="pp-chapter-weeks">Weeks 8 – 9</span>
-          </div>
-
-          <p className="pp-narrative">
-            In the final two weeks (<strong>Weeks 8 and 9</strong>), the simulator returned a{' '}
-            <strong>+6 pp D7 retention lift</strong>{' '}
-            <span className="ev-pill ev-pill--simulator">Simulator Outcome</span>—greenlighting
-            a five-phase rollout (<em>Pre-launch QA → 5–10% Soft Launch → 100% Rollout →
-            Monitoring → Retrospective</em>). Then came the ultimate PM stress test: a live
-            calculation crisis—followed by designing sustainable monetisation with{' '}
-            <strong>PixelPay Pro</strong>.
-          </p>
-
-          <h3 className="pp-subhead">
-            <span>Week 8: Crisis Playbook — 200 Merchants Report Wrong Totals</span>
-            <span className="ev-pill ev-pill--simulator">Simulator Scenario</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 14 }}>
-            Six hours after 100% rollout, <strong>200 merchants report incorrect totals</strong>.
-            My incident principle is simple: <em>protect users first, diagnose second</em>.
-            Step through the exact response sequence below:
-          </p>
-
-          {/* INTERACTIVE WIDGET 3: 3-Step Crisis Playbook Stepper */}
-          <div className="pp-offset-box">
-            <div className="pp-offset-inner">
-              <div className="pp-crisis-steps" role="tablist" aria-label="Crisis response steps">
-                {CRISIS_STEPS.map((st, idx) => (
-                  <button
-                    key={st.num}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeCrisisIdx === idx}
-                    className={`pp-crisis-btn ${activeCrisisIdx === idx ? 'is-active' : ''}`}
-                    onClick={() => setActiveCrisisIdx(idx)}
-                  >
-                    <div className="pp-crisis-step-num">{st.num}</div>
-                    <div className="pp-crisis-step-title">{st.title}</div>
-                  </button>
-                ))}
-              </div>
-
-              <div className="pp-crisis-detail" role="tabpanel">
-                <div className="pp-micro-label">{activeCrisis.owner}</div>
-                <p style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 500 }}>
-                  {activeCrisis.subtitle}
+                <p className="dossier-body">
+                  In Weeks 4 and 5, strategy met real engineering constraints. I scored six
+                  candidate initiatives using RICE, defended SMB focus against a loud
+                  single-client enterprise ask, and translated the winning bet—
+                  <span className="dossier-hl">Day-End Summary</span>—into an
+                  edge-case-complete PRD built around our target kirana persona,{' '}
+                  <strong>Asha Sharma</strong>.
                 </p>
-                <div
-                  style={{
-                    border: '1px solid var(--border)',
-                    backgroundColor: 'var(--yellow-soft)',
-                    padding: '10px 14px',
-                    fontSize: 13,
-                    marginBottom: 14,
-                  }}
-                >
-                  {activeCrisis.trigger}
+
+                <h3 className="dossier-section-label">
+                  <span>Week 4: RICE Prioritisation &amp; Saying No to Arjun</span>
+                  <span className="dossier-tag">Planning Estimates</span>
+                </h3>
+
+                <div className="dossier-table-wrap">
+                  <table className="dossier-table">
+                    <thead>
+                      <tr>
+                        <th>Candidate Feature</th>
+                        <th>Reach / Qtr</th>
+                        <th>Impact</th>
+                        <th>Conf.</th>
+                        <th>Effort</th>
+                        <th>RICE</th>
+                        <th>Horizon</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style={{ backgroundColor: '#fffdf2' }}>
+                        <td><strong>Day-End Summary ★</strong></td>
+                        <td><strong>18,000</strong></td>
+                        <td><strong>3</strong></td>
+                        <td><strong>80%</strong></td>
+                        <td><strong>4 wks</strong></td>
+                        <td><strong>10,800</strong></td>
+                        <td><strong>NOW</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Settlement Tracking Dashboard</td>
+                        <td>18,000</td>
+                        <td>2</td>
+                        <td>80%</td>
+                        <td>5 wks</td>
+                        <td>5,760</td>
+                        <td>NOW</td>
+                      </tr>
+                      <tr>
+                        <td>Same-Day Settlement Improvements</td>
+                        <td>12,000</td>
+                        <td>3</td>
+                        <td>70%</td>
+                        <td>6 wks</td>
+                        <td>4,200</td>
+                        <td>NEXT</td>
+                      </tr>
+                      <tr>
+                        <td>Onboarding Redesign</td>
+                        <td>6,000</td>
+                        <td>2</td>
+                        <td>70%</td>
+                        <td>3 wks</td>
+                        <td>2,800</td>
+                        <td>NEXT</td>
+                      </tr>
+                      <tr>
+                        <td>First-Week Activation Nudges</td>
+                        <td>6,000</td>
+                        <td>2</td>
+                        <td>60%</td>
+                        <td>3 wks</td>
+                        <td>2,400</td>
+                        <td>LATER</td>
+                      </tr>
+                      <tr>
+                        <td>Custom Invoicing (Enterprise Ask)</td>
+                        <td>1</td>
+                        <td>3</td>
+                        <td>50%</td>
+                        <td>5 wks</td>
+                        <td>0.3</td>
+                        <td>DEFERRED</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
 
-                {activeCrisis.actions && (
-                  <ul className="case-bullets" style={{ marginTop: 0 }}>
-                    {activeCrisis.actions.map((act) => (
-                      <li key={act}>{act}</li>
-                    ))}
-                  </ul>
-                )}
-
-                {activeCrisis.comms && (
-                  <div className="pp-comms-grid">
-                    {activeCrisis.comms.map((c) => (
-                      <div key={c.audience} className="pp-comms-card">
-                        <div className="pp-micro-label">{c.audience}</div>
-                        <div>{c.text}</div>
+                <div className="dossier-dialogue-grid">
+                  <div className="dossier-dialogue-turn">
+                    <StakeholderDoodle role="arjun" />
+                    <div>
+                      <div className="dossier-card-kicker">
+                        Arjun · Enterprise Stakeholder
                       </div>
+                      <p>
+                        &ldquo;We have a ₹40 lakh enterprise deal waiting—can we pause the
+                        SMB roadmap and build custom invoicing right now?&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                  <div className="dossier-dialogue-turn dossier-dialogue-turn--pm">
+                    <StakeholderDoodle role="pm" />
+                    <div>
+                      <div
+                        className="dossier-card-kicker"
+                        style={{ color: 'var(--terracotta)' }}
+                      >
+                        My PM Pushback + Alternative
+                      </div>
+                      <p>
+                        &ldquo;I see the commercial upside, but Custom Invoicing scores{' '}
+                        <strong>0.3</strong> vs. <strong>10,800</strong> for Day-End
+                        Summary across 18,000 SMBs. Let&apos;s protect core engineering and
+                        explore a <strong>lightweight self-configurable template</strong> to
+                        unblock this client.&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 5: Defining Day-End Summary for Asha</span>
+                  <span className="dossier-tag">PRD + Edge Cases</span>
+                </h3>
+
+                <div className="dossier-asha-box">
+                  <div style={{ textAlign: 'center' }}>
+                    <MerchantDoodle person="asha" />
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-hand)',
+                        fontSize: 19,
+                        color: 'var(--terracotta)',
+                        marginTop: 2,
+                      }}
+                    >
+                      Asha · Kirana
+                    </div>
+                  </div>
+                  <div className="dossier-story-list">
+                    <div className="dossier-card-kicker" style={{ marginBottom: 2 }}>
+                      Core User Stories · Tier-2 Kirana (50–500 orders/week)
+                    </div>
+                    <div className="dossier-story-item">
+                      &ldquo;I want to see <strong>total successful collections</strong> so
+                      I understand my daily earnings.&rdquo;
+                    </div>
+                    <div className="dossier-story-item">
+                      &ldquo;I want <strong>failed &amp; refunded transactions</strong>{' '}
+                      separated, and <strong>settled vs. pending amounts</strong> clearly
+                      split.&rdquo;
+                    </div>
+                    <div className="dossier-story-item">
+                      &ldquo;I want <strong>past summaries</strong> and a{' '}
+                      <strong>7:00 AM notification</strong> so I don&apos;t have to check
+                      manually.&rdquo;
+                    </div>
+                  </div>
+                </div>
+
+                <div className="dossier-stat-row">
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Reliability</span>
+                    </div>
+                    <div className="dossier-stat-val">≥99%</div>
+                    <div className="dossier-stat-desc">
+                      Batch generation success (≥99%) &amp; source data accuracy (≥99.5%).
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Availability SLA</span>
+                    </div>
+                    <div className="dossier-stat-val">7:00 AM</div>
+                    <div className="dossier-stat-desc">
+                      Overnight batch ready before shop opens (zero real-time overhead).
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Explicit Non-Goals</span>
+                    </div>
+                    <div className="dossier-stat-val" style={{ fontSize: 26 }}>
+                      No Bloat
+                    </div>
+                    <div className="dossier-stat-desc">
+                      Excluded GST filing, full P&amp;L bookkeeping, &amp; multi-store BI
+                      from v1.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="dossier-interactive-box" style={{ marginBottom: 0 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                      marginBottom: 12,
+                    }}
+                  >
+                    <span className="dossier-card-kicker" style={{ marginBottom: 0 }}>
+                      Interactive Spec · Toggle Merchant Edge Cases
+                    </span>
+                    <span className="dossier-tag">4 UX States</span>
+                  </div>
+
+                  <div
+                    className="dossier-pill-tabs"
+                    role="tablist"
+                    aria-label="Day-End Summary states"
+                  >
+                    {SUMMARY_STATES.map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeProtoId === st.id}
+                        className={`dossier-pill-tab ${
+                          activeProtoId === st.id ? 'is-active' : ''
+                        }`}
+                        onClick={() => setActiveProtoId(st.id)}
+                      >
+                        {st.label}
+                      </button>
                     ))}
                   </div>
-                )}
-              </div>
-            </div>
+
+                  <div className="dossier-phone-grid">
+                    <div className="dossier-phone-frame">
+                      <div className="dossier-phone-bar">
+                        <strong style={{ color: 'var(--ink)', fontWeight: 500 }}>
+                          PIXELPAY
+                        </strong>
+                        <span>{activeProto.dateLabel}</span>
+                      </div>
+                      <div className="dossier-phone-body">
+                        {activeProto.banner && (
+                          <div className="dossier-phone-alert">{activeProto.banner}</div>
+                        )}
+
+                        <div className="dossier-phone-total">
+                          <div className="dossier-card-kicker" style={{ marginBottom: 2 }}>
+                            Day-End Summary · Gross Collections
+                          </div>
+                          <div className="dossier-phone-amount">{activeProto.gross}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                            {activeProto.txCount}
+                          </div>
+                        </div>
+
+                        <div>
+                          {activeProto.rows.map((r) => (
+                            <div key={r.label} className="dossier-phone-row">
+                              <span style={{ color: 'var(--ink-muted)' }}>{r.label}</span>
+                              <span
+                                style={{
+                                  fontWeight:
+                                    r.tone === 'strong' || r.tone === 'accent' ? 500 : 400,
+                                  color:
+                                    r.tone === 'accent'
+                                      ? 'var(--terracotta)'
+                                      : 'var(--ink)',
+                                }}
+                              >
+                                {r.value}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="dossier-card dossier-card--focus">
+                      <div
+                        className="dossier-card-kicker"
+                        style={{ color: 'var(--terracotta)' }}
+                      >
+                        PRD Behaviour &amp; Acceptance Rule
+                      </div>
+                      <h4 className="dossier-card-title" style={{ fontSize: 26 }}>
+                        {activeProto.ruleTitle}
+                      </h4>
+                      <p style={{ color: 'var(--ink)', marginBottom: 14 }}>
+                        {activeProto.ruleText}
+                      </p>
+                      <div
+                        style={{
+                          borderTop: '1px solid rgba(17,17,17,0.12)',
+                          paddingTop: 10,
+                          fontSize: 12,
+                          color: 'var(--ink-muted)',
+                        }}
+                      >
+                        <strong style={{ color: 'var(--ink)', fontWeight: 500 }}>
+                          Technical guard:
+                        </strong>{' '}
+                        {activeProto.techNote}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ===============================================================
+                TAB 03 — CRAFT & VALIDATE (WEEKS 6–7)
+                =============================================================== */}
+            {activeTabIdx === 2 && (
+              <>
+                <div className="dossier-ch-head">
+                  <h2 className="dossier-ch-title">
+                    Designing for 40+ SMB clarity &amp; proving retention
+                  </h2>
+                </div>
+
+                <p className="dossier-body">
+                  In Weeks 6 and 7, I shifted from <em>what</em> we were building to{' '}
+                  <em>how it feels</em> in a bustling kirana shop—and how we would know
+                  objectively if it worked. Good payment UX never leaves a merchant
+                  guessing; and good experimentation pre-registers success and rollback
+                  rules <em>before</em> shipping.
+                </p>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 6: UX Heuristics &amp; 40+ SMB Accessibility</span>
+                </h3>
+
+                <div className="dossier-three-col">
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Contrast</div>
+                    <h4 className="dossier-card-title">≥ 4.5 : 1 WCAG</h4>
+                    <p>
+                      High-contrast legibility on budget phones in bright shop light + icons
+                      paired with every status.
+                    </p>
+                  </div>
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Touch Targets</div>
+                    <h4 className="dossier-card-title">44 × 44 px</h4>
+                    <p>
+                      Generous tap areas + 18–20 px readable visual hierarchy for money
+                      figures.
+                    </p>
+                  </div>
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Language</div>
+                    <h4 className="dossier-card-title">Plain Terms</h4>
+                    <p>
+                      &ldquo;Collections / Pending&rdquo; + Hindi/regional copy instead of
+                      intimidating banking jargon.
+                    </p>
+                  </div>
+                </div>
+
+                <aside className="dossier-thesis-note">
+                  <div className="dossier-thesis-label">PM ↔ DESIGN COLLABORATION</div>
+                  <p className="dossier-thesis-text">
+                    Instead of saying &ldquo;make this screen cleaner,&rdquo; I framed
+                    feedback around merchant impact:{' '}
+                    <em>
+                      &ldquo;The payment status needs more visible feedback. Merchants
+                      should immediately know whether a transaction is processing,
+                      successful, or failed. Could we explore clearer status indicators and
+                      actionable recovery copy?&rdquo;
+                    </em>
+                  </p>
+                </aside>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 7: The 14-Day A/B Experiment Blueprint</span>
+                  <span className="dossier-tag">Experiment Plan</span>
+                </h3>
+
+                <p className="dossier-body">
+                  Rather than judging Day-End Summary by vanity views, I designed a
+                  merchant-level randomised A/B test anchored on repeat behaviour: lifting{' '}
+                  <span className="dossier-hl">D7 merchant retention from 35% → 40%</span>{' '}
+                  (+5 pp lift) over a strict 14-day minimum (zero peeking; allowing final D7
+                  cohorts to mature).
+                </p>
+
+                <div className="dossier-stat-row">
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Primary Metric</span>
+                    </div>
+                    <div className="dossier-stat-val">35% → 40%</div>
+                    <div className="dossier-stat-desc">
+                      D7 merchant retention · 95% confidence (α=5%) · 80% statistical power.
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Sample Plan</span>
+                    </div>
+                    <div className="dossier-stat-val">3,300 / arm</div>
+                    <div className="dossier-stat-desc">
+                      1,468 raw × 2.2× safety multiplier = 6,600 total merchants.
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Run Window</span>
+                    </div>
+                    <div className="dossier-stat-val">14 Days</div>
+                    <div className="dossier-stat-desc">
+                      Full weekly seasonality + D7 maturity (strictly no early stopping).
+                    </div>
+                  </div>
+                </div>
+
+                <h3 className="dossier-section-label">
+                  <span>Pre-Registered Guardrails &amp; Rollback Thresholds</span>
+                </h3>
+
+                <div className="dossier-table-wrap" style={{ marginBottom: 0 }}>
+                  <table className="dossier-table">
+                    <thead>
+                      <tr>
+                        <th>Guardrail Metric</th>
+                        <th>Baseline</th>
+                        <th>Warn Threshold</th>
+                        <th>Stop / Rollback</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        ['Support tickets / 1K merchants / wk', '38', '60', '75'],
+                        ['App crash rate', '0.4%', '0.6%', '0.8%'],
+                        ['Push notification opt-out rate', '4%', '8%', '10%'],
+                        ['Median time-to-action', '1.5s', '3s', '4s'],
+                        ['Manual settlement requests / 1K / wk', '12', '30', '50'],
+                      ].map(([metric, base, warn, stop]) => (
+                        <tr key={metric}>
+                          <td><strong>{metric}</strong></td>
+                          <td>{base}</td>
+                          <td>{warn}</td>
+                          <td style={{ color: 'var(--terracotta)', fontWeight: 500 }}>
+                            {stop}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+
+            {/* ===============================================================
+                TAB 04 — SHIP, PROTECT & GROW (WEEKS 8–9)
+                =============================================================== */}
+            {activeTabIdx === 3 && (
+              <>
+                <div className="dossier-ch-head">
+                  <h2 className="dossier-ch-title">
+                    Rolling out safely, containing crisis &amp; pricing Pro
+                  </h2>
+                </div>
+
+                <p className="dossier-body">
+                  In Weeks 8 and 9, the simulator returned a{' '}
+                  <span className="dossier-hl">+6 pp D7 retention lift</span>—greenlighting
+                  a five-phase rollout (<em>QA → 5–10% Soft Launch → 100% Rollout →
+                  Monitoring → Retro</em>). Then came the ultimate PM stress test: a live
+                  calculation crisis—followed by designing sustainable monetisation with{' '}
+                  <strong>PixelPay Pro</strong>.
+                </p>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 8: Crisis Playbook — 200 Wrong-Total Reports</span>
+                  <span className="dossier-tag">Simulator Scenario</span>
+                </h3>
+
+                <div className="dossier-interactive-box">
+                  <div
+                    className="dossier-persona-grid"
+                    role="tablist"
+                    aria-label="Crisis response steps"
+                  >
+                    {CRISIS_STEPS.map((st, idx) => (
+                      <button
+                        key={st.num}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeCrisisIdx === idx}
+                        className={`dossier-layer-btn ${
+                          activeCrisisIdx === idx ? 'is-active' : ''
+                        }`}
+                        onClick={() => setActiveCrisisIdx(idx)}
+                      >
+                        <div className="dossier-layer-num">{st.num}</div>
+                        <div className="dossier-layer-name">{st.title}</div>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="dossier-card dossier-card--focus">
+                    <div
+                      className="dossier-card-kicker"
+                      style={{ color: 'var(--terracotta)' }}
+                    >
+                      {activeCrisis.owner}
+                    </div>
+                    <h4 className="dossier-card-title" style={{ fontSize: 23 }}>
+                      {activeCrisis.subtitle}
+                    </h4>
+                    <div className="dossier-quote-strip" style={{ marginBottom: 14 }}>
+                      {activeCrisis.trigger}
+                    </div>
+
+                    {activeCrisis.actions && (
+                      <ul className="dossier-bullets">
+                        {activeCrisis.actions.map((act) => (
+                          <li key={act}>{act}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {activeCrisis.comms && (
+                      <div className="dossier-three-col" style={{ margin: 0 }}>
+                        {activeCrisis.comms.map((c) => (
+                          <div key={c.audience} className="dossier-card">
+                            <div className="dossier-card-kicker">{c.audience}</div>
+                            <p style={{ color: 'var(--ink)', fontSize: 12.5 }}>{c.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <h3 className="dossier-section-label">
+                  <span>Week 9: PixelPay Pro &amp; Referral-Led Growth</span>
+                  <span className="dossier-tag">Working Assumptions</span>
+                </h3>
+
+                <p className="dossier-body">
+                  Anchored between <strong>Khatabook (₹0)</strong> and{' '}
+                  <strong>Vyapar (₹199/mo)</strong>, I positioned{' '}
+                  <strong>PixelPay Pro at ₹149/month</strong> (~25% below Vyapar, or
+                  ₹1,499/year) without ever paywalling core daily collections:
+                </p>
+
+                <div className="dossier-two-col">
+                  <div className="dossier-card">
+                    <div className="dossier-card-kicker">Habit &amp; Acquisition Layer</div>
+                    <h4 className="dossier-card-title">Free · ₹0</h4>
+                    <ul className="dossier-bullets" style={{ marginTop: 8 }}>
+                      <li>Basic transaction recording &amp; history</li>
+                      <li>Customer ledger management</li>
+                      <li>Payment reminders &amp; essential daily workflows</li>
+                    </ul>
+                  </div>
+                  <div className="dossier-card dossier-card--focus">
+                    <div
+                      className="dossier-card-kicker"
+                      style={{ color: 'var(--terracotta)' }}
+                    >
+                      Control &amp; Scale Layer
+                    </div>
+                    <h4 className="dossier-card-title">Pro · ₹149/mo</h4>
+                    <ul className="dossier-bullets" style={{ marginTop: 8 }}>
+                      <li>Advanced sales &amp; business performance insights</li>
+                      <li>Multi-user access for shop staff</li>
+                      <li>Priority customer support &amp; advanced reports</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="dossier-stat-row">
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>Estimated LTV</span>
+                    </div>
+                    <div className="dossier-stat-val">₹1,987</div>
+                    <div className="dossier-stat-desc">
+                      ₹149 ARPU × 80% margin (₹119.20/mo) ÷ 6% monthly churn.
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>CAC Payback</span>
+                    </div>
+                    <div className="dossier-stat-val">5.03 mo</div>
+                    <div className="dossier-stat-desc">
+                      ₹600 assumed blended CAC ÷ ₹119.20 monthly gross profit.
+                    </div>
+                  </div>
+                  <div className="dossier-stat-cell">
+                    <div className="dossier-stat-top">
+                      <span>LTV : CAC</span>
+                    </div>
+                    <div className="dossier-stat-val">
+                      <span className="dossier-hl">3.31 : 1</span>
+                    </div>
+                    <div className="dossier-stat-desc">
+                      Above 3:1 viability benchmark—pending live WTP validation.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="dossier-card-kicker" style={{ marginTop: 22 }}>
+                  5-Step Organic Referral-Led Growth Loop
+                </div>
+                <div className="dossier-loop-grid">
+                  {[
+                    { n: '1', t: 'Activate Free', d: 'Signs up & logs daily txns on ₹0 tier.' },
+                    { n: '2', t: 'Build Habit', d: 'Ledger & reminders become daily routine.' },
+                    { n: '3', t: 'Share Output', d: 'Shares statements & links with buyers.' },
+                    { n: '4', t: 'Prompt Referral', d: 'Satisfied owners invite fellow merchants.' },
+                    { n: '5', t: 'Loop Compounds', d: 'Referred shops activate & lower CAC.' },
+                  ].map((step) => (
+                    <div key={step.n} className="dossier-loop-card">
+                      <span className="dossier-loop-num">{step.n}</span>
+                      <div style={{ fontWeight: 500, color: 'var(--ink)', marginBottom: 4 }}>
+                        {step.t}
+                      </div>
+                      <div style={{ color: 'var(--ink-muted)' }}>{step.d}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Collapsible Evidence Boundaries Drawer */}
+                <details
+                  className="dossier-details"
+                  open={evidenceOpen}
+                  onToggle={(e) => setEvidenceOpen(e.currentTarget.open)}
+                >
+                  <summary>
+                    <span>Evidence Boundaries &amp; What I&apos;d Validate Next</span>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 12,
+                        color: 'var(--ink-muted)',
+                      }}
+                    >
+                      {evidenceOpen ? 'collapse −' : 'expand +'}
+                    </span>
+                  </summary>
+                  <div className="dossier-details-body">
+                    <p className="dossier-body" style={{ fontSize: 13.5, marginBottom: 12 }}>
+                      Before shipping this roadmap on a live product team, here is what I
+                      would validate first:
+                    </p>
+                    <ul className="dossier-bullets">
+                      <li>
+                        Expand merchant discovery beyond 3 interviews across regions,
+                        tenures, and settlement patterns; triangulate with support logs.
+                      </li>
+                      <li>
+                        Confirm A/B cohort allocation (10% eligible split vs. 50:50) and
+                        instrument live daily guardrail dashboards pre-launch.
+                      </li>
+                      <li>
+                        Re-estimate RICE inputs using observed telemetry and engineering
+                        sizing rather than planning estimates.
+                      </li>
+                      <li>
+                        Run a willingness-to-pay study with active free merchants before
+                        locking PixelPay Pro at ₹149/month.
+                      </li>
+                    </ul>
+                  </div>
+                </details>
+
+                {/* Seamless Inline 5-Star Doodle Review at End of Final Tab */}
+                <CaseStudyRating
+                  slug="pixelpay-growth"
+                  title="PixelPay: Merchant Growth"
+                  variant="inline"
+                />
+              </>
+            )}
           </div>
 
-          <h3 className="pp-subhead" style={{ marginTop: 42 }}>
-            <span>Week 9: PixelPay Pro &amp; Referral-Led Growth</span>
-            <span className="ev-pill ev-pill--assumption">Working Assumptions</span>
-          </h3>
-          <p className="pp-narrative" style={{ marginBottom: 14 }}>
-            Small merchants expect essential daily collections to stay free (anchored by{' '}
-            <strong>Khatabook at ₹0</strong>), while growing shops pay for control and
-            reporting (anchored by <strong>Vyapar at ₹199/mo</strong>). I positioned{' '}
-            <strong>PixelPay Pro at ₹149/month</strong> (~25% below Vyapar, or{' '}
-            <strong>₹1,499/year</strong>) without paywalling core daily workflows:
-          </p>
-
-          <div className="pp-pricing-grid">
-            <div className="pp-tier-card">
-              <div className="pp-micro-label">Habit &amp; Acquisition Layer</div>
-              <div className="pp-tier-price">Free · ₹0</div>
-              <ul className="case-bullets" style={{ marginTop: 0, fontSize: 13.5 }}>
-                <li>Basic transaction recording &amp; history</li>
-                <li>Customer ledger management</li>
-                <li>Payment reminders &amp; essential daily workflows</li>
-              </ul>
-            </div>
-            <div className="pp-tier-card pp-tier-card--pro">
-              <div className="pp-micro-label">Control &amp; Scale Layer</div>
-              <div className="pp-tier-price">Pro · ₹149/mo</div>
-              <ul className="case-bullets" style={{ marginTop: 0, fontSize: 13.5 }}>
-                <li>Advanced sales &amp; business performance insights</li>
-                <li>Multi-user access for shop staff</li>
-                <li>Priority customer support &amp; advanced reports</li>
-              </ul>
+          {/* Minimal Centered Chapter Dots Footer */}
+          <div className="dossier-pager dossier-pager--dots-only">
+            <div className="dossier-dots" aria-label="Jump to chapter">
+              {TABS.map((tab, idx) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`dossier-dot ${activeTabIdx === idx ? 'is-active' : ''}`}
+                  aria-label={`Chapter ${tab.num}: ${tab.label}`}
+                  onClick={() => selectTab(idx, true)}
+                />
+              ))}
             </div>
           </div>
+        </article>
+      </section>
 
-          {/* Unit Economics Strip */}
-          <div className="pp-stat-grid">
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">Estimated LTV</div>
-              <div className="pp-stat-num">₹1,986.67</div>
-              <div className="pp-stat-desc">
-                ₹149 ARPU × 80% gross margin (₹119.20/mo) ÷ 6% monthly churn
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">CAC Payback</div>
-              <div className="pp-stat-num">5.03 mo</div>
-              <div className="pp-stat-desc">
-                ₹600 assumed blended CAC ÷ ₹119.20 monthly gross profit
-              </div>
-            </div>
-            <div className="pp-stat-cell">
-              <div className="pp-micro-label">LTV : CAC Ratio</div>
-              <div className="pp-stat-num">
-                3.31 <span>: 1</span>
-              </div>
-              <div className="pp-stat-desc">
-                Above 3:1 viability benchmark—subject to live WTP &amp; churn validation
-              </div>
-            </div>
+      {/* MINIMAL EDITORIAL UP NEXT */}
+      <section className="dossier-up-next-wrap" aria-label="Next case study">
+        <Link to={`/work/${nextProject.slug}`} className="dossier-up-next">
+          <div className="dossier-up-next-left">
+            <span className="dossier-up-next-eyebrow">up next</span>
+            <h3 className="dossier-up-next-title">{nextProject.title}</h3>
+            <span className="dossier-up-next-role">{nextProject.cardRole}</span>
           </div>
-
-          {/* 5-Step Referral Loop */}
-          <div className="pp-micro-label" style={{ marginTop: 26 }}>
-            5-Step Organic Referral-Led Growth Loop
-          </div>
-          <div className="pp-loop-grid">
-            {[
-              { n: '1', t: 'Activate Free', d: 'Merchant signs up & logs daily transactions on ₹0 tier.' },
-              { n: '2', t: 'Build Habit', d: 'Ledger updates & payment reminders become daily routine.' },
-              { n: '3', t: 'Share Output', d: 'Merchant shares payment reminders & statements with buyers.' },
-              { n: '4', t: 'Prompt Referral', d: 'Satisfied merchants get in-app prompt to invite fellow owners.' },
-              { n: '5', t: 'Loop Compounds', d: 'Referred merchants activate free & lower blended CAC.' },
-            ].map((step) => (
-              <div key={step.n} className="pp-loop-step">
-                <span className="pp-loop-step-num">{step.n}</span>
-                <div style={{ fontWeight: 600, marginBottom: 4 }}>{step.t}</div>
-                <div style={{ color: 'var(--ink-muted)' }}>{step.d}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* =================================================================
-            EPILOGUE — HONESTY & WHAT I'D VALIDATE NEXT (COLLAPSIBLE)
-            ================================================================= */}
-        <details
-          className="pp-details"
-          open={evidenceOpen}
-          onToggle={(e) => setEvidenceOpen(e.currentTarget.open)}
-        >
-          <summary>
-            <span>Evidence Boundaries &amp; What I&apos;d Validate Next in Production</span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>
-              {evidenceOpen ? 'collapse −' : 'expand +'}
-            </span>
-          </summary>
-          <div className="pp-details-body">
-            <p style={{ marginTop: 0, fontSize: 14, lineHeight: 1.7 }}>
-              Good PM work is transparent about what is <strong>observed</strong> versus{' '}
-              <strong>planned or assumed</strong>. Before shipping this roadmap on a live
-              product team, here is what I would validate first:
-            </p>
-            <ul className="case-bullets" style={{ marginBottom: 22 }}>
-              <li>
-                Expand merchant discovery beyond 3 interviews across regions, tenures, and
-                settlement patterns; triangulate with churn &amp; support-ticket logs.
-              </li>
-              <li>
-                Confirm the A/B test cohort allocation (10% combined A/B population vs.
-                50:50 split) and instrument live daily guardrail dashboards before launch.
-              </li>
-              <li>
-                Re-estimate RICE inputs using observed telemetry and engineering sizing
-                rather than planning estimates.
-              </li>
-              <li>
-                Run a willingness-to-pay study with active free merchants before locking
-                PixelPay Pro at ₹149/month, and verify whether referred cohorts retain at
-                comparable rates.
-              </li>
-            </ul>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <span className="ev-pill ev-pill--research">Research Signal: n=3 interviews</span>
-              <span className="ev-pill ev-pill--target">Proposed Target: Capstone goal</span>
-              <span className="ev-pill ev-pill--estimate">Estimate: RICE planning</span>
-              <span className="ev-pill ev-pill--plan">Experiment Plan: Pre-launch spec</span>
-              <span className="ev-pill ev-pill--simulator">Simulator: Scenario fact</span>
-              <span className="ev-pill ev-pill--assumption">Assumption: Financial model</span>
-            </div>
-          </div>
-        </details>
-      </article>
-
-      {/* 5-STAR DOODLE REVIEW */}
-      <CaseStudyRating slug="pixelpay-growth" title="PixelPay: Merchant Growth" />
-
-      {/* UP NEXT BANNER */}
-      <section className="up-next-section" aria-label="Next case study">
-        <Link to={`/work/${nextProject.slug}`} className="up-next-wrapper">
-          <div
-            className={`up-next-backing work-card-backing--${nextProject.theme}`}
-            aria-hidden="true"
-          />
-          <div className="up-next-card">
-            <div className="up-next-label">up next →</div>
-            <div className="up-next-content">
-              <h3 className="up-next-title">{nextProject.title}</h3>
-              <div className="up-next-role">{nextProject.cardRole}</div>
-            </div>
-            <div className="up-next-arrow" aria-hidden="true">
-              ↗
-            </div>
-          </div>
+          <span className="dossier-up-next-arrow" aria-hidden="true">
+            →
+          </span>
         </Link>
       </section>
     </main>

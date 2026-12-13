@@ -1930,11 +1930,15 @@ img {
 }
 
 .case-table th {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.15;
+  font-weight: 400;
+  color: var(--ink);
   background-color: var(--sand-light);
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
-  padding: 12px 14px;
-  font-weight: 600;
+  padding: 13px 14px 10px;
 }
 
 .case-table td {
@@ -1942,6 +1946,13 @@ img {
   border-right: 1px solid var(--border);
   padding: 12px 14px;
   vertical-align: top;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.case-table td strong {
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .case-table th:last-child,
