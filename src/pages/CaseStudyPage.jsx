@@ -111,14 +111,8 @@ export default function CaseStudyPage() {
         </div>
       </header>
 
-      {/* Main Case Study Body */}
-      <article className="case-container">
-        {/* Summary Intro */}
-        <p className="case-intro">
-          {renderHighlightedText(project.introParagraph, project.highlightedPhrases)}
-        </p>
-
-        {/* Methods Row */}
+      {/* Methods Band (above the main case study breakdown) */}
+      <div className="case-methods-band">
         <div className="case-methods-row">
           <span className="case-methods-label">Methods</span>
           {project.methods.map((method) => (
@@ -127,6 +121,14 @@ export default function CaseStudyPage() {
             </span>
           ))}
         </div>
+      </div>
+
+      {/* Main Case Study Body */}
+      <article className="case-container">
+        {/* Summary Intro */}
+        <p className="case-intro">
+          {renderHighlightedText(project.introParagraph, project.highlightedPhrases)}
+        </p>
 
         {/* 3 Key Highlights Band */}
         {project.highlights && (

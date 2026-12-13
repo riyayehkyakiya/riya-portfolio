@@ -1794,6 +1794,19 @@ img {
   margin: 0 0 28px 0;
 }
 
+.case-methods-band {
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
+  padding: 16px clamp(20px, 4vw, 48px);
+}
+
+.case-methods-band .case-methods-row {
+  max-width: 920px;
+  margin: 0 auto;
+  justify-content: center;
+}
+
 .case-methods-row {
   display: flex;
   flex-wrap: wrap;

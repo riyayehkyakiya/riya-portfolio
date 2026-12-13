@@ -262,23 +262,8 @@ export default function PixelPayCaseStudy() {
         </div>
       </header>
 
-      {/* Sticky 4-Chapter Story Navigator */}
-      <nav className="pp-chapter-nav" aria-label="Case study chapters">
-        {CHAPTERS.map((ch) => (
-          <button
-            key={ch.id}
-            type="button"
-            className={`pp-chapter-pill ${activeChapter === ch.id ? 'is-active' : ''}`}
-            onClick={() => jumpTo(ch.id)}
-          >
-            {ch.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* Main Story Container */}
-      <article className="case-container">
-        {/* Methods Row */}
+      {/* Methods Band (above the 4-chapter navigator) */}
+      <div className="case-methods-band">
         <div className="case-methods-row">
           <span className="case-methods-label">Methods</span>
           {[
@@ -297,7 +282,24 @@ export default function PixelPayCaseStudy() {
             </span>
           ))}
         </div>
+      </div>
 
+      {/* Sticky 4-Chapter Story Navigator */}
+      <nav className="pp-chapter-nav" aria-label="Case study chapters">
+        {CHAPTERS.map((ch) => (
+          <button
+            key={ch.id}
+            type="button"
+            className={`pp-chapter-pill ${activeChapter === ch.id ? 'is-active' : ''}`}
+            onClick={() => jumpTo(ch.id)}
+          >
+            {ch.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Main Story Container */}
+      <article className="case-container">
         {/* =================================================================
             CHAPTER 1 — WEEKS 1–3: DISCOVERY & STRATEGY
             ================================================================= */}

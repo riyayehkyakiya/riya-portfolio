@@ -257,23 +257,8 @@ export default function AuraCaseStudy() {
         </div>
       </header>
 
-      {/* Sticky 4-Chapter Story Navigator */}
-      <nav className="pp-chapter-nav" aria-label="Aura case study chapters">
-        {CHAPTERS.map((ch) => (
-          <button
-            key={ch.id}
-            type="button"
-            className={`pp-chapter-pill ${activeChapter === ch.id ? 'is-active' : ''}`}
-            onClick={() => jumpTo(ch.id)}
-          >
-            {ch.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* Main Story Container */}
-      <article className="case-container">
-        {/* Methods Row */}
+      {/* Methods Band (above the 4-chapter navigator) */}
+      <div className="case-methods-band">
         <div className="case-methods-row">
           <span className="case-methods-label">Methods</span>
           {[
@@ -291,7 +276,24 @@ export default function AuraCaseStudy() {
             </span>
           ))}
         </div>
+      </div>
 
+      {/* Sticky 4-Chapter Story Navigator */}
+      <nav className="pp-chapter-nav" aria-label="Aura case study chapters">
+        {CHAPTERS.map((ch) => (
+          <button
+            key={ch.id}
+            type="button"
+            className={`pp-chapter-pill ${activeChapter === ch.id ? 'is-active' : ''}`}
+            onClick={() => jumpTo(ch.id)}
+          >
+            {ch.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Main Story Container */}
+      <article className="case-container">
         {/* =================================================================
             CHAPTER 01 — THE PROBLEM & WHY GEN-AI NOW
             ================================================================= */}
