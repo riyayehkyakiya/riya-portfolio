@@ -92,80 +92,35 @@ export default function Navbar() {
                 {catchTick > 0 && (
                   <span
                     className="brand-star-sparkles"
-                    style={{ '--burst-rot': `${(catchTick * 37) % 360}deg` }}
+                    style={{ '--burst-rot': `${(catchTick * 42) % 360}deg` }}
                   >
                     <svg
-                      viewBox="0 0 88 88"
-                      width="68"
-                      height="68"
+                      viewBox="0 0 80 80"
+                      width="62"
+                      height="62"
                       fill="none"
                       aria-hidden="true"
                     >
-                      {/* Hand-drawn zine/graffiti burst rays */}
+                      {/* Clean minimal warm-white & soft-yellow geometric 4-point sparkles */}
                       <path
-                        d="M44 10 C44.5 14, 43.8 17, 44 20"
-                        stroke="#C85A3A"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
+                        d="M58 12 Q58 18 64 18 Q58 18 58 24 Q58 18 52 18 Q58 18 58 12 Z"
+                        fill="#FFFDF5"
                       />
                       <path
-                        d="M72 24 C68 26.5, 65 28.5, 62 30.5"
-                        stroke="#C85A3A"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M74 58 C70 56, 67 54.5, 63.5 53"
-                        stroke="#C85A3A"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M43 78 C43.5 74, 44 71, 43.5 67.5"
-                        stroke="#C85A3A"
-                        strokeWidth="2.3"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M15 61 C18.5 58.5, 21.5 56.5, 24.5 54.5"
-                        stroke="#C85A3A"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M14 27 C18 29, 21.5 30.5, 25 32"
-                        stroke="#C85A3A"
-                        strokeWidth="2.3"
-                        strokeLinecap="round"
-                      />
-
-                      {/* 4-point hand-drawn pastel-yellow & terracotta mini sparkles */}
-                      <path
-                        d="M64 10 L65.8 14.8 L70.5 16.5 L65.8 18.2 L64 23 L62.2 18.2 L57.5 16.5 L62.2 14.8 Z"
+                        d="M20 56 Q20 61 25 61 Q20 61 20 66 Q20 61 15 61 Q20 61 20 56 Z"
                         fill="#FCE588"
-                        stroke="#C85A3A"
-                        strokeWidth="1.4"
-                        strokeLinejoin="round"
                       />
                       <path
-                        d="M21 67 L22.5 71 L26.5 72.5 L22.5 74 L21 78 L19.5 74 L15.5 72.5 L19.5 71 Z"
-                        fill="#FCE588"
-                        stroke="#C85A3A"
-                        strokeWidth="1.4"
-                        strokeLinejoin="round"
+                        d="M66 44 Q66 48 70 48 Q66 48 66 52 Q66 48 62 48 Q66 48 66 44 Z"
+                        fill="#FFFDF5"
                       />
                       <path
-                        d="M75 39 L76.2 42 L79 43 L76.2 44 L75 47 L73.8 44 L71 43 L73.8 42 Z"
+                        d="M24 18 Q24 21.5 27.5 21.5 Q24 21.5 24 25 Q24 21.5 20.5 21.5 Q24 21.5 24 18 Z"
                         fill="#FCE588"
-                        stroke="#C85A3A"
-                        strokeWidth="1.3"
-                        strokeLinejoin="round"
                       />
-
-                      {/* Playful zine confetti dots */}
-                      <circle cx="23" cy="17" r="2.2" fill="#FCE588" stroke="#C85A3A" strokeWidth="1.2" />
-                      <circle cx="66" cy="70" r="2" fill="#C85A3A" />
-                      <circle cx="11" cy="44" r="1.8" fill="#C85A3A" />
+                      <circle cx="44" cy="10" r="1.4" fill="#FFFDF5" />
+                      <circle cx="54" cy="66" r="1.3" fill="#FCE588" />
+                      <circle cx="13" cy="38" r="1.2" fill="#FFFDF5" />
                     </svg>
                   </span>
                 )}

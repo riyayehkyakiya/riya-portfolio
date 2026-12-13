@@ -168,11 +168,12 @@ img {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 68px;
-  height: 68px;
+  width: 62px;
+  height: 62px;
   pointer-events: none;
   transform-origin: center center;
-  animation: brandStarSparkles 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 3px rgba(235, 198, 92, 0.85)) drop-shadow(0 0 6px rgba(252, 229, 136, 0.65));
+  animation: brandStarSparkles 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .brand-star-sparkles svg {
