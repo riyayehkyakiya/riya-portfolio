@@ -6,17 +6,32 @@ export default function Navbar() {
   const { site } = portfolioData;
   const [menuOpen, setMenuOpen] = useState(false);
   const [showResumeNotice, setShowResumeNotice] = useState(false);
-  const [catchTick, setCatchTick] = useState(0);
+  const [sparkleBursts, setSparkleBursts] = useState([]);
+  const [isGlowing, setIsGlowing] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
+    let glowTimer = null;
     const onStarCatch = () => {
-      setCatchTick((prev) => prev + 1);
+      const id = Date.now() + Math.random();
+      const rot = Math.floor(Math.random() * 360);
+      setSparkleBursts((prev) => [...prev.slice(-5), { id, rot }]);
+      setIsGlowing(true);
+
+      if (glowTimer) window.clearTimeout(glowTimer);
+      glowTimer = window.setTimeout(() => setIsGlowing(false), 950);
+
+      window.setTimeout(() => {
+        setSparkleBursts((prev) => prev.filter((b) => b.id !== id));
+      }, 1350);
     };
 
     window.addEventListener('riya-star-catch', onStarCatch);
-    return () => window.removeEventListener('riya-star-catch', onStarCatch);
+    return () => {
+      window.removeEventListener('riya-star-catch', onStarCatch);
+      if (glowTimer) window.clearTimeout(glowTimer);
+    };
   }, []);
 
   const handleSectionClick = (sectionId) => {
@@ -65,8 +80,7 @@ export default function Navbar() {
               aria-hidden="true"
             >
               <span
-                key={`catch-${catchTick}`}
-                className={`brand-star-catcher ${catchTick > 0 ? 'is-catching' : ''}`}
+                className={`brand-star-catcher ${isGlowing ? 'is-catching' : ''}`}
               >
                 <svg
                   className="brand-star"
@@ -89,41 +103,46 @@ export default function Navbar() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                {catchTick > 0 && (
+                {sparkleBursts.map((burst) => (
                   <span
+                    key={burst.id}
                     className="brand-star-sparkles"
-                    style={{ '--burst-rot': `${(catchTick * 42) % 360}deg` }}
+                    style={{ '--burst-rot': `${burst.rot}deg` }}
                   >
+                    <span className="brand-star-glow" />
                     <svg
                       viewBox="0 0 80 80"
-                      width="62"
-                      height="62"
+                      width="64"
+                      height="64"
                       fill="none"
                       aria-hidden="true"
                     >
-                      {/* Clean minimal warm-white & soft-yellow geometric 4-point sparkles */}
                       <path
-                        d="M58 12 Q58 18 64 18 Q58 18 58 24 Q58 18 52 18 Q58 18 58 12 Z"
+                        className="sparkle-item sparkle-item--1"
+                        d="M58 13 Q58 18 63 18 Q58 18 58 23 Q58 18 53 18 Q58 18 58 13 Z"
                         fill="#FFFDF5"
                       />
                       <path
-                        d="M20 56 Q20 61 25 61 Q20 61 20 66 Q20 61 15 61 Q20 61 20 56 Z"
+                        className="sparkle-item sparkle-item--2"
+                        d="M21 56 Q21 60.5 25.5 60.5 Q21 60.5 21 65 Q21 60.5 16.5 60.5 Q21 60.5 21 56 Z"
                         fill="#FCE588"
                       />
                       <path
-                        d="M66 44 Q66 48 70 48 Q66 48 66 52 Q66 48 62 48 Q66 48 66 44 Z"
+                        className="sparkle-item sparkle-item--3"
+                        d="M65 44 Q65 47.5 68.5 47.5 Q65 47.5 65 51 Q65 47.5 61.5 47.5 Q65 47.5 65 44 Z"
                         fill="#FFFDF5"
                       />
                       <path
-                        d="M24 18 Q24 21.5 27.5 21.5 Q24 21.5 24 25 Q24 21.5 20.5 21.5 Q24 21.5 24 18 Z"
+                        className="sparkle-item sparkle-item--4"
+                        d="M24 19 Q24 22 27 22 Q24 22 24 25 Q24 22 21 22 Q24 22 24 19 Z"
                         fill="#FCE588"
                       />
-                      <circle cx="44" cy="10" r="1.4" fill="#FFFDF5" />
-                      <circle cx="54" cy="66" r="1.3" fill="#FCE588" />
-                      <circle cx="13" cy="38" r="1.2" fill="#FFFDF5" />
+                      <circle className="sparkle-item sparkle-item--2" cx="44" cy="11" r="1.2" fill="#FFFDF5" />
+                      <circle className="sparkle-item sparkle-item--3" cx="53" cy="65" r="1.1" fill="#FCE588" />
+                      <circle className="sparkle-item sparkle-item--4" cx="14" cy="39" r="1.1" fill="#FFFDF5" />
                     </svg>
                   </span>
-                )}
+                ))}
               </span>
             </span>
           </Link>
