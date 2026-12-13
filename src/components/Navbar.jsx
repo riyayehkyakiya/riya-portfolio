@@ -109,37 +109,46 @@ export default function Navbar() {
                     className="brand-star-sparkles"
                     style={{ '--burst-rot': `${burst.rot}deg` }}
                   >
-                    <span className="brand-star-glow" />
                     <svg
-                      viewBox="0 0 80 80"
-                      width="64"
-                      height="64"
+                      viewBox="0 0 64 64"
+                      width="52"
+                      height="52"
                       fill="none"
                       aria-hidden="true"
                     >
-                      <path
-                        className="sparkle-item sparkle-item--1"
-                        d="M58 13 Q58 18 63 18 Q58 18 58 23 Q58 18 53 18 Q58 18 58 13 Z"
-                        fill="#FFFDF5"
-                      />
-                      <path
-                        className="sparkle-item sparkle-item--2"
-                        d="M21 56 Q21 60.5 25.5 60.5 Q21 60.5 21 65 Q21 60.5 16.5 60.5 Q21 60.5 21 56 Z"
-                        fill="#FCE588"
-                      />
-                      <path
-                        className="sparkle-item sparkle-item--3"
-                        d="M65 44 Q65 47.5 68.5 47.5 Q65 47.5 65 51 Q65 47.5 61.5 47.5 Q65 47.5 65 44 Z"
-                        fill="#FFFDF5"
-                      />
-                      <path
-                        className="sparkle-item sparkle-item--4"
-                        d="M24 19 Q24 22 27 22 Q24 22 24 25 Q24 22 21 22 Q24 22 24 19 Z"
-                        fill="#FCE588"
-                      />
-                      <circle className="sparkle-item sparkle-item--2" cx="44" cy="11" r="1.2" fill="#FFFDF5" />
-                      <circle className="sparkle-item sparkle-item--3" cx="53" cy="65" r="1.1" fill="#FCE588" />
-                      <circle className="sparkle-item sparkle-item--4" cx="14" cy="39" r="1.1" fill="#FFFDF5" />
+                      {/* Delicate colorless needle-fine starlight glints & shimmer dust */}
+                      <g className="sparkle-item sparkle-item--1">
+                        <path
+                          d="M47 10 L47.9 14.1 L52 15 L47.9 15.9 L47 20 L46.1 15.9 L42 15 L46.1 14.1 Z"
+                          fill="#B8B2A8"
+                        />
+                        <circle cx="47" cy="15" r="0.9" fill="#FFFFFF" />
+                      </g>
+                      <g className="sparkle-item sparkle-item--2">
+                        <path
+                          d="M17 44 L17.7 47.3 L21 48 L17.7 48.7 L17 52 L16.3 48.7 L13 48 L16.3 47.3 Z"
+                          fill="#ACA69C"
+                        />
+                        <circle cx="17" cy="48" r="0.7" fill="#FFFFFF" />
+                      </g>
+                      <g className="sparkle-item sparkle-item--3">
+                        <path
+                          d="M52 37 L52.55 39.45 L55 40 L52.55 40.55 L52 43 L51.45 40.55 L49 40 L51.45 39.45 Z"
+                          fill="#C7C2B8"
+                        />
+                      </g>
+                      <g className="sparkle-item sparkle-item--4">
+                        <path
+                          d="M21 15 L21.45 17.05 L23.5 17.5 L21.45 17.95 L21 20 L20.55 17.95 L18.5 17.5 L20.55 17.05 Z"
+                          fill="#BDB8AE"
+                        />
+                      </g>
+                      {/* Fine shimmer pinpoints */}
+                      <circle className="sparkle-item sparkle-item--1" cx="35" cy="9" r="0.85" fill="#B8B2A8" />
+                      <circle className="sparkle-item sparkle-item--2" cx="44" cy="52" r="0.8" fill="#C4BFB6" />
+                      <circle className="sparkle-item sparkle-item--3" cx="11" cy="31" r="0.75" fill="#B8B2A8" />
+                      <circle className="sparkle-item sparkle-item--4" cx="55" cy="24" r="0.7" fill="#D1CCC3" />
+                      <circle className="sparkle-item sparkle-item--3" cx="29" cy="54" r="0.65" fill="#C4BFB6" />
                     </svg>
                   </span>
                 ))}
