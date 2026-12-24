@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Work Iter 1 — Inline Curtain Dossier · Riya Nigam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=EB+Garamond:ital,wght@1,400;1,500&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --paper: #faf5ed;
+        --mat: #f0e9dd;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #8c867c;
+        --ink-dim: rgba(20, 20, 19, 0.28);
+        --line: rgba(20, 20, 19, 0.13);
+        --line-strong: rgba(20, 20, 19, 0.24);
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --sage: #4e6b52;
+        --ochre: #d49a2a;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-italic: 'EB Garamond', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+        --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+        --ease-smooth: cubic-bezier(0.7, 0, 0.2, 1);
+        --ease-out: cubic-bezier(0.6, 0, 0.3, 1);
+        --ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-rule-swap: cubic-bezier(0.19, 1, 0.22, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Sticky Top Prototype Nav */
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 13px 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 26px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .proto-brand-star {
+        color: var(--accent);
+        font-size: 15px;
+      }
+      .proto-switcher {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: #f5f2eb;
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 6px 14px;
+        border-radius: 999px;
+        white-space: nowrap;
+        transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      }
+      .proto-switcher a:hover {
+        color: var(--ink);
+      }
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.09);
+      }
+      .proto-meta-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        white-space: nowrap;
+      }
+      .proto-meta-links a {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+      .proto-meta-links a:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      /* Main Editorial Container */
+      .editorial-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 58px 36px 110px;
+      }
+
+      .editorial-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 34px;
+      }
+      .head-left {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+      }
+      .editorial-head h1 {
+        font-family: var(--font-serif);
+        font-size: 56px;
+        font-weight: 400;
+        line-height: 0.9;
+      }
+      .head-tag {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+        letter-spacing: 0.03em;
+      }
+      .head-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+      .head-hint {
+        font-family: var(--font-hand);
+        font-size: 21px;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+      .head-sub {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+
+      /* Table Column Labels */
+      .col-labels {
+        display: grid;
+        grid-template-columns: 60px 1.45fr 1.05fr 150px 56px;
+        gap: 20px;
+        padding: 12px 16px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        border-bottom: 1px solid var(--line-strong);
+      }
+
+      /* Work Index List with Sibling Dimming */
+      .work-list {
+        list-style: none;
+      }
+      .work-item {
+        position: relative;
+        border-bottom: 1px solid var(--line);
+        transition: border-color 0.25s ease;
+      }
+      .work-item.is-upcoming {
+        border-bottom-style: dashed;
+      }
+      .work-item.is-open {
+        border-bottom-color: var(--line-strong);
+      }
+
+      /* Keny-inspired swap-rule bottom accent on hovered item */
+      .work-item::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 1.5px;
+        background: var(--ink);
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        transition: transform 0.55s var(--ease-rule-swap);
+        pointer-events: none;
+      }
+      .work-item:hover::after,
+      .work-item.is-open::after {
+        transform: scaleX(1);
+      }
+      .work-item.is-upcoming::after {
+        background: var(--ink-soft);
+      }
+
+      /* Sibling dimming when hovering list */
+      .work-list:hover .work-item:not(:hover):not(.is-open) .row-title,
+      .work-list:hover .work-item:not(:hover):not(.is-open) .row-num {
+        color: var(--ink-dim);
+      }
+      .work-list:hover .work-item:not(:hover):not(.is-open) .row-subtitle,
+      .work-list:hover .work-item:not(:hover):not(.is-open) .row-scope,
+      .work-list:hover .work-item:not(:hover):not(.is-open) .row-date {
+        opacity: 0.45;
+      }
+
+      /* Interactive Row Trigger */
+      .work-row-btn {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        display: grid;
+        grid-template-columns: 60px 1.45fr 1.05fr 150px 56px;
+        align-items: center;
+        gap: 20px;
+        padding: 30px 16px;
+        transition: background 0.28s ease, padding-left 0.34s var(--ease-exit);
+      }
+      .work-row-btn:hover,
+      .work-item.is-open .work-row-btn {
+        background: var(--paper);
+      }
+      .work-row-btn:active {
+        transform: scale(0.996);
+      }
+      .work-row-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+
+      .row-num {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--ink-soft);
+        transition: color 0.25s ease;
+      }
+      .work-row-btn:hover .row-num,
+      .work-item.is-open .row-num {
+        color: var(--accent);
+      }
+
+      .row-title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .row-title-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0;
+      }
+
+      /* Keny-inspired Spring Geometric Glyph */
+      .row-glyph {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0;
+        height: 22px;
+        margin-right: 0;
+        overflow: visible;
+        transition: width 0.42s var(--ease-bounce), margin-right 0.42s var(--ease-bounce);
+      }
+      .row-glyph svg {
+        width: 19px;
+        height: 19px;
+        transform: scale(0) rotate(0deg);
+        transition: transform 0.5s var(--ease-bounce);
+      }
+      .work-row-btn:hover .row-glyph,
+      .work-item.is-open .row-glyph {
+        width: 24px;
+        margin-right: 10px;
+      }
+      .work-row-btn:hover .row-glyph svg,
+      .work-item.is-open .row-glyph svg {
+        transform: scale(1) rotate(90deg);
+      }
+
+      .row-title {
+        font-family: var(--font-serif);
+        font-size: 40px;
+        font-weight: 400;
+        line-height: 0.94;
+        color: var(--ink);
+        transition: color 0.28s ease;
+      }
+      .work-item.is-upcoming .row-title {
+        color: var(--ink-muted);
+      }
+
+      /* Keny-inspired Inline Italic Whisper */
+      .row-italic {
+        font-family: var(--font-italic);
+        font-style: italic;
+        font-size: 19px;
+        color: var(--ink-muted);
+        margin-left: 12px;
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: opacity 0.34s var(--ease-exit), transform 0.34s var(--ease-exit);
+        pointer-events: none;
+      }
+      .work-row-btn:hover .row-italic,
+      .work-item.is-open .row-italic {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .row-subtitle {
+        font-size: 13.5px;
+        color: var(--ink-muted);
+        transition: opacity 0.28s ease;
+      }
+
+      .row-scope {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: opacity 0.28s ease;
+      }
+      .row-basis {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink);
+        background: #f5f2eb;
+        padding: 3px 10px;
+        border-radius: 999px;
+        transition: background 0.25s ease;
+      }
+      .work-item.is-open .row-basis,
+      .work-row-btn:hover .row-basis {
+        background: #ffffff;
+      }
+      .row-role {
+        font-size: 12.5px;
+        color: var(--ink-muted);
+      }
+      .row-date {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-soft);
+        transition: opacity 0.28s ease;
+      }
+
+      /* Plus / Minus Mechanical Indicator */
+      .row-toggle {
+        justify-self: end;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid rgba(20, 20, 19, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-muted);
+        background: #ffffff;
+        transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease, transform 0.35s var(--ease-bounce);
+      }
+      .row-toggle svg {
+        width: 14px;
+        height: 14px;
+        transition: transform 0.42s var(--ease-bounce);
+      }
+      .work-row-btn:hover .row-toggle {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .work-item.is-open .row-toggle {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #ffffff;
+      }
+      .work-item.is-open .row-toggle svg {
+        transform: rotate(45deg);
+      }
+
+      .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d69d2c;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+
+      /* Inline Curtain-Reveal Quick Dossier */
+      .curtain-shell {
+        display: grid;
+        grid-template-rows: 0fr;
+        background: var(--paper);
+        transition: grid-template-rows 0.56s var(--ease-smooth);
+      }
+      .work-item.is-open .curtain-shell {
+        grid-template-rows: 1fr;
+      }
+      .curtain-inner {
+        overflow: hidden;
+      }
+      .curtain-body {
+        padding: 4px 28px 34px 76px;
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 36px;
+        align-items: start;
+      }
+
+      /* Framed Museum-Mat Artifact Card with Clip-Path Curtain Reveal */
+      .artifact-stage {
+        position: relative;
+        background: var(--mat);
+        padding: 14px;
+        border: 1px solid rgba(20, 20, 19, 0.08);
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(-10px);
+        opacity: 0.25;
+        transition:
+          clip-path 0.62s var(--ease-smooth) 0.06s,
+          transform 0.62s var(--ease-out) 0.06s,
+          opacity 0.4s ease 0.06s;
+      }
+      .work-item.is-open .artifact-stage {
+        clip-path: inset(0 0 0% 0);
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .artifact-frame {
+        height: 222px;
+        background: #ffffff;
+        overflow: hidden;
+        border: 1px solid rgba(20, 20, 19, 0.06);
+      }
+      .artifact-caption-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 10px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ink-muted);
+        letter-spacing: 0.04em;
+      }
+
+      /* Staggered Right Column Dossier Content */
+      .dossier-col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding-top: 2px;
+      }
+      .stagger-line {
+        overflow: hidden;
+      }
+      .stagger-line > * {
+        transform: translateY(105%);
+        opacity: 0;
+        transition:
+          transform 0.56s var(--ease-out),
+          opacity 0.42s ease;
+      }
+      .work-item.is-open .stagger-line > * {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .work-item.is-open .stagger-1 > * { transition-delay: 0.12s; }
+      .work-item.is-open .stagger-2 > * { transition-delay: 0.19s; }
+      .work-item.is-open .stagger-3 > * { transition-delay: 0.26s; }
+      .work-item.is-open .stagger-4 > * { transition-delay: 0.33s; }
+
+      .spec-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+      }
+      .spec-pair {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 12.5px;
+      }
+      .spec-k {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+      .spec-v {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .dossier-story {
+        font-size: 15px;
+        line-height: 1.62;
+        color: var(--ink);
+        max-width: 58ch;
+      }
+
+      .metrics-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .metric-box {
+        background: #ffffff;
+        border: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 11px 13px;
+      }
+      .metric-val {
+        font-family: var(--font-serif);
+        font-size: 25px;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .metric-lbl {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ink-soft);
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* Keny Swap-Rule CTA Footer */
+      .dossier-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 6px;
+      }
+      .swap-rule-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding-top: 12px;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+        overflow: hidden;
+        min-width: 210px;
+      }
+      .swap-rule-link::before,
+      .swap-rule-link::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background: var(--ink);
+      }
+      .swap-rule-link::before {
+        transform: translateX(0);
+        transition: transform 0.75s var(--ease-rule-swap);
+      }
+      .swap-rule-link::after {
+        background: var(--accent);
+        transform: translateX(-105%);
+        transition: transform 0.85s var(--ease-rule-swap) 0.1s;
+      }
+      .swap-rule-link:hover::before {
+        transform: translateX(105%);
+      }
+      .swap-rule-link:hover::after {
+        transform: translateX(0);
+      }
+      .swap-rule-link:hover {
+        color: var(--accent);
+      }
+      .swap-rule-arrow {
+        margin-left: auto;
+        transition: transform 0.32s var(--ease-bounce);
+      }
+      .swap-rule-link:hover .swap-rule-arrow {
+        transform: translateX(5px);
+      }
+      .swap-rule-link.is-muted {
+        color: var(--ink-muted);
+        cursor: default;
+      }
+
+      .curtain-nav-btns {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .mini-ctrl {
+        border: 1px solid rgba(20, 20, 19, 0.14);
+        background: #ffffff;
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        padding: 7px 11px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .mini-ctrl:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .mini-ctrl:active {
+        transform: scale(0.95);
+      }
+
+      /* Bespoke Artifact Visuals */
+      .vis-aura {
+        height: 100%;
+        background: radial-gradient(circle at 48% 38%, #fde3bc 0%, #f7eee3 62%, #eee2d4 100%);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .vis-aura-top {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        color: #705749;
+      }
+      .vis-aura-center {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .aura-orb {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: radial-gradient(circle at 32% 30%, #fff6d6 0%, #f5b963 44%, #c85a3a 100%);
+        box-shadow: 0 10px 26px rgba(200, 90, 58, 0.34);
+      }
+      .aura-phases {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+      .aura-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        color: #6e564a;
+      }
+      .aura-bar span.fill {
+        display: block;
+        height: 6px;
+        border-radius: 99px;
+        background: rgba(200, 90, 58, 0.25);
+      }
+      .aura-bar.is-hot span.fill {
+        background: var(--accent);
+      }
+
+      .vis-pixel {
+        height: 100%;
+        background: linear-gradient(148deg, #f6f8f2 0%, #e9efe2 100%);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .pixel-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        color: #4e6b52;
+      }
+      .pixel-pill {
+        background: #ffffff;
+        border: 1px solid rgba(78, 107, 82, 0.22);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .pixel-big {
+        font-family: var(--font-serif);
+        font-size: 46px;
+        line-height: 0.92;
+        color: var(--ink);
+      }
+      .pixel-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 7px;
+        height: 44px;
+      }
+      .pixel-bars i {
+        display: block;
+        flex: 1;
+        background: rgba(78, 107, 82, 0.22);
+        border-radius: 2px 2px 0 0;
+      }
+      .pixel-bars i.hi {
+        background: var(--accent);
+      }
+      .pixel-foot {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ink-muted);
+      }
+
+      .vis-olist {
+        height: 100%;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px;
+      }
+      .vis-olist img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .vis-draft {
+        height: 100%;
+        background: repeating-linear-gradient(
+          180deg,
+          #fffdf8 0,
+          #fffdf8 23px,
+          rgba(20, 20, 19, 0.065) 24px
+        );
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+      }
+      .vis-draft-hand {
+        font-family: var(--font-hand);
+        font-size: 30px;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .vis-draft-tag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ink-soft);
+        background: var(--butter);
+        color: var(--ink);
+        padding: 3px 9px;
+      }
+
+      @media (max-width: 960px) {
+        .proto-nav { padding: 12px 18px; flex-wrap: wrap; }
+        .col-labels { display: none; }
+        .work-row-btn {
+          grid-template-columns: 38px 1fr 40px;
+          padding: 22px 10px;
+        }
+        .row-scope, .row-date, .row-italic { display: none; }
+        .curtain-body {
+          grid-template-columns: 1fr;
+          padding: 8px 14px 28px 14px;
+          gap: 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="proto-nav">
+      <div class="proto-brand">riya nigam <span class="proto-brand-star">☆</span></div>
+      <nav class="proto-switcher" aria-label="Work prototype iterations">
+        <a href="./work-iter-1.html" class="active">Iter 1 · Inline Curtain</a>
+        <a href="./work-iter-2.html">Iter 2 · Editorial Theater</a>
+        <a href="./work-iter-3.html">Iter 3 · Split Stage</a>
+      </nav>
+      <div class="proto-meta-links">
+        <a href="./cta-buttons.html">CTA Buttons ↗</a>
+        <a href="./option-4-editorial.html">Original Option 4</a>
+      </div>
+    </header>
+
+    <main class="editorial-wrap">
+      <div class="editorial-head">
+        <div class="head-left">
+          <h1>work</h1>
+          <span class="head-tag">(index · inline curtain reveal)</span>
+        </div>
+        <div class="head-right">
+          <span class="head-hint">click any row to unfold quick dossier ↘</span>
+          <span class="head-sub">03 published dossiers · 01 in progress · esc to close</span>
+        </div>
+      </div>
+
+      <div class="col-labels">
+        <span>no.</span>
+        <span>project</span>
+        <span>focus &amp; type</span>
+        <span>timeline</span>
+        <span style="text-align: right;">open</span>
+      </div>
+
+      <ul class="work-list" id="workList"></ul>
+    </main>
+
+    <script>
+      const projects = [
+        {
+          id: 'aura',
+          num: '01',
+          title: 'spotify aura',
+          italic: 'emotion-sensing audio',
+          subtitle: 'Real-time emotional audio arcs instead of static mood playlists',
+          basis: 'ideation',
+          role: 'ai-pm · live prototype',
+          timeline: 'may – jun 2026',
+          href: '/work/aura-spotify',
+          cta: 'open full dossier',
+          upcoming: false,
+          glyphColor: '#C85A3A',
+          glyphSvg: `<svg viewBox="0 0 20 20" fill="none"><path d="M2 2h8a8 8 0 1 1 0 16H2V2z" fill="#C85A3A"/></svg>`,
+          artifactLabel: '01 · 4-PHASE AUDIO ARC PROTOTYPE',
+          artifactHtml: `
+            <div class="vis-aura">
+              <div class="vis-aura-top"><span>DEEP FOCUS · LIVE SIGNAL</span><span>92 BPM</span></div>
+              <div class="vis-aura-center">
+                <div class="aura-orb"></div>
+                <div style="font-size:12px;color:#5a463b;line-height:1.45;">
+                  <strong style="color:#141413;display:block;margin-bottom:3px;">Adaptive Recovery Loop</strong>
+                  Shifts tempo &amp; acoustic valence across 4 cognitive phases.
+                </div>
+              </div>
+              <div class="aura-phases">
+                <div class="aura-bar"><span class="fill"></span><span>01 sense</span></div>
+                <div class="aura-bar is-hot"><span class="fill"></span><span>02 anchor</span></div>
+                <div class="aura-bar is-hot"><span class="fill"></span><span>03 lift</span></div>
+                <div class="aura-bar"><span class="fill"></span><span>04 sustain</span></div>
+              </div>
+            </div>`,
+          story:
+            'Static mood playlists trap listeners in repetitive loops when their energy or focus shifts mid-session. Spotify Aura pairs lightweight pacing signals with a 4-phase emotional recovery arc and an interactive live prototype.',
+          metrics: [
+            { val: '4-phase', lbl: 'recovery arc' },
+            { val: 'live', lbl: 'interactive build' },
+            { val: '0 → 1', lbl: 'ai-pm concept' },
+          ],
+        },
+        {
+          id: 'pixel',
+          num: '02',
+          title: 'pixelpay growth',
+          italic: 'kirana fintech growth',
+          subtitle: 'Merchant activation, D7 retention lift & Pro tier monetization',
+          basis: 'pm capstone',
+          role: 'core pm · experimentation',
+          timeline: 'oct – dec 2026',
+          href: '/work/pixelpay-growth',
+          cta: 'open full dossier',
+          upcoming: false,
+          glyphColor: '#4E6B52',
+          glyphSvg: `<svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="4" fill="#4E6B52"/></svg>`,
+          artifactLabel: '02 · DAY-END SETTLEMENT & PRO PAYWALL',
+          artifactHtml: `
+            <div class="vis-pixel">
+              <div class="pixel-top"><span>KIRANA COHORT · D7 RETENTION</span><span class="pixel-pill">PRO ₹149/MO</span></div>
+              <div class="pixel-big">+6 pp D7</div>
+              <div class="pixel-bars">
+                <i style="height:42%"></i><i style="height:56%"></i><i style="height:64%"></i>
+                <i class="hi" style="height:82%"></i><i class="hi" style="height:96%"></i>
+              </div>
+              <div class="pixel-foot"><span>RICE 10.8K PRIORITY</span><span style="color:#c85a3a;">₹14,850 SETTLED</span></div>
+            </div>`,
+          story:
+            'Small kirana merchants activated on digital UPI payments but churned before day 7 because nightly cashbook reconciliation stayed manual. Designed a Day-End Settlement Summary and ₹149 Pro tier backed by RICE scoring and funnel experiments.',
+          metrics: [
+            { val: '+6 pp', lbl: 'd7 retention lift' },
+            { val: '10.8K', lbl: 'rice score' },
+            { val: '₹149', lbl: 'pro tier pricing' },
+          ],
+        },
+        {
+          id: 'olist',
+          num: '03',
+          title: 'marketplace leakage',
+          italic: '99.4k-order audit',
+          subtitle: '99.4K-order SQL, SLA cliff & mutually exclusive impact sizing',
+          basis: 'product analytics',
+          role: 'sql · python · excel · power bi',
+          timeline: 'dec 2026',
+          href: '/work/mkt-leakage',
+          cta: 'open full dossier',
+          upcoming: false,
+          glyphColor: '#D49A2A',
+          glyphSvg: `<svg viewBox="0 0 20 20" fill="none"><path d="M2 18L18 18A16 16 0 0 0 2 2Z" fill="#D49A2A"/></svg>`,
+          artifactLabel: '03 · REAL OLIST SLA CLIFF VS DSAT CHART',
+          artifactHtml: `
+            <div class="vis-olist">
+              <img src="/olist/01_sla_cliff_dsat.png" alt="Olist SLA Cliff vs DSAT analysis chart" />
+            </div>`,
+          story:
+            'Audited 99,441 marketplace orders in SQL and Python to pinpoint the exact delivery SLA cliff where 1-star DSAT spikes and repeat purchase collapses. Sized mutually exclusive operational levers protecting R$70.1K/yr in GMV.',
+          metrics: [
+            { val: '99,441', lbl: 'orders audited' },
+            { val: 'R$70.1K', lbl: 'gmv protected / yr' },
+            { val: '3-slider', lbl: 'live simulator' },
+          ],
+        },
+        {
+          id: 'upcoming',
+          num: '04',
+          title: 'next case study',
+          italic: 'brewing in the lab',
+          subtitle: 'In research & drafting — dropping into the archive soon',
+          basis: 'getting ready',
+          role: 'coming soon',
+          timeline: 'in progress',
+          href: '#upcoming',
+          cta: 'in progress · reserved slot',
+          upcoming: true,
+          glyphColor: '#8C867C',
+          glyphSvg: `<svg viewBox="0 0 20 20" fill="none"><polygon points="10,1 12.6,7.4 19,10 12.6,12.6 10,19 7.4,12.6 1,10 7.4,7.4" fill="#8C867C"/></svg>`,
+          artifactLabel: '04 · ARCHIVE SLOT RESERVED',
+          artifactHtml: `
+            <div class="vis-draft">
+              <span class="vis-draft-hand">brewing in the lab...</span>
+              <span class="vis-draft-tag">RESEARCH &amp; DRAFTING</span>
+              <span style="font-size:12px;color:#5a5751;max-width:26ch;">Next product teardown &amp; telemetry build dropping soon.</span>
+            </div>`,
+          story:
+            'Currently running user discovery, dissecting product telemetry, and structuring the next end-to-end case study. This index row stays cleanly reserved so your 4th dossier drops straight into the Swiss editorial rhythm.',
+          metrics: [
+            { val: '04 / 04', lbl: 'archive slot' },
+            { val: 'active', lbl: 'discovery phase' },
+            { val: 'soon', lbl: 'publishing next' },
+          ],
+        },
+      ];
+
+      const listEl = document.getElementById('workList');
+      let openIndex = -1;
+
+      function renderList() {
+        listEl.innerHTML = projects
+          .map(
+            (p, idx) => `
+          <li class="work-item ${p.upcoming ? 'is-upcoming' : ''}" data-index="${idx}">
+            <button
+              type="button"
+              class="work-row-btn"
+              aria-expanded="false"
+              aria-controls="curtain-${p.id}"
+              data-toggle="${idx}"
+            >
+              <span class="row-num">${p.num}</span>
+              <div class="row-title-block">
+                <div class="row-title-line">
+                  <span class="row-glyph" aria-hidden="true">${p.glyphSvg}</span>
+                  <span class="row-title">${p.title}</span>
+                  <span class="row-italic">${p.italic}</span>
+                </div>
+                <span class="row-subtitle">${p.subtitle}</span>
+              </div>
+              <div class="row-scope">
+                <span class="row-basis">${p.upcoming ? '<span class="pulse-dot"></span>' : ''}${p.basis}</span>
+                <span class="row-role">${p.role}</span>
+              </div>
+              <span class="row-date">${p.timeline}</span>
+              <span class="row-toggle" aria-hidden="true">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <line x1="7" y1="2" x2="7" y2="12"></line>
+                  <line x1="2" y1="7" x2="12" y2="7"></line>
+                </svg>
+              </span>
+            </button>
+
+            <div class="curtain-shell" id="curtain-${p.id}" aria-hidden="true">
+              <div class="curtain-inner">
+                <div class="curtain-body">
+                  <div class="artifact-stage">
+                    <div class="artifact-frame">${p.artifactHtml}</div>
+                    <div class="artifact-caption-bar">
+                      <span>${p.artifactLabel}</span>
+                      <span>(${p.num} / 04)</span>
+                    </div>
+                  </div>
+
+                  <div class="dossier-col">
+                    <div class="stagger-line stagger-1">
+                      <div class="spec-meta-row">
+                        <div class="spec-pair"><span class="spec-k">(Basis)</span><span class="spec-v">${p.basis}</span></div>
+                        <div class="spec-pair"><span class="spec-k">(Role)</span><span class="spec-v">${p.role}</span></div>
+                        <div class="spec-pair"><span class="spec-k">(Timeline)</span><span class="spec-v">${p.timeline}</span></div>
+                      </div>
+                    </div>
+
+                    <div class="stagger-line stagger-2">
+                      <p class="dossier-story">${p.story}</p>
+                    </div>
+
+                    <div class="stagger-line stagger-3">
+                      <div class="metrics-strip">
+                        ${p.metrics
+                          .map(
+                            (m) => `
+                          <div class="metric-box">
+                            <div class="metric-val">${m.val}</div>
+                            <div class="metric-lbl">${m.lbl}</div>
+                          </div>`
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+
+                    <div class="stagger-line stagger-4">
+                      <div class="dossier-actions">
+                        ${
+                          p.upcoming
+                            ? `<span class="swap-rule-link is-muted">${p.cta} <span class="swap-rule-arrow">✦</span></span>`
+                            : `<a class="swap-rule-link" href="${p.href}">${p.cta} <span class="swap-rule-arrow">→</span></a>`
+                        }
+                        <div class="curtain-nav-btns">
+                          <button type="button" class="mini-ctrl" data-step="-1">← prev</button>
+                          <button type="button" class="mini-ctrl" data-step="1">next →</button>
+                          <button type="button" class="mini-ctrl" data-close="true">close ×</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>`
+          )
+          .join('');
+      }
+
+      function setOpen(nextIdx) {
+        openIndex = openIndex === nextIdx ? -1 : nextIdx;
+        document.querySelectorAll('.work-item').forEach((item, idx) => {
+          const isOpen = idx === openIndex;
+          item.classList.toggle('is-open', isOpen);
+          const btn = item.querySelector('.work-row-btn');
+          const curtain = item.querySelector('.curtain-shell');
+          btn.setAttribute('aria-expanded', String(isOpen));
+          curtain.setAttribute('aria-hidden', String(!isOpen));
+        });
+      }
+
+      renderList();
+
+      listEl.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle]');
+        if (toggleBtn) {
+          setOpen(Number(toggleBtn.dataset.toggle));
+          return;
+        }
+        const stepBtn = e.target.closest('[data-step]');
+        if (stepBtn && openIndex !== -1) {
+          const delta = Number(stepBtn.dataset.step);
+          const target = (openIndex + delta + projects.length) % projects.length;
+          openIndex = -1;
+          setOpen(target);
+          return;
+        }
+        if (e.target.closest('[data-close]')) {
+          setOpen(openIndex);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (openIndex === -1) return;
+        if (e.key === 'Escape') {
+          setOpen(openIndex);
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = (openIndex + 1) % projects.length;
+          openIndex = -1;
+          setOpen(next);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = (openIndex - 1 + projects.length) % projects.length;
+          openIndex = -1;
+          setOpen(prev);
+        }
+      });
+    </script>
+  </body>
+</html>
