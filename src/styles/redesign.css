@@ -372,11 +372,12 @@ body [role='radio'] {
 }
 
 .rd-topbar-mark-mono {
-  font-family: var(--font-serif);
-  font-size: 25px;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.02em;
-  padding-top: 4px;
+  letter-spacing: -0.04em;
+  padding-top: 0;
 }
 
 .rd-topbar-spark-wrap {
@@ -593,6 +594,21 @@ body [role='radio'] {
   z-index: 2;
 }
 
+/* Standalone Section Pages (/work, /practice, /about) */
+.rd-page-main {
+  position: relative;
+  z-index: 2;
+  min-height: calc(100vh - 90px);
+  padding-top: var(--nav-height);
+}
+
+.rd-page-main .rd-work-section,
+.rd-page-main .rd-practice-section,
+.rd-page-main .rd-about-section {
+  border-top: none;
+  padding-top: clamp(44px, 5vw, 72px);
+}
+
 .rd-hero-track {
   position: relative;
   height: 340vh;
@@ -760,11 +776,11 @@ body [role='radio'] {
 
 .rd-section-h2 {
   margin: 0 0 12px;
-  font-family: var(--font-serif);
-  font-size: clamp(48px, 4.6vw, 66px);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-size: clamp(40px, 4.2vw, 56px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--rd-ink);
 }
 
@@ -847,10 +863,11 @@ body [role='radio'] {
 
 .wk-stage-h2 {
   margin: 0 0 18px;
-  font-family: var(--font-serif);
-  font-size: clamp(48px, 4.6vw, 62px);
-  font-weight: 400;
-  line-height: 0.9;
+  font-family: var(--font-sans);
+  font-size: clamp(40px, 4.2vw, 56px);
+  font-weight: 600;
+  line-height: 1.0;
+  letter-spacing: -0.035em;
   color: var(--rd-ink);
 }
 
@@ -1224,10 +1241,11 @@ body [role='radio'] {
 }
 
 .wk-idx-title {
-  font-family: var(--font-serif);
-  font-size: clamp(38px, 4.1vw, 56px);
-  font-weight: 400;
-  line-height: 0.92;
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 2.8vw, 39px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   color: var(--rd-ink-dim);
   transition: color 0.28s ease;
 }
@@ -1235,9 +1253,9 @@ body [role='radio'] {
 .wk-idx-italic {
   font-family: var(--font-italic);
   font-style: italic;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--rd-ink-muted);
-  margin-left: 14px;
+  margin-left: 12px;
   opacity: 0;
   transform: translateX(-8px);
   transition:
@@ -1459,10 +1477,11 @@ body [role='radio'] {
 
 .wk-detail-bottom-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(46px, 5vw, 72px);
-  font-weight: 400;
-  line-height: 0.88;
+  font-family: var(--font-sans);
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--rd-ink);
   display: flex;
   align-items: center;
@@ -1546,16 +1565,20 @@ body [role='radio'] {
 }
 
 .wk-cv-serif {
-  font-family: var(--font-serif);
-  font-size: 28px;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--rd-ink);
 }
 
 .wk-cv-stat {
-  font-family: var(--font-serif);
-  font-size: 60px;
-  line-height: 0.88;
+  font-family: var(--font-sans);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
   color: var(--rd-ink);
 }
 
@@ -1629,9 +1652,11 @@ body [role='radio'] {
 }
 
 .wk-g-title {
-  font-family: var(--font-serif);
-  font-size: 27px;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   color: var(--rd-ink);
 }
 
@@ -2159,17 +2184,21 @@ body [role='radio'] {
 
 .ab-close-title {
   margin: 0 0 18px;
-  font-family: var(--font-serif);
-  font-size: clamp(44px, 5.4vw, 80px);
-  font-weight: 400;
-  line-height: 0.96;
+  font-family: var(--font-sans);
+  font-size: clamp(36px, 4.4vw, 64px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   color: var(--rd-ink);
-  max-width: 16ch;
+  max-width: 18ch;
 }
 
 .ab-close-italic {
   font-family: var(--font-italic);
   font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.01em;
   color: var(--rd-accent);
 }
 
@@ -2311,9 +2340,14 @@ body [role='radio'] {
 }
 
 .rd-footer-mark {
-  font-family: var(--font-serif);
-  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.04em;
   color: var(--rd-ink);
 }
 

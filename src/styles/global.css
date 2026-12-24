@@ -60,7 +60,7 @@
   --yellow-soft: #fdf2bd;
 
   /* Typography */
-  --font-serif: 'Ramaraja', Georgia, 'Times New Roman', serif;
+  --font-serif: 'UWT Grotesk', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
   --font-sans: 'UWT Grotesk', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: var(--font-sans);
   --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -189,11 +189,12 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-serif);
-  font-size: 30px;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.01em;
-  padding-top: 6px;
+  letter-spacing: -0.04em;
+  padding-top: 0;
   transition: color 0.2s ease;
 }
 
@@ -836,10 +837,11 @@ img {
 }
 
 .case-rating-prompt {
-  font-family: var(--font-serif);
-  font-size: clamp(24px, 2.8vw, 30px);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: clamp(21px, 2.4vw, 26px);
+  font-weight: 600;
   line-height: 1.15;
+  letter-spacing: -0.025em;
   margin: 0;
 }
 
@@ -933,12 +935,12 @@ img {
 }
 
 .hero-greeting {
-  font-family: var(--font-serif);
-  font-size: clamp(46px, 6vw, 66px);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: clamp(40px, 5.2vw, 58px);
+  font-weight: 600;
   line-height: 1.05;
   margin: 0 0 18px 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.035em;
 }
 
 .hero-greeting-highlight {
@@ -1074,12 +1076,13 @@ img {
 }
 
 .section-divider-title {
-  font-family: var(--font-serif);
-  font-size: clamp(32px, 4vw, 40px);
-  font-weight: 400;
-  line-height: 1.05;
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 3.4vw, 36px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   margin: 0;
-  padding-top: 4px;
+  padding-top: 0;
 }
 
 .section-divider-sub {
@@ -1216,10 +1219,11 @@ img {
 }
 
 .work-card-title {
-  font-family: var(--font-serif);
-  font-size: clamp(30px, 3vw, 36px);
-  font-weight: 400;
-  line-height: 1.05;
+  font-family: var(--font-sans);
+  font-size: clamp(25px, 2.5vw, 31px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin: 0;
 }
 
@@ -1413,9 +1417,11 @@ img {
 }
 
 .aura-cover-song {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: #14110f;
 }
 
@@ -1564,12 +1570,13 @@ img {
 }
 
 .skills-category {
-  font-family: var(--font-serif);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   margin: 0;
-  padding-top: 4px;
+  padding-top: 0;
 }
 
 .skills-tags {
@@ -1765,9 +1772,11 @@ img {
 }
 
 .about-highlight-cell h4 {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   margin: 0 0 8px 0;
   color: var(--terracotta);
 }
@@ -1786,10 +1795,11 @@ img {
 
 .about-say-hi-heading {
   display: inline-block;
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--ink);
   margin: 0 0 8px 0;
   border-bottom: 1.5px solid transparent;
@@ -1905,10 +1915,11 @@ img {
 }
 
 .case-banner-title {
-  font-family: var(--font-serif);
-  font-size: clamp(38px, 4.8vw, 54px);
-  font-weight: 400;
-  line-height: 1.02;
+  font-family: var(--font-sans);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   margin: 6px 0 0;
 }
 
@@ -1980,8 +1991,10 @@ img {
 }
 
 .case-methods-label {
-  font-family: var(--font-serif);
-  font-size: 24px;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin-right: 8px;
 }
 
@@ -2003,9 +2016,11 @@ img {
 }
 
 .case-highlight-val {
-  font-family: var(--font-serif);
-  font-size: 32px;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--ink);
   margin-bottom: 6px;
 }
@@ -2020,10 +2035,11 @@ img {
 }
 
 .case-section-heading {
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 3.2vw, 36px);
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-size: clamp(24px, 2.8vw, 31px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
   margin: 0 0 18px 0;
 }
 
@@ -2094,15 +2110,16 @@ img {
 }
 
 .case-table th {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  line-height: 1.15;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 600;
   color: var(--ink);
   background-color: var(--sand-light);
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
-  padding: 13px 14px 10px;
+  padding: 12px 14px 11px;
 }
 
 .case-table td {
@@ -2223,9 +2240,11 @@ img {
 }
 
 .up-next-title {
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 3.2vw, 38px);
-  line-height: 1.05;
+  font-family: var(--font-sans);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   margin: 0 0 4px 0;
 }
 

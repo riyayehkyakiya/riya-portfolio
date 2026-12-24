@@ -69,9 +69,11 @@
 }
 
 .olist-kpi-val {
-  font-family: var(--font-serif);
-  font-size: 32px;
-  line-height: 1.02;
+  font-family: var(--font-sans);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--ink);
   margin-bottom: 5px;
   font-variant-numeric: tabular-nums;
@@ -150,9 +152,11 @@
 }
 
 .olist-trap-label {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  line-height: 1.15;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
@@ -197,10 +201,11 @@
 }
 
 .olist-hyp-headline {
-  font-family: var(--font-serif);
-  font-size: clamp(24px, 2.7vw, 30px);
-  font-weight: 400;
-  line-height: 1.12;
+  font-family: var(--font-sans);
+  font-size: clamp(21px, 2.3vw, 26px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
   color: var(--ink);
   margin: 4px 0 10px;
 }
@@ -453,9 +458,11 @@
 }
 
 .olist-slider-pct {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: var(--terracotta);
   font-variant-numeric: tabular-nums;
 }
@@ -529,9 +536,11 @@
 }
 
 .olist-sim-big {
-  font-family: var(--font-serif);
-  font-size: 34px;
-  line-height: 1.02;
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--ink);
   margin: 4px 0;
   font-variant-numeric: tabular-nums;

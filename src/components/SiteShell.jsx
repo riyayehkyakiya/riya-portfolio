@@ -15,30 +15,37 @@ function smoothstep(edge0, edge1, x) {
 
 const MENU_ITEMS = [
   {
-    id: 'top',
+    to: '/',
     label: 'Home',
     num: '01',
     glyphStyle: { background: '#c85a3a', borderRadius: '50%' },
   },
   {
-    id: 'work-section',
+    to: '/work',
     label: 'Work',
     num: '02',
     glyphStyle: { background: '#fce588', borderRadius: '20px 20px 0 0' },
   },
   {
-    id: 'practice-section',
+    to: '/practice',
     label: 'Practice',
     num: '03',
     glyphStyle: { background: '#e8e1d5' },
   },
   {
-    id: 'about-section',
+    to: '/about',
     label: 'About',
     num: '04',
     glyphStyle: { background: '#c85a3a' },
   },
 ];
+
+function getActiveNav(pathname) {
+  if (pathname === '/work' || pathname.startsWith('/work/')) return '/work';
+  if (pathname === '/practice') return '/practice';
+  if (pathname === '/about') return '/about';
+  return '/';
+}
 
 function formatIST() {
   try {
@@ -57,7 +64,18 @@ export default function SiteShell({ children }) {
   const { site } = portfolioData;
   const location = useLocation();
   const navigate = useNavigate();
-  const isHome = location.pathname === '/';
+
+  const normalizedPath =
+    location.pathname.length > 1 && location.pathname.endsWith('/')
+      ? location.pathname.slice(0, -1)
+      : location.pathname;
+  const isCaseStudyRoute = normalizedPath.startsWith('/work/');
+  const isSectionRoute =
+    normalizedPath === '/work' ||
+    normalizedPath === '/practice' ||
+    normalizedPath === '/about';
+  const isHome = !isSectionRoute && !isCaseStudyRoute;
+  const activeNav = getActiveNav(normalizedPath);
 
   const siteRef = useRef(null);
   const shellRef = useRef(null);
@@ -66,14 +84,14 @@ export default function SiteShell({ children }) {
   const savedScrollYRef = useRef(0);
   const closeTimerRef = useRef(0);
   const isOpenRef = useRef(false);
+  const isLockedRef = useRef(false);
 
   const [isLocked, setIsLocked] = useState(false);
   const [isShown, setIsShown] = useState(false);
-  const [activeNav, setActiveNav] = useState('top');
   const [istTime, setIstTime] = useState(formatIST);
   const [showResumeNotice, setShowResumeNotice] = useState(false);
   const [isCatchingStar, setIsCatchingStar] = useState(false);
-  const [isScrolledPastHero, setIsScrolledPastHero] = useState(false);
+  const [isScrolledPastHero, setIsScrolledPastHero] = useState(!isHome);
 
   // Live Delhi NCR — IST clock
   useEffect(() => {
@@ -142,17 +160,17 @@ export default function SiteShell({ children }) {
       topbar.style.transform = 'translateY(0px)';
       topbar.style.pointerEvents = 'auto';
       setIsScrolledPastHero(true);
-      setActiveNav('work-section');
       return undefined;
     }
 
     const updateTopbar = () => {
-      if (isOpenRef.current) return;
+      if (isOpenRef.current || isLockedRef.current) return;
       const track = document.getElementById('scrollTrack');
       if (!track) {
         topbar.style.opacity = '1';
         topbar.style.transform = 'translateY(0px)';
         topbar.style.pointerEvents = 'auto';
+        setIsScrolledPastHero(false);
         return;
       }
 
@@ -169,25 +187,17 @@ export default function SiteShell({ children }) {
       topbar.style.pointerEvents = headerAlpha > 0.5 ? 'auto' : 'none';
 
       setIsScrolledPastHero(rect.bottom <= window.innerHeight * 0.2);
-
-      // Highlight current section in menu
-      const workEl = document.getElementById('work-section');
-      const practiceEl = document.getElementById('practice-section');
-      const aboutEl = document.getElementById('about-section');
-      const probeY = window.innerHeight * 0.35;
-
-      if (aboutEl && aboutEl.getBoundingClientRect().top <= probeY) {
-        setActiveNav('about-section');
-      } else if (practiceEl && practiceEl.getBoundingClientRect().top <= probeY) {
-        setActiveNav('practice-section');
-      } else if (workEl && workEl.getBoundingClientRect().top <= probeY) {
-        setActiveNav('work-section');
-      } else {
-        setActiveNav('top');
-      }
     };
 
-    updateTopbar();
+    if (isLockedRef.current) {
+      topbar.style.opacity = '1';
+      topbar.style.transform = 'translateY(0px)';
+      topbar.style.pointerEvents = 'auto';
+      setIsScrolledPastHero(false);
+    } else {
+      updateTopbar();
+    }
+
     window.addEventListener('scroll', updateTopbar, { passive: true });
     window.addEventListener('resize', updateTopbar, { passive: true });
     return () => {
@@ -196,37 +206,19 @@ export default function SiteShell({ children }) {
     };
   }, [isHome]);
 
-  const scrollToTarget = useCallback((targetId) => {
-    const perform = () => {
-      if (targetId === 'top') {
-        if (window.__lenis) {
-          window.__lenis.scrollTo(0, { duration: 1.1 });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        return;
-      }
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      if (window.__lenis) {
-        window.__lenis.scrollTo(el, { offset: -16, duration: 1.15 });
-      } else {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    };
-
-    if (location.pathname !== '/') {
-      navigate('/');
-      window.setTimeout(perform, 90);
+  const scrollToTopSmooth = useCallback(() => {
+    if (window.__lenis) {
+      window.__lenis.scrollTo(0, { duration: 1.1 });
     } else {
-      perform();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [location.pathname, navigate]);
+  }, []);
 
   const openMenu = useCallback(() => {
     if (isOpenRef.current || !shellRef.current) return;
     window.clearTimeout(closeTimerRef.current);
     isOpenRef.current = true;
+    isLockedRef.current = true;
     savedScrollYRef.current = window.scrollY;
 
     if (window.__lenis) {
@@ -248,42 +240,71 @@ export default function SiteShell({ children }) {
     });
   }, []);
 
-  const closeMenu = useCallback((scrollTarget = null) => {
-    if (!isOpenRef.current) return;
-    isOpenRef.current = false;
-    setIsShown(false);
+  const closeMenu = useCallback(
+    (targetPath = null) => {
+      if (!isOpenRef.current) return;
+      isOpenRef.current = false;
+      setIsShown(false);
 
-    const shell = shellRef.current;
+      const shell = shellRef.current;
+      const isRouteChange = Boolean(targetPath && targetPath !== normalizedPath);
+      const isSameRouteScrollTop = Boolean(targetPath && targetPath === normalizedPath);
 
-    const finishUnlock = () => {
-      window.clearTimeout(closeTimerRef.current);
-      if (shell) shell.removeEventListener('transitionend', onEnd);
-      if (isOpenRef.current) return;
-
-      setIsLocked(false);
-      document.documentElement.style.overflow = '';
-      window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' });
-
-      if (window.__lenis) {
-        window.__lenis.start();
+      if (isRouteChange) {
+        savedScrollYRef.current = 0;
+        if (shell) {
+          shell.scrollTop = 0;
+        }
+        navigate(targetPath);
       }
 
-      if (scrollTarget) {
-        requestAnimationFrame(() => scrollToTarget(scrollTarget));
-      }
-    };
+      const finishUnlock = () => {
+        window.clearTimeout(closeTimerRef.current);
+        if (shell) shell.removeEventListener('transitionend', onEnd);
+        if (isOpenRef.current) return;
 
-    const onEnd = (e) => {
-      if (e.target === shell && e.propertyName === 'transform') {
-        finishUnlock();
-      }
-    };
+        isLockedRef.current = false;
+        setIsLocked(false);
+        document.documentElement.style.overflow = '';
 
-    if (shell) {
-      shell.addEventListener('transitionend', onEnd);
+        const restoreY = isRouteChange ? 0 : savedScrollYRef.current;
+        window.scrollTo({ top: restoreY, behavior: 'instant' });
+
+        if (window.__lenis) {
+          window.__lenis.start();
+          if (isRouteChange) {
+            window.__lenis.scrollTo(0, { immediate: true, force: true });
+          }
+        }
+
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('scroll'));
+          if (isSameRouteScrollTop) {
+            scrollToTopSmooth();
+          }
+        });
+      };
+
+      const onEnd = (e) => {
+        if (e.target === shell && e.propertyName === 'transform') {
+          finishUnlock();
+        }
+      };
+
+      if (shell) {
+        shell.addEventListener('transitionend', onEnd);
+      }
+      closeTimerRef.current = window.setTimeout(finishUnlock, 920);
+    },
+    [navigate, normalizedPath, scrollToTopSmooth]
+  );
+
+  // Close menu if route changes externally (e.g. browser Back/Forward)
+  useEffect(() => {
+    if (isOpenRef.current) {
+      closeMenu();
     }
-    closeTimerRef.current = window.setTimeout(finishUnlock, 920);
-  }, [scrollToTarget]);
+  }, [normalizedPath, closeMenu]);
 
   // Escape closes the Keny menu
   useEffect(() => {
@@ -315,9 +336,9 @@ export default function SiteShell({ children }) {
   };
 
   const handleBrandClick = (e) => {
-    if (isHome) {
+    if (normalizedPath === '/') {
       e.preventDefault();
-      scrollToTarget('top');
+      scrollToTopSmooth();
     }
   };
 
@@ -351,13 +372,16 @@ export default function SiteShell({ children }) {
 
           <ul className="rd-panel-nav">
             {MENU_ITEMS.map((item, idx) => (
-              <li key={item.id} style={{ '--i': idx }}>
-                <a
-                  href={item.id === 'top' ? '#top' : `#${item.id}`}
-                  className={`rd-panel-link ${activeNav === item.id ? 'is-current' : ''}`}
+              <li key={item.to} style={{ '--i': idx }}>
+                <Link
+                  to={item.to}
+                  className={`rd-panel-link ${activeNav === item.to ? 'is-current' : ''}`}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                      return;
+                    }
                     e.preventDefault();
-                    closeMenu(item.id);
+                    closeMenu(item.to);
                   }}
                 >
                   <span className="rd-panel-glyph" aria-hidden="true">
@@ -365,7 +389,7 @@ export default function SiteShell({ children }) {
                   </span>
                   <span>{item.label}</span>
                   <span className="rd-panel-num">{item.num}</span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -402,7 +426,7 @@ export default function SiteShell({ children }) {
           />
 
           {/* Shared Living Moving-Pixel Halftone Wave Across All Sections */}
-          <AmbientPixelCanvas subtle={!isHome} />
+          <AmbientPixelCanvas subtle={isCaseStudyRoute} />
 
           {/* Transparent Editorial Topbar */}
           <header

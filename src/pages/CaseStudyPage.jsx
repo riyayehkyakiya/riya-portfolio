@@ -118,8 +118,8 @@ function GenericDossierCaseStudy({ slug }) {
           </p>
           <div className="offset-btn-wrap">
             <div className="offset-btn-back offset-btn-back--yellow" aria-hidden="true" />
-            <Link to="/" className="offset-btn">
-              ← back to portfolio
+            <Link to="/work" className="offset-btn">
+              ← back to all work
             </Link>
           </div>
         </div>
@@ -142,7 +142,7 @@ function GenericDossierCaseStudy({ slug }) {
       <header className="dossier-cover">
         <div className="dossier-header-row">
           <Link
-            to="/"
+            to="/work"
             className="dossier-back-btn"
             aria-label="Back to all work"
             title="Back to all work"

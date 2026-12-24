@@ -3,6 +3,9 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import SmoothScroll from './components/SmoothScroll';
 import SiteShell from './components/SiteShell';
 import Footer from './components/Footer';
+import WorkSection from './components/WorkSection';
+import PracticeSection from './components/PracticeSection';
+import AboutSection from './components/AboutSection';
 import HomePage from './pages/HomePage';
 import CaseStudyPage from './pages/CaseStudyPage';
 import { trackPageView } from './utils/analytics';
@@ -17,6 +20,15 @@ function RouteAnalytics() {
   return null;
 }
 
+function SectionPage({ children }) {
+  return (
+    <>
+      <main className="rd-page-main">{children}</main>
+      <Footer />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -25,12 +37,44 @@ export default function App() {
         <SiteShell>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/work/:slug" element={<CaseStudyPage />} />
+            <Route
+              path="/work"
+              element={
+                <SectionPage>
+                  <WorkSection />
+                </SectionPage>
+              }
+            />
+            <Route
+              path="/practice"
+              element={
+                <SectionPage>
+                  <PracticeSection />
+                </SectionPage>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <SectionPage>
+                  <AboutSection />
+                </SectionPage>
+              }
+            />
+            <Route
+              path="/work/:slug"
+              element={
+                <>
+                  <CaseStudyPage />
+                  <Footer />
+                </>
+              }
+            />
             <Route path="*" element={<HomePage />} />
           </Routes>
-          <Footer />
         </SiteShell>
       </SmoothScroll>
     </BrowserRouter>
   );
 }
+
