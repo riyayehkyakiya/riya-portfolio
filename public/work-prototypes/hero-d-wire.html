@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hero D — Kinetic Pixel Charms on a Hairline Wire · Riya Nigam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=EB+Garamond:ital,wght@1,400;1,500&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --paper: #faf5ed;
+        --stone: #eae3d5;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #8c867c;
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-italic: 'EB Garamond', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+        --ease-viki: cubic-bezier(0.25, 0.25, 0, 1);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Top Prototype Switcher */
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        height: 54px;
+        background: rgba(250, 245, 237, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 25px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .proto-brand-star { color: var(--accent); font-size: 14px; }
+      .proto-switcher {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(20, 20, 19, 0.055);
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 5px 13px;
+        border-radius: 999px;
+        white-space: nowrap;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      .proto-switcher a:hover { color: var(--ink); }
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.09);
+      }
+      .proto-meta-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        white-space: nowrap;
+      }
+      .proto-meta-links a {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+      .proto-meta-links a:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      /* Keny Asymmetric Full-Viewport Shell */
+      .wire-shell {
+        max-width: 1260px;
+        margin: 0 auto;
+        min-height: calc(100vh - 54px);
+        padding: 26px 36px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      /* Top Row: (Introduction) Top-Left + IST Clock / WIP Top-Right */
+      .wire-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .intro-block {
+        max-width: 44ch;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .intro-k {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+      .intro-p {
+        font-size: 16.5px;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+      .intro-roles {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+
+      .top-right-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .wip-note {
+        font-family: var(--font-hand);
+        font-size: 21px;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .live-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-right: 6px;
+        vertical-align: middle;
+        animation: pulse 2.2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+
+      /* Middle Stage: Hairline Wire + 3 Physics-Strung Pixel Charms */
+      .wire-stage {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #wireCanvas {
+        width: 100%;
+        height: 264px;
+        display: block;
+        cursor: pointer;
+      }
+
+      /* 1-Line Highlight Slip Beneath Wire */
+      .highlight-slip {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 16px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(20, 20, 19, 0.11);
+        font-size: 13.5px;
+        color: var(--ink-muted);
+        transition: transform 0.35s var(--ease-out), border-color 0.25s ease;
+      }
+      .highlight-slip.is-active {
+        border-color: rgba(200, 90, 58, 0.45);
+        color: var(--ink);
+      }
+      .slip-tag {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--accent);
+        font-weight: 500;
+        text-transform: uppercase;
+      }
+      .slip-link {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 1px solid var(--ink);
+        margin-left: 6px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+      .slip-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+      /* Bottom Row: Giant Mixed Display Bottom-Left + Warm Stone Viki CTA Bottom-Right */
+      .wire-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .headline-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .giant-display {
+        font-size: clamp(68px, 7.6vw, 108px);
+        line-height: 0.88;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+        color: var(--ink);
+        display: flex;
+        align-items: baseline;
+        flex-wrap: nowrap;
+        gap: 18px;
+      }
+      .giant-display .serif-word {
+        font-family: var(--font-italic);
+        font-style: italic;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        color: var(--accent);
+      }
+      .bottom-micro {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+
+      /* Warm Stone Viki CTA Cluster */
+      .cta-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      .viki-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        height: 58px;
+        padding: 5px 18px 5px 5px;
+        background: var(--stone);
+        border: 1px solid rgba(20, 20, 19, 0.1);
+        color: var(--ink);
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.16s ease-out, background 0.25s var(--ease-viki);
+      }
+      .viki-cta:hover { background: #e3dac8; }
+      .viki-cta:active { transform: scale(0.97); }
+      .viki-cta-square {
+        width: 46px;
+        height: 46px;
+        background: var(--accent);
+        color: #fffdf8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .viki-cta-square span { display: inline-block; transition: transform 0.25s var(--ease-viki); }
+      .viki-cta:hover .viki-cta-square span { transform: translateY(2px); }
+      .viki-cta-label {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .plus-mark {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        margin-left: 8px;
+        flex-shrink: 0;
+      }
+      .plus-mark i {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: var(--ink);
+        transition: transform 0.25s var(--ease-viki);
+      }
+      .plus-mark .arm-n { top: 0; left: 6px; }
+      .plus-mark .arm-e { top: 6px; right: 0; }
+      .plus-mark .arm-s { bottom: 0; left: 6px; }
+      .plus-mark .arm-w { top: 6px; left: 0; }
+      .viki-cta:hover .arm-n { transform: translateY(3px); }
+      .viki-cta:hover .arm-e { transform: translateX(-3px); }
+      .viki-cta:hover .arm-s { transform: translateY(-3px); }
+      .viki-cta:hover .arm-w { transform: translateX(3px); }
+
+      .viki-link {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        padding-bottom: 3px;
+        background-image: linear-gradient(transparent calc(100% - 1.5px), var(--accent) 1.5px);
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        transition: background-size 0.4s var(--ease-viki), color 0.25s ease;
+      }
+      .viki-link:hover {
+        color: var(--accent);
+        background-size: 100% 100%;
+      }
+
+      @media (max-width: 980px) {
+        .wire-top, .wire-bottom { flex-direction: column; align-items: flex-start; }
+        .top-right-meta, .cta-col { align-items: flex-start; }
+        .giant-display { flex-wrap: wrap; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="proto-nav">
+      <div class="proto-brand">riya nigam <span class="proto-brand-star">☆</span></div>
+      <nav class="proto-switcher" aria-label="Hero prototypes">
+        <a href="./hero-a-halftone.html">Hero A · Halftone</a>
+        <a href="./hero-c-poster.html">Hero C · Poster</a>
+        <a href="./hero-d-wire.html" class="active">Hero D · Wire</a>
+      </nav>
+      <div class="proto-meta-links">
+        <a href="./cta-buttons.html">CTA Colors</a>
+        <a href="./work-iter-3.html">Work Iter 3</a>
+      </div>
+    </header>
+
+    <main class="wire-shell">
+      <section class="wire-top">
+        <div class="intro-block">
+          <span class="intro-k">(Introduction)</span>
+          <p class="intro-p">
+            i turn messy data and user behavior into product strategy, growth experiments, and ai experiences.
+          </p>
+          <span class="intro-roles">open to: pm · ai-pm · product analyst · growth</span>
+        </div>
+
+        <div class="top-right-meta">
+          <span class="wip-note">p.s. portfolio still in the making :)</span>
+          <span><i class="live-dot"></i><span id="istClock">DELHI NCR · --:--:-- IST</span> · /01</span>
+        </div>
+      </section>
+
+      <section class="wire-stage" aria-label="Interactive pixel discipline charms on a spring wire">
+        <canvas id="wireCanvas"></canvas>
+        <div class="highlight-slip" id="highlightSlip" aria-live="polite">
+          <span class="slip-tag">✦ INTERACTIVE WIRE</span>
+          <span>move cursor to sway · click any pixel charm to inspect a discipline</span>
+        </div>
+      </section>
+
+      <footer class="wire-bottom">
+        <div class="headline-col">
+          <h1 class="giant-display">
+            <span>Product</span>
+            <span class="serif-word">thinker</span>
+          </h1>
+          <div class="bottom-micro">
+            <span>(SCROLL)</span>
+            <span>03 PUBLISHED DOSSIERS · 01 IN PROGRESS</span>
+          </div>
+        </div>
+
+        <div class="cta-col">
+          <a class="viki-cta" href="./work-iter-3.html" data-scramble-trigger>
+            <span class="viki-cta-square" aria-hidden="true"><span>↓</span></span>
+            <span class="viki-cta-label" data-scramble="EXPLORE CASE STUDIES">EXPLORE CASE STUDIES</span>
+            <span class="plus-mark" aria-hidden="true">
+              <i class="arm-n"></i><i class="arm-e"></i><i class="arm-s"></i><i class="arm-w"></i>
+            </span>
+          </a>
+          <a class="viki-link" href="#say-hi" data-scramble-trigger>
+            <span data-scramble="SAY HI →">SAY HI →</span>
+          </a>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // 1. Live Delhi NCR IST Clock
+      const clockEl = document.getElementById('istClock');
+      function updateClock() {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        clockEl.textContent = `DELHI NCR · ${fmt} IST`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // 2. Viki CTA L->R Monospace Scramble
+      const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      document.querySelectorAll('[data-scramble-trigger]').forEach((trigger) => {
+        const target = trigger.querySelector('[data-scramble]');
+        if (!target) return;
+        const original = target.dataset.scramble;
+        let rafId = null;
+
+        trigger.addEventListener('mouseenter', () => {
+          cancelAnimationFrame(rafId);
+          const start = performance.now();
+          function tick(now) {
+            const p = Math.min(1, (now - start) / 260);
+            const locked = Math.floor(p * original.length);
+            let out = '';
+            for (let i = 0; i < original.length; i++) {
+              out +=
+                i < locked || original[i] === ' ' || original[i] === '→'
+                  ? original[i]
+                  : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+            }
+            target.textContent = out;
+            if (p < 1) rafId = requestAnimationFrame(tick);
+            else target.textContent = original;
+          }
+          rafId = requestAnimationFrame(tick);
+        });
+      });
+
+      // 3. Hairline Spring Wire + 3 Kinetic Pixel Discipline Charms
+      const canvas = document.getElementById('wireCanvas');
+      const ctx = canvas.getContext('2d');
+      const slipEl = document.getElementById('highlightSlip');
+
+      let W = 1188;
+      const H = 264;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        W = rect.width || 1188;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const wire = {
+        anchorY: 42,
+        baseSag: 34,
+        sagOffset: 0,
+        sagVel: 0,
+      };
+
+      const charms = [
+        {
+          id: 'aipm',
+          t: 0.25,
+          cordLen: 56,
+          tag: '01 AI-PM',
+          label: 'Spotify Aura',
+          note: '4-phase emotional audio arc & live interactive AI-PM prototype',
+          href: '/work/aura-spotify',
+          theta: -0.05,
+          omega: 0,
+          bobY: 0,
+          bobVy: 0,
+          hovered: false,
+          drawIcon: drawPixelOrb,
+        },
+        {
+          id: 'growth',
+          t: 0.5,
+          cordLen: 66,
+          tag: '02 GROWTH',
+          label: 'PixelPay Growth',
+          note: '+6 pp D7 kirana merchant retention lift · RICE 10.8K · Pro ₹149/mo',
+          href: '/work/pixelpay-growth',
+          theta: 0.03,
+          omega: 0,
+          bobY: 0,
+          bobVy: 0,
+          hovered: false,
+          drawIcon: drawPixelStairs,
+        },
+        {
+          id: 'analytics',
+          t: 0.75,
+          cordLen: 56,
+          tag: '03 ANALYTICS',
+          label: 'Marketplace Leakage',
+          note: '99,441 Olist orders audited · SLA cliff & R$70.1K/yr GMV protected',
+          href: '/work/mkt-leakage',
+          theta: 0.04,
+          omega: 0,
+          bobY: 0,
+          bobVy: 0,
+          hovered: false,
+          drawIcon: drawPixelBars,
+        },
+      ];
+
+      let activeCharmId = null;
+      const confetti = [];
+      let prevMouseX = null;
+      let prevMouseY = null;
+
+      // Pixel-Art Charm Renderers (crisp 6px pixel grid centered at 0,0)
+      function drawPixelOrb(c, isSelected) {
+        const p = 6;
+        // Soft warm aura halo behind orb
+        const grad = c.createRadialGradient(0, 0, 4, 0, 0, 32);
+        grad.addColorStop(0, isSelected ? 'rgba(200,90,58,0.34)' : 'rgba(200,90,58,0.2)');
+        grad.addColorStop(1, 'rgba(200,90,58,0)');
+        c.fillStyle = grad;
+        c.beginPath();
+        c.arc(0, 0, 32, 0, Math.PI * 2);
+        c.fill();
+
+        const grid = [
+          '..111..',
+          '.12221.',
+          '1233221',
+          '1232221',
+          '1222211',
+          '.11111.',
+          '..111..',
+        ];
+        const palette = { '1': '#C85A3A', '2': '#F2B25C', '3': '#FFF4CF' };
+        const off = -(grid.length * p) / 2;
+        grid.forEach((row, r) => {
+          [...row].forEach((cell, col) => {
+            if (palette[cell]) {
+              c.fillStyle = palette[cell];
+              c.fillRect(off + col * p, off + r * p, p, p);
+            }
+          });
+        });
+      }
+
+      function drawPixelStairs(c, isSelected) {
+        const p = 6;
+        // Crisp stepped terracotta growth stairs + ink highlight dot
+        const grid = [
+          '.....22',
+          '.....22',
+          '...1111',
+          '...1111',
+          '.111111',
+          '1111111',
+          '1111111',
+        ];
+        const palette = { '1': '#C85A3A', '2': isSelected ? '#141413' : '#FCE588' };
+        const off = -(grid.length * p) / 2;
+        grid.forEach((row, r) => {
+          [...row].forEach((cell, col) => {
+            if (palette[cell]) {
+              c.fillStyle = palette[cell];
+              c.fillRect(off + col * p, off + r * p, p, p);
+            }
+          });
+        });
+        c.strokeStyle = '#141413';
+        c.lineWidth = 1.25;
+        c.strokeRect(off - 2, off - 2, grid.length * p + 4, grid.length * p + 4);
+      }
+
+      function drawPixelBars(c, isSelected) {
+        const p = 6;
+        const grid = [
+          '.....22',
+          '.....22',
+          '...1122',
+          '...1122',
+          '.111122',
+          '.111122',
+          '3333333',
+        ];
+        const palette = {
+          '1': '#FCE588',
+          '2': isSelected ? '#C85A3A' : '#141413',
+          '3': '#141413',
+        };
+        const off = -(grid.length * p) / 2;
+        c.fillStyle = '#FFFFFF';
+        c.fillRect(off - 4, off - 4, grid.length * p + 8, grid.length * p + 8);
+        c.strokeStyle = '#141413';
+        c.lineWidth = 1.25;
+        c.strokeRect(off - 4, off - 4, grid.length * p + 8, grid.length * p + 8);
+        grid.forEach((row, r) => {
+          [...row].forEach((cell, col) => {
+            if (palette[cell]) {
+              c.fillStyle = palette[cell];
+              c.fillRect(off + col * p, off + r * p, p, p);
+            }
+          });
+        });
+      }
+
+      function wireYAt(t) {
+        const sag = wire.baseSag + wire.sagOffset;
+        return wire.anchorY + 4 * sag * t * (1 - t);
+      }
+
+      function charmCenter(ch) {
+        const padX = Math.max(40, W * 0.06);
+        const ax = padX + (W - padX * 2) * ch.t;
+        const ay = wireYAt(ch.t);
+        const cx = ax + Math.sin(ch.theta) * (ch.cordLen + ch.bobY);
+        const cy = ay + Math.cos(ch.theta) * (ch.cordLen + ch.bobY);
+        return { ax, ay, cx, cy };
+      }
+
+      function popConfetti(x, y) {
+        const colors = ['#C85A3A', '#FCE588', '#141413', '#4E6B52'];
+        for (let i = 0; i < 20; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.6 + Math.random() * 4.2;
+          confetti.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 2.2,
+            size: Math.random() > 0.5 ? 5 : 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+          });
+        }
+      }
+
+      function selectCharm(ch, cx, cy) {
+        activeCharmId = ch.id;
+        ch.omega += (Math.random() > 0.5 ? 1 : -1) * 0.14;
+        ch.bobVy += 4.6;
+        wire.sagVel += 3.8;
+        popConfetti(cx, cy);
+
+        slipEl.classList.add('is-active');
+        slipEl.innerHTML = `
+          <span class="slip-tag">${ch.tag}</span>
+          <span><strong>${ch.label}</strong> — ${ch.note}</span>
+          <a class="slip-link" href="./work-iter-3.html">view in index →</a>
+        `;
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const mvx = prevMouseX === null ? 0 : mx - prevMouseX;
+        const mvy = prevMouseY === null ? 0 : my - prevMouseY;
+        prevMouseX = mx;
+        prevMouseY = my;
+
+        let overAny = false;
+        charms.forEach((ch) => {
+          const { cx, cy } = charmCenter(ch);
+          const dist = Math.hypot(mx - cx, my - cy);
+          ch.hovered = dist < 44;
+          if (ch.hovered) overAny = true;
+          if (dist < 68) {
+            const strength = 1 - dist / 68;
+            ch.omega += Math.max(-0.045, Math.min(0.045, mvx * 0.0022 * strength));
+            wire.sagVel += Math.max(-1.2, Math.min(1.2, mvy * 0.025 * strength));
+          }
+        });
+        canvas.style.cursor = overAny ? 'pointer' : 'default';
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        prevMouseX = null;
+        prevMouseY = null;
+        charms.forEach((c) => (c.hovered = false));
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        for (const ch of charms) {
+          const { cx, cy } = charmCenter(ch);
+          if (Math.hypot(mx - cx, my - cy) < 52) {
+            selectCharm(ch, cx, cy);
+            return;
+          }
+        }
+        // Twang the wire if clicked near the line
+        wire.sagVel += 4.5;
+        charms.forEach((ch, idx) => {
+          ch.omega += (idx - 1) * 0.05;
+        });
+      });
+
+      function animate(ts) {
+        ctx.clearRect(0, 0, W, H);
+        const padX = Math.max(40, W * 0.06);
+
+        // Spring physics for sagging wire
+        wire.sagVel += -wire.sagOffset * 0.085;
+        wire.sagVel *= 0.88;
+        wire.sagOffset += wire.sagVel;
+
+        // Draw sagging hairline wire (quadratic bezier passing through center sag)
+        const ctrlY = wire.anchorY + (wire.baseSag + wire.sagOffset) * 2;
+        ctx.strokeStyle = '#141413';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(padX, wire.anchorY);
+        ctx.quadraticCurveTo(W / 2, ctrlY, W - padX, wire.anchorY);
+        ctx.stroke();
+
+        // Left & right crisp anchor pins
+        [padX, W - padX].forEach((px) => {
+          ctx.fillStyle = '#141413';
+          ctx.beginPath();
+          ctx.arc(px, wire.anchorY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Update & render each charm
+        charms.forEach((ch, i) => {
+          // Subtle ambient breeze + pendulum restoration
+          const breeze = Math.sin(ts * 0.0014 + i * 1.9) * 0.00055;
+          ch.omega += -ch.theta * 0.052 + breeze;
+          ch.omega *= 0.94;
+          ch.theta += ch.omega;
+
+          ch.bobVy += -ch.bobY * 0.14;
+          ch.bobVy *= 0.82;
+          ch.bobY += ch.bobVy;
+
+          const { ax, ay, cx, cy } = charmCenter(ch);
+
+          // Knot dot on wire
+          ctx.fillStyle = ch.id === activeCharmId || ch.hovered ? '#C85A3A' : '#141413';
+          ctx.beginPath();
+          ctx.arc(ax, ay, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Vertical hanging thread
+          ctx.strokeStyle = '#141413';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(cx, cy - 22);
+          ctx.stroke();
+
+          // Charm artwork rotated slightly by pendulum angle
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ch.theta * 0.85);
+          const scale = ch.hovered || ch.id === activeCharmId ? 1.07 : 1;
+          ctx.scale(scale, scale);
+          ch.drawIcon(ctx, ch.id === activeCharmId);
+          ctx.restore();
+
+          // Mono discipline tag neatly below charm
+          ctx.font = '500 11px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ch.id === activeCharmId || ch.hovered ? '#C85A3A' : '#5A5751';
+          ctx.fillText(ch.tag, cx, cy + 44);
+        });
+
+        // Render pixel confetti bursts
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const p = confetti[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.vx *= 0.97;
+          p.life -= 0.025;
+          if (p.life <= 0) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>

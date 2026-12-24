@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hero C — Split-Flap & Pixel-Erosion Poster · Riya Nigam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --paper: #faf5ed;
+        --stone: #eae3d5;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #8c867c;
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+        --ease-viki: cubic-bezier(0.25, 0.25, 0, 1);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        background-color: var(--paper);
+        background-image: radial-gradient(rgba(20, 20, 19, 0.11) 1px, transparent 1px);
+        background-size: 24px 24px;
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Top Prototype Switcher */
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        height: 54px;
+        background: rgba(250, 245, 237, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 25px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .proto-brand-star { color: var(--accent); font-size: 14px; }
+      .proto-switcher {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(20, 20, 19, 0.055);
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 5px 13px;
+        border-radius: 999px;
+        white-space: nowrap;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      .proto-switcher a:hover { color: var(--ink); }
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.09);
+      }
+      .proto-meta-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        white-space: nowrap;
+      }
+      .proto-meta-links a {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+      .proto-meta-links a:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      /* Full-Viewport Poster Shell */
+      .poster-shell {
+        max-width: 1260px;
+        margin: 0 auto;
+        min-height: calc(100vh - 54px);
+        padding: 24px 36px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      /* Swiss Perimeter Top Meta */
+      .perim-top {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 16px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+      .wip-note {
+        font-family: var(--font-hand);
+        font-size: 20px;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .open-pill {
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(20, 20, 19, 0.1);
+        padding: 5px 12px;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+      .open-pill strong { color: var(--ink); font-weight: 500; }
+      .perim-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 16px;
+      }
+      .live-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-right: 6px;
+        vertical-align: middle;
+        animation: pulse 2.2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+
+      /* Center Interactive Poster Stage */
+      .poster-stage {
+        position: relative;
+        padding: 30px 0 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        user-select: none;
+      }
+      #pixelOverlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      .poster-display {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+      }
+      .poster-line-1 {
+        font-family: var(--font-serif);
+        font-size: clamp(78px, 9.6vw, 128px);
+        line-height: 0.86;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        flex-wrap: nowrap;
+      }
+      .poster-line-2 {
+        font-family: var(--font-sans);
+        font-size: clamp(28px, 3.6vw, 48px);
+        font-weight: 500;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        flex-wrap: nowrap;
+      }
+
+      /* Individual Interactive Split-Flap / Pixel Glyph */
+      .glyph {
+        position: relative;
+        display: inline-block;
+        cursor: crosshair;
+        padding: 0 1px;
+        transition:
+          transform 0.22s var(--ease-viki),
+          color 0.16s ease,
+          opacity 0.18s ease,
+          background 0.16s ease;
+      }
+      .glyph.is-space { width: 0.28em; pointer-events: none; }
+      .glyph.is-accent { color: var(--accent); }
+      .glyph.is-flipping {
+        transform: perspective(320px) rotateX(-52deg) scaleY(0.86);
+        color: var(--accent);
+        background: rgba(252, 229, 136, 0.62);
+      }
+      .glyph.is-eroding {
+        opacity: 0.22;
+        transform: translateY(-2px) scale(0.95);
+        color: var(--accent);
+      }
+
+      /* Crisp Mechanical Mode Switch Bar */
+      .poster-controls {
+        position: relative;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .mode-toggle {
+        display: inline-flex;
+        border: 1px solid rgba(20, 20, 19, 0.18);
+        background: #ffffff;
+        padding: 2px;
+      }
+      .mode-btn {
+        border: 0;
+        background: transparent;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--ink-muted);
+        padding: 5px 12px;
+        cursor: pointer;
+        transition: background 0.2s var(--ease-viki), color 0.2s ease;
+      }
+      .mode-btn.is-active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+      .pulse-btn {
+        border: 1px solid rgba(20, 20, 19, 0.18);
+        background: #ffffff;
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        padding: 7px 12px;
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+      }
+      .pulse-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .pulse-btn:active { transform: scale(0.95); }
+      .poster-hint {
+        font-family: var(--font-hand);
+        font-size: 20px;
+        color: var(--ink-muted);
+      }
+
+      /* Bottom Editorial Band */
+      .poster-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 36px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(20, 20, 19, 0.12);
+      }
+      .bottom-left {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        max-width: 46ch;
+      }
+      .statement {
+        font-size: 17px;
+        line-height: 1.55;
+        color: var(--ink-muted);
+      }
+      .statement strong { color: var(--ink); font-weight: 500; }
+      .scroll-tag {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+
+      /* Warm Stone Viki-Style CTA */
+      .cta-cluster {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-shrink: 0;
+      }
+      .viki-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        height: 58px;
+        padding: 5px 18px 5px 5px;
+        background: var(--stone);
+        border: 1px solid rgba(20, 20, 19, 0.1);
+        color: var(--ink);
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.16s ease-out, background 0.25s var(--ease-viki);
+      }
+      .viki-cta:hover { background: #e3dac8; }
+      .viki-cta:active { transform: scale(0.97); }
+      .viki-cta-square {
+        width: 46px;
+        height: 46px;
+        background: var(--accent);
+        color: #fffdf8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .viki-cta-square span { display: inline-block; transition: transform 0.25s var(--ease-viki); }
+      .viki-cta:hover .viki-cta-square span { transform: translateY(2px); }
+      .viki-cta-label {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .plus-mark {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        margin-left: 8px;
+        flex-shrink: 0;
+      }
+      .plus-mark i {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: var(--ink);
+        transition: transform 0.25s var(--ease-viki);
+      }
+      .plus-mark .arm-n { top: 0; left: 6px; }
+      .plus-mark .arm-e { top: 6px; right: 0; }
+      .plus-mark .arm-s { bottom: 0; left: 6px; }
+      .plus-mark .arm-w { top: 6px; left: 0; }
+      .viki-cta:hover .arm-n { transform: translateY(3px); }
+      .viki-cta:hover .arm-e { transform: translateX(-3px); }
+      .viki-cta:hover .arm-s { transform: translateY(-3px); }
+      .viki-cta:hover .arm-w { transform: translateX(3px); }
+
+      .viki-link {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        padding-bottom: 4px;
+        background-image: linear-gradient(transparent calc(100% - 1.5px), var(--accent) 1.5px);
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        transition: background-size 0.4s var(--ease-viki), color 0.25s ease;
+      }
+      .viki-link:hover {
+        color: var(--accent);
+        background-size: 100% 100%;
+      }
+
+      @media (max-width: 980px) {
+        .perim-top { grid-template-columns: 1fr; }
+        .perim-right { justify-content: flex-start; }
+        .poster-bottom { flex-direction: column; align-items: flex-start; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="proto-nav">
+      <div class="proto-brand">riya nigam <span class="proto-brand-star">☆</span></div>
+      <nav class="proto-switcher" aria-label="Hero prototypes">
+        <a href="./hero-a-halftone.html">Hero A · Halftone</a>
+        <a href="./hero-c-poster.html" class="active">Hero C · Poster</a>
+        <a href="./hero-d-wire.html">Hero D · Wire</a>
+      </nav>
+      <div class="proto-meta-links">
+        <a href="./cta-buttons.html">CTA Colors</a>
+        <a href="./work-iter-3.html">Work Iter 3</a>
+      </div>
+    </header>
+
+    <main class="poster-shell">
+      <div class="perim-top">
+        <span class="wip-note">p.s. portfolio still in the making :)</span>
+        <span class="open-pill">open to: <strong>pm · ai-pm · product analyst · growth</strong></span>
+        <div class="perim-right">
+          <span><i class="live-dot"></i><span id="istClock">DELHI NCR · --:--:-- IST</span></span>
+          <span>/01</span>
+        </div>
+      </div>
+
+      <section class="poster-stage" id="posterStage">
+        <canvas id="pixelOverlay"></canvas>
+
+        <div class="poster-display">
+          <h1 class="poster-line-1" id="line1" aria-label="RIYA NIGAM ☆"></h1>
+          <div class="poster-line-2" id="line2" aria-label="product × data × craft"></div>
+        </div>
+
+        <div class="poster-controls">
+          <div class="mode-toggle" role="group" aria-label="Typography interaction mode">
+            <button type="button" class="mode-btn is-active" data-mode="flap">SPLIT-FLAP</button>
+            <button type="button" class="mode-btn" data-mode="pixel">PIXEL</button>
+          </div>
+          <button type="button" class="pulse-btn" id="pulseBtn">PULSE ↻</button>
+          <span class="poster-hint" id="posterHint">sweep across letters to flip</span>
+        </div>
+      </section>
+
+      <footer class="poster-bottom">
+        <div class="bottom-left">
+          <p class="statement">
+            i turn <strong>messy data</strong> and user behavior into product strategy, growth experiments, and
+            <strong>ai experiences</strong>.
+          </p>
+          <span class="scroll-tag">(SCROLL) · 03 PUBLISHED DOSSIERS · 01 IN PROGRESS</span>
+        </div>
+
+        <div class="cta-cluster">
+          <a class="viki-cta" href="./work-iter-3.html" data-scramble-trigger>
+            <span class="viki-cta-square" aria-hidden="true"><span>↓</span></span>
+            <span class="viki-cta-label" data-scramble="EXPLORE CASE STUDIES">EXPLORE CASE STUDIES</span>
+            <span class="plus-mark" aria-hidden="true">
+              <i class="arm-n"></i><i class="arm-e"></i><i class="arm-s"></i><i class="arm-w"></i>
+            </span>
+          </a>
+
+          <a class="viki-link" href="#say-hi" data-scramble-trigger>
+            <span data-scramble="SAY HI →">SAY HI →</span>
+          </a>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // 1. Live Delhi NCR IST Clock
+      const clockEl = document.getElementById('istClock');
+      function updateClock() {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        clockEl.textContent = `DELHI NCR · ${fmt} IST`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // 2. Viki CTA L->R Monospace Scramble
+      const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      document.querySelectorAll('[data-scramble-trigger]').forEach((trigger) => {
+        const target = trigger.querySelector('[data-scramble]');
+        if (!target) return;
+        const original = target.dataset.scramble;
+        let rafId = null;
+
+        trigger.addEventListener('mouseenter', () => {
+          cancelAnimationFrame(rafId);
+          const start = performance.now();
+          function tick(now) {
+            const p = Math.min(1, (now - start) / 260);
+            const locked = Math.floor(p * original.length);
+            let out = '';
+            for (let i = 0; i < original.length; i++) {
+              out +=
+                i < locked || original[i] === ' ' || original[i] === '→'
+                  ? original[i]
+                  : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+            }
+            target.textContent = out;
+            if (p < 1) rafId = requestAnimationFrame(tick);
+            else target.textContent = original;
+          }
+          rafId = requestAnimationFrame(tick);
+        });
+      });
+
+      // 3. Build Per-Character Split-Flap / Pixel Poster
+      const line1El = document.getElementById('line1');
+      const line2El = document.getElementById('line2');
+      const stageEl = document.getElementById('posterStage');
+      const overlay = document.getElementById('pixelOverlay');
+      const oCtx = overlay.getContext('2d');
+      const posterHint = document.getElementById('posterHint');
+
+      let mode = 'flap';
+      const FLAP_SET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789✦▪';
+      const COLORS = ['#C85A3A', '#141413', '#FCE588', '#8C867C'];
+      const particles = [];
+
+      function mountLine(el, text, accentChars = []) {
+        el.innerHTML = '';
+        [...text].forEach((ch) => {
+          const span = document.createElement('span');
+          span.className = 'glyph';
+          if (ch === ' ') {
+            span.classList.add('is-space');
+            span.innerHTML = '&nbsp;';
+          } else {
+            span.textContent = ch;
+            span.dataset.orig = ch;
+            if (accentChars.includes(ch)) span.classList.add('is-accent');
+          }
+          el.appendChild(span);
+        });
+      }
+
+      mountLine(line1El, 'RIYA NIGAM ☆', ['☆']);
+      mountLine(line2El, 'product × data × craft', ['×']);
+
+      function resizeOverlay() {
+        const rect = stageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        overlay.width = rect.width * dpr;
+        overlay.height = rect.height * dpr;
+        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeOverlay();
+      window.addEventListener('resize', resizeOverlay);
+
+      function spawnPixels(el, count = 16) {
+        const sr = stageEl.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const cx = r.left - sr.left + r.width / 2;
+        const cy = r.top - sr.top + r.height / 2;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.4 + Math.random() * 4.2;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * r.width * 0.7,
+            y: cy + (Math.random() - 0.5) * r.height * 0.6,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: Math.random() > 0.45 ? 5 : 4,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            life: 1,
+          });
+        }
+      }
+
+      function triggerGlyph(el) {
+        if (!el.dataset.orig || el.dataset.busy === '1') return;
+        const orig = el.dataset.orig;
+        el.dataset.busy = '1';
+
+        if (mode === 'flap') {
+          let step = 0;
+          const total = 5;
+          el.classList.add('is-flipping');
+          const iv = setInterval(() => {
+            step++;
+            if (step < total) {
+              el.textContent = FLAP_SET[Math.floor(Math.random() * FLAP_SET.length)];
+            } else {
+              clearInterval(iv);
+              el.textContent = orig;
+              el.classList.remove('is-flipping');
+              el.dataset.busy = '0';
+            }
+          }, 48);
+        } else {
+          el.classList.add('is-eroding');
+          spawnPixels(el, 18);
+          setTimeout(() => {
+            el.classList.remove('is-eroding');
+            el.dataset.busy = '0';
+          }, 260);
+        }
+      }
+
+      const allGlyphs = [...document.querySelectorAll('.glyph[data-orig]')];
+      allGlyphs.forEach((g) => {
+        g.addEventListener('mouseenter', () => triggerGlyph(g));
+        g.addEventListener('click', () => {
+          triggerGlyph(g);
+          spawnPixels(g, 14);
+        });
+      });
+
+      document.getElementById('pulseBtn').addEventListener('click', () => {
+        allGlyphs.forEach((g, idx) => {
+          setTimeout(() => triggerGlyph(g), idx * 24);
+        });
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+          posterHint.textContent =
+            mode === 'flap' ? 'sweep across letters to flip' : 'sweep across letters to scatter pixels';
+          allGlyphs.slice(0, 10).forEach((g, i) => setTimeout(() => triggerGlyph(g), i * 28));
+        });
+      });
+
+      function tickParticles() {
+        const sr = stageEl.getBoundingClientRect();
+        oCtx.clearRect(0, 0, sr.width, sr.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.vx *= 0.96;
+          p.life -= 0.028;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          oCtx.globalAlpha = Math.max(0, p.life);
+          oCtx.fillStyle = p.color;
+          oCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+        oCtx.globalAlpha = 1;
+        requestAnimationFrame(tickParticles);
+      }
+      tickParticles();
+    </script>
+  </body>
+</html>

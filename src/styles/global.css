@@ -1,3 +1,48 @@
+/* UWT Grotesk (Unwritten Type Foundry) — activates immediately if installed locally.
+   To self-host licensed webfont files later, drop them in public/fonts/ and add
+   url('/fonts/UWTGrotesk-*.woff2') format('woff2') inside each src list below.
+   When not installed locally, falls back cleanly to Hanken Grotesk (same designer,
+   Alfredo Marco Pradil — closest free neo-grotesk twin). */
+@font-face {
+  font-family: 'UWT Grotesk';
+  src: local('UWT Grotesk Regular'), local('UWT Grotesk'), local('UWTGrotesk-Regular');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'UWT Grotesk';
+  src: local('UWT Grotesk Italic'), local('UWTGrotesk-Italic');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'UWT Grotesk';
+  src: local('UWT Grotesk Medium'), local('UWTGrotesk-Medium');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'UWT Grotesk';
+  src: local('UWT Grotesk SemiBold'), local('UWT Grotesk Semibold'), local('UWTGrotesk-SemiBold');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'UWT Grotesk';
+  src: local('UWT Grotesk Bold'), local('UWTGrotesk-Bold');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Core Palette — White + Black Wireframe + Terracotta + Warm Sand + Pastel Yellow */
   --bg: #ffffff;
@@ -16,7 +61,9 @@
 
   /* Typography */
   --font-serif: 'Ramaraja', Georgia, 'Times New Roman', serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'UWT Grotesk', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-sans);
+  --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-hand: 'Caveat', cursive;
 
   /* Layout */
@@ -42,13 +89,27 @@ body {
   padding: 0;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 1.65;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.62;
+  letter-spacing: -0.004em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   /* Hand-drawn pastel-yellow & terracotta zine arrow cursor */
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26' fill='none'%3E%3Cpath d='M5 3.5 L20.5 12.2 L12.8 14.4 L9.2 21.8 Z' fill='%23FCE588'/%3E%3Cpath d='M3.5 2.5 C7.8 5.2 14.5 9.1 19.5 11.8 C16.2 12.8 13.8 13.4 11.8 14 C10.6 16.5 9.2 19.2 7.8 21.8 C6.4 16.2 4.8 8.8 3.5 2.5 Z' stroke='%23C85A3A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-code);
+  letter-spacing: 0;
+}
+
+:not(pre) > code {
+  font-size: 0.88em;
 }
 
 a,
@@ -330,8 +391,11 @@ img {
 }
 
 .nav-link {
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
   background: none;
   border: none;
   padding: 4px 0;
@@ -466,8 +530,8 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
   font-style: italic;
   color: var(--ink-muted);
   animation: heroGraceGlide 1s var(--ease-editorial) 0.55s both;
@@ -492,7 +556,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-muted);
   animation: heroGraceGlide 1s var(--ease-editorial) 0.55s both;
 }
@@ -508,8 +572,9 @@ img {
   background: none;
   border: none;
   padding: 2px 0;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--ink-muted);
   cursor: pointer;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -854,8 +919,8 @@ img {
   padding: 6px 13px;
   border: 1px solid var(--border);
   background-color: var(--sand-light);
-  font-size: 12.5px;
-  letter-spacing: 0.01em;
+  font-size: 13px;
+  letter-spacing: 0;
   margin-bottom: 22px;
 }
 
@@ -894,9 +959,10 @@ img {
 }
 
 .hero-tagline {
-  font-family: var(--font-mono);
-  font-size: clamp(16px, 1.8vw, 19px);
-  line-height: 1.75;
+  font-family: var(--font-sans);
+  font-size: clamp(17.5px, 1.9vw, 20.5px);
+  line-height: 1.6;
+  letter-spacing: -0.012em;
   margin: 0 0 18px 0;
   color: var(--ink);
   max-width: 560px;
@@ -919,7 +985,8 @@ img {
 }
 
 .hero-secondary {
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink-muted);
   margin: 0 0 30px 0;
   max-width: 520px;
@@ -960,8 +1027,11 @@ img {
   padding: 11px 20px;
   background-color: var(--bg);
   border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
   color: var(--ink);
   cursor: pointer;
   transition: transform 0.35s var(--ease-editorial);
@@ -1013,8 +1083,8 @@ img {
 }
 
 .section-divider-sub {
-  font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-family: var(--font-sans);
+  font-size: 14px;
   color: var(--ink-muted);
   margin: 0;
   text-align: right;
@@ -1106,7 +1176,8 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   padding: 10px 18px;
 }
@@ -1122,7 +1193,8 @@ img {
   border: 1px solid var(--border);
   background-color: var(--surface-tint);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1454,7 +1526,8 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 500;
   padding: 13px 18px;
   white-space: nowrap;
 }
@@ -1510,8 +1583,9 @@ img {
   padding: 7px 14px;
   border: 1px solid var(--border);
   background-color: var(--sand-light);
-  font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -1539,8 +1613,8 @@ img {
 
 .about-copy p {
   margin: 0 0 20px 0;
-  font-size: 14.5px;
-  line-height: 1.82;
+  font-size: 15.5px;
+  line-height: 1.72;
 }
 
 .about-copy p:last-child {
@@ -1700,8 +1774,8 @@ img {
 
 .about-highlight-cell p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.62;
 }
 
 .about-say-hi {
@@ -1729,8 +1803,8 @@ img {
 
 .about-say-hi-text {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink-muted);
 }
 
@@ -2074,7 +2148,7 @@ img {
   margin: 0;
   padding: 16px;
   overflow-x: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 12.5px;
   line-height: 1.65;
 }

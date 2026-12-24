@@ -1,0 +1,721 @@
+/* ==========================================================================
+   OLIST MARKETPLACE LEAKAGE CASE STUDY — WARM-PAPER EDITORIAL EXTENSION
+   Strictly extends dossier.css using Riya's warm-paper palette & fonts ONLY:
+     #ffffff, #faf6ef (--surface-tint), #111111 (--ink), #4a4540 (--ink-muted),
+     #c85a3a (--terracotta), #ebdcc8 (--sand), #f6efe5 (--sand-light),
+     #fce588 (--yellow), #fdf2bd (--yellow-soft).
+   ========================================================================== */
+
+/* Keep binder tab labels crisp & single-line on desktop */
+.olist-tab-single {
+  white-space: nowrap;
+}
+
+/* Line A / Line B separation header + never-sum badge */
+.olist-line-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.olist-never-sum-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid rgba(17, 17, 17, 0.28);
+  background-color: var(--bg);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Concise operational mechanic sub-line inside SCR table */
+.olist-table-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+
+/* 4-Column Editorial KPI Strip */
+.olist-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  margin: 20px 0 14px;
+  background-color: var(--bg);
+}
+
+.olist-kpi-cell {
+  padding: 16px 16px 15px;
+  border-right: 1px solid rgba(17, 17, 17, 0.14);
+  background-color: var(--bg);
+}
+
+.olist-kpi-cell:last-child {
+  border-right: none;
+}
+
+.olist-kpi-kicker {
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.olist-kpi-val {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1.02;
+  color: var(--ink);
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.olist-kpi-val--accent {
+  color: var(--terracotta);
+}
+
+.olist-kpi-sub {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* Subtle Pre-Delivery / Adjacent Footnote Strip */
+.olist-footnote-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 11px 15px;
+  margin-bottom: 24px;
+  border: 1px dashed rgba(17, 17, 17, 0.28);
+  background-color: var(--surface-tint);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.olist-footnote-strip strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* 4-Button Data Hygiene Trap Switcher */
+.olist-trap-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.olist-trap-btn {
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  background-color: var(--bg);
+  padding: 11px 12px;
+  text-align: left;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.olist-trap-btn:hover {
+  border-color: var(--border);
+  background-color: var(--surface-tint);
+}
+
+.olist-trap-btn.is-active {
+  border-color: var(--border);
+  border-top: 2.5px solid var(--terracotta);
+  background-color: var(--surface-tint);
+}
+
+.olist-trap-num {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.olist-trap-btn.is-active .olist-trap-num {
+  color: var(--terracotta);
+  font-weight: 600;
+}
+
+.olist-trap-label {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.olist-trap-badge {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border: 1px solid rgba(17, 17, 17, 0.18);
+  background-color: var(--yellow-soft);
+  color: var(--ink);
+}
+
+/* Root-Cause Explorer Header Bar & Chart Framing */
+.olist-explorer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.olist-toggle-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.olist-toggle-btn:hover {
+  background-color: var(--surface-tint);
+}
+
+.olist-toggle-btn.is-active {
+  background-color: var(--yellow);
+  box-shadow: 2px 2px 0 var(--border);
+}
+
+.olist-hyp-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.7vw, 30px);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--ink);
+  margin: 4px 0 10px;
+}
+
+.olist-metric-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 16px;
+}
+
+.olist-metric-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  background-color: var(--surface-tint);
+  color: var(--ink);
+}
+
+.olist-metric-pill--hl {
+  background-color: var(--yellow-soft);
+  border-color: var(--border);
+  font-weight: 500;
+}
+
+.olist-chart-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 14px 0 16px;
+}
+
+.olist-chart-frame {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border);
+  background-color: #ffffff;
+  box-shadow: 4px 4px 0 var(--sand);
+  text-align: left;
+  cursor: zoom-in;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.olist-chart-frame:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--sand);
+}
+
+.olist-chart-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: #ffffff;
+}
+
+.olist-chart-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-top: 1px solid rgba(17, 17, 17, 0.14);
+  background-color: var(--surface-tint);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.olist-chart-zoom-hint {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  color: var(--terracotta);
+  font-weight: 500;
+}
+
+/* All-7-Charts Scan Grid */
+.olist-all-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.olist-defense-note {
+  border-left: 2.5px solid var(--terracotta);
+  background-color: var(--surface-tint);
+  padding: 11px 15px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.olist-defense-note strong {
+  color: var(--terracotta);
+  font-weight: 600;
+}
+
+/* Full-Screen Warm-Paper Lightbox Modal */
+.olist-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background-color: rgba(17, 17, 17, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 32px);
+}
+
+.olist-lightbox-dialog {
+  width: min(1120px, 100%);
+  max-height: 92vh;
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  box-shadow: 8px 8px 0 var(--sand);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.olist-lightbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.16);
+  background-color: #faf5ed;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.olist-lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.olist-lightbox-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background-color: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.olist-lightbox-btn:hover {
+  background-color: var(--yellow-soft);
+}
+
+.olist-lightbox-body {
+  padding: 14px;
+  overflow: auto;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.olist-lightbox-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 74vh;
+  height: auto;
+}
+
+.olist-lightbox-foot {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(17, 17, 17, 0.14);
+  background-color: var(--surface-tint);
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   CHAPTER 03 — LIVE WHAT-IF SLA RECOVERY SIMULATOR (Warm Editorial Palette)
+   ========================================================================== */
+.olist-sim-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.olist-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.olist-preset-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 6px 12px;
+  border: 1px solid rgba(17, 17, 17, 0.28);
+  background-color: var(--bg);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.olist-preset-btn:hover {
+  border-color: var(--border);
+  color: var(--ink);
+  background-color: var(--surface-tint);
+}
+
+.olist-preset-btn.is-active {
+  border-color: var(--border);
+  background-color: var(--yellow);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 2px 2px 0 var(--border);
+}
+
+.olist-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.olist-slider-card {
+  border: 1px solid rgba(17, 17, 17, 0.2);
+  background-color: var(--surface-tint);
+  padding: 13px 14px;
+}
+
+.olist-slider-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.olist-slider-name {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.olist-slider-pct {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--terracotta);
+  font-variant-numeric: tabular-nums;
+}
+
+.olist-slider-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 9px;
+}
+
+.olist-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background-color: var(--sand);
+  border: 1px solid rgba(17, 17, 17, 0.32);
+  outline: none;
+  cursor: pointer;
+}
+
+.olist-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background-color: var(--terracotta);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.olist-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background-color: var(--terracotta);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.olist-sim-ops-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.olist-sim-fin-row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.olist-sim-card {
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  background-color: var(--bg);
+  padding: 14px 16px;
+}
+
+.olist-sim-card--line-a {
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--terracotta);
+  background-color: var(--yellow-soft);
+}
+
+.olist-sim-card--line-b {
+  border: 1px dashed rgba(17, 17, 17, 0.36);
+  background-color: var(--sand-light);
+}
+
+.olist-sim-big {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1.02;
+  color: var(--ink);
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.olist-sim-big--accent {
+  color: var(--terracotta);
+}
+
+.olist-sim-sub {
+  font-size: 12.5px;
+  line-height: 1.52;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.olist-sim-sub strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Lever Contribution Horizontal Bars (Strictly Warm Palette) */
+.olist-bars-box {
+  border-top: 1px solid rgba(17, 17, 17, 0.14);
+  padding-top: 14px;
+}
+
+.olist-bar-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 136px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 12.5px;
+}
+
+.olist-bar-row:last-child {
+  margin-bottom: 0;
+}
+
+.olist-bar-track {
+  height: 14px;
+  background-color: var(--surface-tint);
+  border: 1px solid rgba(17, 17, 17, 0.18);
+  overflow: hidden;
+}
+
+.olist-bar-fill {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.olist-bar-fill--seller {
+  background-color: var(--terracotta);
+}
+
+.olist-bar-fill--carrier {
+  background-color: var(--yellow);
+  border-right: 1px solid rgba(17, 17, 17, 0.45);
+}
+
+.olist-bar-fill--freight {
+  background-color: var(--sand);
+  border-right: 1px solid rgba(17, 17, 17, 0.35);
+}
+
+.olist-bar-val {
+  text-align: right;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Excel Download Bar & Power BI Summary Card */
+.olist-artifact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  margin: 18px 0 22px;
+}
+
+.olist-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  background-color: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--border);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.olist-download-btn:hover {
+  background-color: var(--yellow-soft);
+  transform: translate(-1px, -1px);
+}
+
+.olist-pbi-dropzone {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(17, 17, 17, 0.34);
+  background-color: var(--surface-tint);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.olist-pbi-dropzone-hand {
+  font-family: var(--font-hand);
+  font-size: 19px;
+  color: var(--terracotta);
+  margin-bottom: 2px;
+}
+
+/* Chapter 04 — Experiment Switcher & Guardrail Chips */
+.olist-guardrail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.olist-guardrail-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid rgba(17, 17, 17, 0.28);
+  background-color: var(--sand-light);
+  color: var(--ink);
+}
+
+.olist-guardrail-chip--stop {
+  border-color: var(--terracotta);
+  background-color: var(--yellow-soft);
+  font-weight: 500;
+}
+
+.olist-go-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--terracotta);
+  background-color: var(--surface-tint);
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .olist-kpi-grid,
+  .olist-trap-tabs,
+  .olist-sliders-grid,
+  .olist-sim-ops-row,
+  .olist-sim-fin-row,
+  .olist-all-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .olist-kpi-cell {
+    border-right: none;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.14);
+  }
+
+  .olist-kpi-cell:last-child {
+    border-bottom: none;
+  }
+
+  .olist-bar-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .olist-bar-val {
+    text-align: left;
+  }
+}

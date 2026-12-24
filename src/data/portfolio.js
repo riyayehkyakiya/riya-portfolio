@@ -278,99 +278,73 @@ export const portfolioData = {
     },
 
     {
-      slug: 'analytics-project',
+      slug: 'mkt-leakage',
       orderLabel: '03',
-      duration: 'tbd · 2026',
-      basis: 'wip · analytics',
-      title: 'growth analytics',
-      cardRole: 'sql · python · power bi',
+      duration: 'dec 2026',
+      basis: 'product analytics',
+      title: 'marketplace leakage',
+      cardRole: 'sql · python · excel · power bi',
       theme: 'yellow',
       accentHex: '#B87A14',
       cardImage: asset('/cover-analytics.jpg'),
       cardVisualType: 'analytics',
-      bannerRole: 'Product Analytics & Growth · SQL + Python + Power BI',
+      bannerRole: 'Product & Marketplace Analytics · MySQL 8.0 + Python + Excel + Power BI',
       metadata: [
-        { label: 'ROLE', value: 'Product Analyst' },
-        { label: 'STACK', value: 'SQL · Python · Power BI' },
-        { label: 'FOCUS', value: 'Cohorts · Retention · Growth Levers' },
-        { label: 'DELIVERABLE', value: 'Interactive Dashboard + Growth Memo' },
+        { label: 'ROLE', value: 'Product & Data Analyst' },
+        { label: 'STACK', value: 'MySQL 8.0 · Python · Excel · Power BI' },
+        { label: 'DATASET', value: '99,441 Olist Orders · 20 Full Months' },
+        { label: 'IMPACT', value: 'R$70.1K/yr Line A · Late 6.79% → 5.66%' },
       ],
       introParagraph:
-        'An end-to-end product analytics and growth investigation combining SQL cohort modeling, Python exploratory analysis, and an executive Power BI dashboard to uncover retention drivers and actionable revenue levers.',
-      highlightedPhrases: ['SQL cohort modeling', 'Python exploratory analysis', 'Power BI dashboard'],
+        'An end-to-end marketplace leakage investigation across 99,441 Olist orders—engineering a zero-explosion MySQL 8.0 Star Schema, isolating a 6.73× Day +1 SLA cliff and 135 chronic bad sellers, and sizing R$70.1K/yr in Base-Case GMV protected (Line A, cutting late rate 6.79% → 5.66%) via a deduplicated live Excel & Power BI simulator.',
+      highlightedPhrases: [
+        'MySQL 8.0 Star Schema',
+        '6.73× Day +1 SLA cliff',
+        'R$70.1K/yr in Base-Case GMV protected',
+      ],
       methods: [
-        'SQL Cohort Modeling',
-        'Python (Pandas / EDA)',
-        'Power BI Dashboards',
-        'Retention & Churn Analysis',
-        'Executive Storytelling',
+        'MySQL 8.0 Star Schema',
+        'Python Root-Cause EDA',
+        'Deduplicated Impact Sizing',
+        'Power BI DAX + What-If',
+        'Unit-Matched Experiments',
       ],
       highlights: [
-        { value: 'SQL', label: 'Funnel & Cohort Queries' },
-        { value: 'Python', label: 'Segmentation & Statistical Tests' },
-        { value: 'Power BI', label: 'Decision-Ready KPI Views' },
+        { value: '99,441', label: 'Orders Audited (R$0.00 QA Variance)' },
+        { value: 'R$70.1K/yr', label: 'Base Line A GMV Protected' },
+        { value: '6.79% → 5.66%', label: 'Modeled Late Rate (-1.13 pp)' },
       ],
       sections: [
         {
-          id: 'question',
-          tabLabel: 'Business Question',
-          heading: 'Business Question & Dataset',
+          id: 'problem-hygiene',
+          tabLabel: 'Problem & Hygiene',
+          heading: 'Problem Framing & Data Hygiene',
           body: [
-            'Draft placeholder: Update the project title (`title` in src/data/portfolio.js) and describe your exact dataset, row volume, time window, and the core business question you investigated.',
-            'Structured the analysis around three stakeholder questions: Where are users churning fastest? Which early behaviors predict 30-day retention? Which customer segments drive disproportionate LTV?',
+            'Audited all 9 raw Olist CSVs (99,441 orders, 96,096 unique buyers) and built a strict MySQL 8.0 Star Schema across 5 marts with 25 automated SQL QA assertions reconciling to R$0.00 GMV variance.',
           ],
         },
         {
-          id: 'sql-python',
-          tabLabel: 'SQL & Python',
-          heading: 'SQL & Python Investigation',
+          id: 'root-causes',
+          tabLabel: 'Root Causes',
+          heading: 'Root-Cause EDA Across 6 Hypotheses',
           body: [
-            'Built modular SQL CTEs to compute weekly signup cohorts, activation milestones, and rolling retention curves—then used Python to validate behavioral correlations and run significance checks across segments.',
+            'Quantified the Day +1 SLA cliff (12.42% → 19.63% DSAT, peaking at 80.15%), 77.6% Carrier-Only vs. 22.4% Seller-involved blame split, SP → RJ bottleneck (17.63% of all late orders), Simpson’s Paradox freight friction, 135 Chronic Bad Sellers (20.37% of all 1–2★), and -25.7% 90-day repeat drop.',
           ],
-          codeSnippet: {
-            label: 'SAMPLE SQL PATTERN (REPLACE WITH YOUR QUERY)',
-            code: `WITH first_action AS (
-  SELECT user_id, DATE_TRUNC('week', MIN(event_time)) AS cohort_week
-  FROM user_events
-  WHERE event_name = 'signup_completed'
-  GROUP BY 1
-)
-SELECT
-  f.cohort_week,
-  COUNT(DISTINCT f.user_id) AS cohort_size,
-  ROUND(100.0 * COUNT(DISTINCT r.user_id) / COUNT(DISTINCT f.user_id), 1) AS d30_retention_pct
-FROM first_action f
-LEFT JOIN user_events r
-  ON f.user_id = r.user_id
- AND r.event_time >= f.cohort_week + INTERVAL '30 days'
-GROUP BY 1
-ORDER BY 1;`,
-          },
         },
         {
-          id: 'dashboard',
-          tabLabel: 'Power BI',
-          heading: 'Power BI Dashboard & Visual Insights',
+          id: 'impact-pbi',
+          tabLabel: 'Impact & Power BI',
+          heading: 'Deduplicated Impact Sizing & Power BI Simulator',
           body: [
-            'Designed a clean, stakeholder-ready Power BI report separating executive KPI health (top band), funnel & cohort diagnostics (middle), and sliceable segment filters (channel, device, plan).',
-            'Draft placeholder: Drop a crisp screenshot of your Power BI dashboard into `public/` and link it here so hiring managers can inspect your visual clarity.',
+            'Modeled a strictly deduplicated 4-pool waterfall (9,391 targeted orders, 0 overlap) annualized from 20 full months: Base Case protects R$70,112/yr (Line A), cuts Late Rate 6.79% → 5.66% and DSAT 12.80% → 12.07%, with Line B repeat GMV (R$252/yr 90d) strictly separated.',
           ],
-          callout: {
-            label: 'ACTIONABLE FINDING',
-            text: 'Replace this box with your #1 sharpest data-backed insight—e.g., users who complete [key action] within 48 hours retain at 2.4x the average cohort rate.',
-          },
         },
         {
-          id: 'recommendations',
-          tabLabel: 'Recommendations',
-          heading: 'Prioritized Growth Recommendations',
+          id: 'action-plan',
+          tabLabel: 'Action Plan & Tests',
+          heading: 'ROI-Ranked Resolution & 6-Week Unit-Matched Experiments',
           body: [
-            'Translated analytical findings into three concrete product & lifecycle experiments ranked by expected retention lift and engineering effort.',
-          ],
-          bullets: [
-            'Recommendation 1: Redesign onboarding around the highest-leverage activation milestone.',
-            'Recommendation 2: Trigger targeted re-engagement nudges for at-risk Day-7 cohorts.',
-            'Recommendation 3: Double down acquisition spend on channels with the highest 60-day LTV/CAC.',
+            'Prioritized P1 Seller Dispatch SLA (60.4% of Line A, Seller Stratified 50/50 RCT), P2 Top-10 Interstate 3PL Rerouting (37.3%, Lane-Level DiD on SP→RJ/BA vs SP→ES/CE), and P3 High-Freight Checkout Guardrail (2.3%, Buyer 50/50 A/B) with 7-day hard stop-loss guardrails.',
           ],
         },
       ],

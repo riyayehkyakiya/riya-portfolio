@@ -55,8 +55,9 @@
 }
 
 .dossier-mono-chip {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
   padding: 4px 11px;
   border: 1px solid rgba(17, 17, 17, 0.18);
   border-radius: 999px;
@@ -79,7 +80,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--ink-muted);
 }
 
@@ -113,18 +114,18 @@
 }
 
 .dossier-thesis-label {
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--terracotta);
-  font-weight: 500;
+  font-weight: 600;
   margin-bottom: 4px;
 }
 
 .dossier-thesis-text {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink);
 }
 
@@ -199,10 +200,12 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px 9px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  gap: 7px;
+  padding: 10px 15px 9px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   color: var(--ink-muted);
   background-color: #ffffff;
   border: 1px solid rgba(17, 17, 17, 0.28);
@@ -222,7 +225,7 @@
 .dossier-tab.is-active {
   background-color: #faf5ed;
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
   border: 1px solid var(--border);
   border-top: 2.5px solid var(--terracotta);
   border-bottom: 1px solid #faf5ed;
@@ -233,7 +236,8 @@
 }
 
 .dossier-tab-num {
-  font-size: 10.5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -243,7 +247,8 @@
 }
 
 .dossier-progress-readout {
-  font-size: 11.5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   padding-bottom: 10px;
   white-space: nowrap;
@@ -302,8 +307,9 @@
 }
 
 .dossier-ch-kicker {
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--terracotta);
   margin-bottom: 6px;
@@ -319,14 +325,15 @@
 }
 
 .dossier-ch-time {
-  font-size: 11.5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
 .dossier-body {
-  font-size: 14.5px;
-  line-height: 1.78;
+  font-size: 15.5px;
+  line-height: 1.7;
   color: var(--ink);
   margin: 0 0 24px 0;
   max-width: 780px;
@@ -395,7 +402,7 @@
 }
 
 .dossier-stat-desc {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.55;
   color: var(--ink-muted);
 }
@@ -411,7 +418,8 @@
 .dossier-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .dossier-table th,
@@ -492,8 +500,8 @@
 
 .dossier-card p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink-muted);
 }
 
@@ -637,8 +645,9 @@
 }
 
 .dossier-recal-btn {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   padding: 8px 14px;
   border: 1px solid var(--border);
   background-color: var(--bg);
@@ -753,8 +762,8 @@
 
 .dossier-impact-copy {
   padding: 16px 20px;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink);
 }
 
@@ -767,8 +776,9 @@
 }
 
 .dossier-risk-btn {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   padding: 7px 13px;
   border: 1px solid rgba(17, 17, 17, 0.22);
   background-color: var(--bg);
@@ -950,8 +960,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink);
 }
 
@@ -1019,8 +1029,9 @@
 }
 
 .dossier-pill-tab {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   padding: 7px 13px;
   border: 1px solid rgba(17, 17, 17, 0.22);
   background-color: var(--bg);
@@ -1179,7 +1190,8 @@
   padding: 8px 14px;
   border-bottom: 1px solid rgba(17, 17, 17, 0.12);
   background-color: var(--surface-tint);
-  font-size: 11px;
+  font-family: var(--font-code);
+  font-size: 11.5px;
   color: var(--ink-muted);
 }
 
@@ -1187,6 +1199,7 @@
   margin: 0;
   padding: 16px;
   overflow-x: auto;
+  font-family: var(--font-code);
   font-size: 12.5px;
   line-height: 1.6;
   color: var(--ink);
@@ -1229,8 +1242,9 @@
   border: 1px solid var(--border);
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }

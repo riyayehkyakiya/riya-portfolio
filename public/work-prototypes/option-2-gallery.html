@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Option 2 — Sunlit 3D Exhibition Wall · Work Section Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --paper: #faf5ed;
+        --wall-light: #fcfaf5;
+        --wall-mid: #f5efe3;
+        --wall-floor: #ebe2d2;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #878177;
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 14px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 26px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .proto-brand-star { color: var(--accent); font-size: 16px; }
+      .proto-switcher {
+        display: flex;
+        gap: 6px;
+        background: #f5f2eb;
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 6px 13px;
+        border-radius: 999px;
+        transition: all 0.2s ease;
+      }
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+      }
+
+      .page-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 42px 28px 88px;
+      }
+
+      .section-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .section-top h1 {
+        font-family: var(--font-serif);
+        font-size: 46px;
+        font-weight: 400;
+        line-height: 0.95;
+      }
+      .section-top-meta {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      /* Sunlit Curved Architectural Gallery Stage (Pin 2 Zestwell + Pin 1 Curved Arc) */
+      .gallery-stage {
+        position: relative;
+        border-radius: 24px;
+        border: 1px solid rgba(20, 20, 19, 0.09);
+        background:
+          radial-gradient(ellipse 90% 60% at 50% 0%, #fffefb 0%, transparent 65%),
+          linear-gradient(180deg, var(--wall-light) 0%, var(--wall-mid) 68%, var(--wall-floor) 100%);
+        overflow: hidden;
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 28px 34px 28px;
+        user-select: none;
+      }
+      /* Subtle curved gallery wall horizon line */
+      .gallery-stage::before {
+        content: '';
+        position: absolute;
+        left: -10%;
+        right: -10%;
+        bottom: 145px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(20, 20, 19, 0.08) 25%, rgba(20, 20, 19, 0.08) 75%, transparent);
+        pointer-events: none;
+      }
+
+      /* Left Stacked Circular Arrows (straight from Pin 2) */
+      .gallery-arrows {
+        position: absolute;
+        left: 26px;
+        top: 44%;
+        transform: translateY(-50%);
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .arrow-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(20, 20, 19, 0.16);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(6px);
+        color: var(--ink);
+        font-size: 15px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: all 0.2s ease;
+      }
+      .arrow-btn:hover {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+      }
+
+      /* 3D Curved Wall Viewport */
+      .wall-viewport {
+        position: relative;
+        height: 356px;
+        perspective: 1250px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+      }
+      .wall-viewport:active {
+        cursor: grabbing;
+      }
+
+      .frame-card {
+        position: absolute;
+        width: 356px;
+        transition:
+          transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.55s ease,
+          filter 0.55s ease;
+        transform-style: preserve-3d;
+        cursor: pointer;
+      }
+
+      /* Thin gallery oak/warm frame with matte border & wall contact shadow */
+      .frame-outer {
+        background: #ffffff;
+        padding: 13px;
+        border-radius: 6px;
+        border: 1px solid rgba(154, 130, 102, 0.35);
+        box-shadow:
+          0 22px 44px -18px rgba(42, 34, 24, 0.28),
+          0 4px 10px -2px rgba(42, 34, 24, 0.08),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .frame-card.is-center:hover .frame-outer {
+        transform: translateY(-4px);
+        box-shadow:
+          0 28px 52px -18px rgba(42, 34, 24, 0.33),
+          0 6px 14px -4px rgba(42, 34, 24, 0.1);
+      }
+      .frame-mat {
+        aspect-ratio: 4 / 3;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #faf5ed;
+        position: relative;
+      }
+
+      /* Tiny Museum Wall Placard under each frame */
+      .frame-plaque {
+        margin-top: 12px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 0 2px;
+      }
+      .plaque-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .plaque-sub {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink-soft);
+      }
+
+      /* Artwork Inside Frames (Real Artifacts, Zero AI Stock) */
+      .art-aura {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 42%, #fbe0b6 0%, #f5ece3 62%, #ece1d5 100%);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .art-aura-head {
+        text-align: center;
+      }
+      .art-aura-kicker {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        color: #8c6e5c;
+        text-transform: uppercase;
+      }
+      .art-aura-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #2f231d;
+        margin-top: 2px;
+      }
+      .art-aura-orb {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 28%, #fff6d1 0%, #f4b761 42%, #c85a3a 100%);
+        box-shadow: 0 12px 32px rgba(200, 90, 58, 0.38);
+      }
+      .art-aura-arc {
+        width: 100%;
+        border-top: 1px solid rgba(47, 35, 29, 0.12);
+        padding-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        color: #6b5448;
+      }
+
+      .art-pixel {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(155deg, #f8f5ec 0%, #eef2e8 100%);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .art-pixel-card {
+        background: #ffffff;
+        border: 1px solid rgba(20, 20, 19, 0.08);
+        border-radius: 10px;
+        padding: 14px 16px;
+        box-shadow: 0 6px 18px -10px rgba(20, 20, 19, 0.12);
+      }
+      .art-pixel-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .art-pixel-num {
+        font-family: var(--font-serif);
+        font-size: 36px;
+        line-height: 1;
+      }
+      .art-pixel-pill {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        background: #fce588;
+        padding: 3px 8px;
+        border-radius: 999px;
+      }
+      .art-pixel-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(20, 20, 19, 0.07);
+      }
+      .art-pixel-metrics div span {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        color: var(--ink-soft);
+      }
+      .art-pixel-metrics div strong {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .art-olist {
+        width: 100%;
+        height: 100%;
+        background: #ffffff;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+      }
+      .art-olist img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .art-upcoming {
+        width: 100%;
+        height: 100%;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(252, 229, 136, 0.22), transparent 60%),
+          repeating-linear-gradient(45deg, #f8f4ec 0, #f8f4ec 10px, #f4efe5 10px, #f4efe5 11px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+        gap: 8px;
+        border: 1px dashed rgba(20, 20, 19, 0.16);
+      }
+      .art-upcoming-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: #ffffff;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(20, 20, 19, 0.1);
+      }
+      .art-upcoming-hand {
+        font-family: var(--font-hand);
+        font-size: 24px;
+        color: var(--accent);
+      }
+
+      /* Bottom Museum HUD (Pin 2 Zestwell style) */
+      .gallery-hud {
+        position: relative;
+        z-index: 20;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 14px;
+      }
+      .hud-left {
+        max-width: 600px;
+      }
+      .hud-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-bottom: 4px;
+      }
+      .hud-title-line {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .hud-title {
+        font-family: var(--font-serif);
+        font-size: 46px;
+        line-height: 0.95;
+        font-weight: 400;
+        color: var(--ink);
+      }
+      .hud-cta {
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--accent);
+        border-bottom: 1.5px solid var(--accent);
+        padding-bottom: 2px;
+        transition: opacity 0.2s ease;
+      }
+      .hud-cta:hover { opacity: 0.7; }
+      .hud-cta.is-disabled {
+        color: var(--ink-soft);
+        border-color: transparent;
+        pointer-events: none;
+      }
+      .hud-hook {
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--ink-muted);
+        line-height: 1.45;
+      }
+
+      .hud-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      .hud-micro-hint {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        text-align: right;
+      }
+      .mode-pill {
+        display: inline-flex;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(20, 20, 19, 0.14);
+        padding: 3px;
+        border-radius: 999px;
+      }
+      .mode-pill button {
+        border: none;
+        background: transparent;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        color: var(--ink-muted);
+        transition: all 0.2s ease;
+      }
+      .mode-pill button.is-active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      /* Scannable INDEX view inside the same stage */
+      .index-view {
+        display: none;
+        flex-direction: column;
+        padding: 18px 8px 10px;
+        gap: 0;
+        min-height: 390px;
+        justify-content: center;
+      }
+      .gallery-stage.is-index .wall-viewport,
+      .gallery-stage.is-index .gallery-arrows,
+      .gallery-stage.is-index .hud-left,
+      .gallery-stage.is-index .hud-micro-hint {
+        display: none;
+      }
+      .gallery-stage.is-index .index-view {
+        display: flex;
+      }
+      .gallery-stage.is-index .gallery-hud {
+        justify-content: flex-end;
+      }
+
+      .index-row {
+        display: grid;
+        grid-template-columns: 54px 1.2fr 1.6fr 140px 36px;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 16px;
+        border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+        text-decoration: none;
+        color: inherit;
+        border-radius: 10px;
+        transition: background 0.2s ease;
+      }
+      .index-row:first-child {
+        border-top: 1px solid rgba(20, 20, 19, 0.1);
+      }
+      .index-row:hover:not(.is-upcoming) {
+        background: rgba(255, 255, 255, 0.72);
+      }
+      .index-row.is-upcoming {
+        opacity: 0.65;
+        cursor: default;
+      }
+      .index-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .index-title {
+        font-family: var(--font-serif);
+        font-size: 28px;
+        line-height: 1;
+      }
+      .index-desc {
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+      .index-meta {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-muted);
+        text-align: right;
+      }
+      .index-arrow {
+        text-align: right;
+        font-size: 16px;
+        color: var(--accent);
+      }
+
+      @media (max-width: 820px) {
+        .gallery-stage { padding: 20px 18px; min-height: 520px; }
+        .frame-card { width: 270px; }
+        .gallery-arrows { left: 10px; }
+        .gallery-hud { flex-direction: column; align-items: flex-start; }
+        .hud-right { align-items: flex-start; }
+        .index-row { grid-template-columns: 36px 1fr 24px; }
+        .index-desc, .index-meta { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="proto-nav">
+      <div class="proto-brand">riya nigam <span class="proto-brand-star">☆</span></div>
+      <nav class="proto-switcher" aria-label="Prototype switcher">
+        <a href="./option-1-folders.html">1 · Tactile Folders</a>
+        <a href="./option-2-gallery.html" class="active">2 · 3D Gallery Wall</a>
+        <a href="./option-4-editorial.html">4 · Editorial Index</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap">
+      <div class="section-top">
+        <h1>work</h1>
+        <span class="section-top-meta">ai-pm / experimentation / product analytics / +1 brewing</span>
+      </div>
+
+      <section class="gallery-stage" id="galleryStage">
+        <div class="gallery-arrows">
+          <button class="arrow-btn" id="prevBtn" aria-label="Previous case study">←</button>
+          <button class="arrow-btn" id="nextBtn" aria-label="Next case study">→</button>
+        </div>
+
+        <!-- 3D Curved Gallery Wall -->
+        <div class="wall-viewport" id="wallViewport">
+          <!-- Frame 0 -->
+          <article class="frame-card" data-idx="0">
+            <div class="frame-outer">
+              <div class="frame-mat">
+                <div class="art-aura">
+                  <div class="art-aura-head">
+                    <div class="art-aura-kicker">aura session</div>
+                    <div class="art-aura-title">Deep Focus Recovery Arc</div>
+                  </div>
+                  <div class="art-aura-orb"></div>
+                  <div class="art-aura-arc">
+                    <span>settle</span>
+                    <span style="color:#c85a3a; font-weight:500;">● activate</span>
+                    <span>flow</span>
+                    <span>release</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="frame-plaque">
+              <span class="plaque-name">Spotify Aura</span>
+              <span class="plaque-sub">01 · ideation</span>
+            </div>
+          </article>
+
+          <!-- Frame 1 -->
+          <article class="frame-card" data-idx="1">
+            <div class="frame-outer">
+              <div class="frame-mat">
+                <div class="art-pixel">
+                  <div class="art-pixel-card">
+                    <div class="art-pixel-row">
+                      <div>
+                        <div style="font-family:var(--font-mono);font-size:9.5px;color:#858077;">DAY-END SUMMARY</div>
+                        <div class="art-pixel-num">₹14,850</div>
+                      </div>
+                      <span class="art-pixel-pill">PRO ₹149/mo</span>
+                    </div>
+                    <div class="art-pixel-metrics">
+                      <div><span>D7 RETENTION</span><strong>+6 pp</strong></div>
+                      <div><span>RICE SCORE</span><strong>10.8K</strong></div>
+                      <div><span>EXPERIMENT</span><strong>A/B + Holdout</strong></div>
+                    </div>
+                  </div>
+                  <div style="font-family:var(--font-mono);font-size:10px;color:#5a5751;display:flex;justify-content:space-between;">
+                    <span>KIRANA MERCHANT LOOP</span>
+                    <span>OCT – DEC 2026</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="frame-plaque">
+              <span class="plaque-name">PixelPay Growth</span>
+              <span class="plaque-sub">02 · pm capstone</span>
+            </div>
+          </article>
+
+          <!-- Frame 2 -->
+          <article class="frame-card" data-idx="2">
+            <div class="frame-outer">
+              <div class="frame-mat">
+                <div class="art-olist">
+                  <img src="/olist/01_sla_cliff_dsat.png" alt="Olist SLA Cliff DSAT chart" />
+                </div>
+              </div>
+            </div>
+            <div class="frame-plaque">
+              <span class="plaque-name">Marketplace Leakage</span>
+              <span class="plaque-sub">03 · product analytics</span>
+            </div>
+          </article>
+
+          <!-- Frame 3 (Upcoming 4th Case Study) -->
+          <article class="frame-card" data-idx="3">
+            <div class="frame-outer" style="background:#fbf8f2;">
+              <div class="frame-mat">
+                <div class="art-upcoming">
+                  <span class="art-upcoming-badge">04 · next exhibition</span>
+                  <div class="art-upcoming-hand">installing soon...</div>
+                  <div style="font-size:12px;color:#7a746a;max-width:210px;">
+                    Fourth case study is currently in research &amp; drafting.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="frame-plaque">
+              <span class="plaque-name" style="color:var(--ink-muted);">Next Case Study</span>
+              <span class="plaque-sub">04 · coming soon</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Scannable Index View (Pin 2 GALLERY | LIST switcher) -->
+        <div class="index-view">
+          <a class="index-row" href="/work/aura-spotify">
+            <span class="index-num">01</span>
+            <span class="index-title">spotify aura</span>
+            <span class="index-desc">Adaptive AI audio journeys responding to real-time focus &amp; stress</span>
+            <span class="index-meta">may–jun 2026 · ideation</span>
+            <span class="index-arrow">↗</span>
+          </a>
+          <a class="index-row" href="/work/pixelpay-growth">
+            <span class="index-num">02</span>
+            <span class="index-title">pixelpay growth</span>
+            <span class="index-desc">Merchant activation, D7 retention (+6 pp) &amp; Pro tier monetization</span>
+            <span class="index-meta">oct–dec 2026 · capstone</span>
+            <span class="index-arrow">↗</span>
+          </a>
+          <a class="index-row" href="/work/mkt-leakage">
+            <span class="index-num">03</span>
+            <span class="index-title">marketplace leakage</span>
+            <span class="index-desc">99.4K-order SQL &amp; SLA investigation sizing R$70.1K/yr GMV protection</span>
+            <span class="index-meta">dec 2026 · analytics</span>
+            <span class="index-arrow">↗</span>
+          </a>
+          <div class="index-row is-upcoming">
+            <span class="index-num">04</span>
+            <span class="index-title">next case study</span>
+            <span class="index-desc">Currently being drafted — room reserved for upcoming launch</span>
+            <span class="index-meta">coming soon</span>
+            <span class="index-arrow" style="color:var(--ink-soft);">✦</span>
+          </div>
+        </div>
+
+        <!-- Bottom Museum HUD -->
+        <div class="gallery-hud">
+          <div class="hud-left">
+            <div class="hud-eyebrow" id="hudEyebrow">YOU ARE VIEWING · 01 / 04 · IDEATION · MAY – JUN 2026</div>
+            <div class="hud-title-line">
+              <h2 class="hud-title" id="hudTitle">spotify aura</h2>
+              <a class="hud-cta" id="hudCta" href="/work/aura-spotify">enter dossier →</a>
+            </div>
+            <p class="hud-hook" id="hudHook">
+              What if Spotify adapted your playlist to your nervous system in real time instead of locking you into static mood folders?
+            </p>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-micro-hint">drag, use ← → keys, or click a frame</div>
+            <div class="mode-pill" role="group" aria-label="View mode">
+              <button type="button" class="is-active" data-mode="gallery">Gallery</button>
+              <button type="button" data-mode="index">Index</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const items = [
+        {
+          eyebrow: 'YOU ARE VIEWING · 01 / 04 · IDEATION · MAY – JUN 2026',
+          title: 'spotify aura',
+          hook: 'What if Spotify adapted your playlist to your nervous system in real time instead of locking you into static mood folders?',
+          href: '/work/aura-spotify',
+          cta: 'enter dossier →',
+          disabled: false,
+        },
+        {
+          eyebrow: 'YOU ARE VIEWING · 02 / 04 · PM CAPSTONE · OCT – DEC 2026',
+          title: 'pixelpay growth',
+          hook: 'Fixing early merchant drop-off and building a repeatable monetization ladder (+6 pp D7 retention, RICE 10.8K).',
+          href: '/work/pixelpay-growth',
+          cta: 'enter dossier →',
+          disabled: false,
+        },
+        {
+          eyebrow: 'YOU ARE VIEWING · 03 / 04 · PRODUCT ANALYTICS · DEC 2026',
+          title: 'marketplace leakage',
+          hook: '97% of Olist orders arrive—yet 12.8% end in 1–2★ reviews. A 4-act SQL & impact-sizing investigation into silent trust bleed.',
+          href: '/work/mkt-leakage',
+          cta: 'enter dossier →',
+          disabled: false,
+        },
+        {
+          eyebrow: 'YOU ARE VIEWING · 04 / 04 · GETTING READY · COMING SOON',
+          title: 'next case study',
+          hook: 'Space reserved on the gallery wall for my upcoming 4th case study — currently in research & drafting.',
+          href: '#',
+          cta: 'installing soon ✦',
+          disabled: true,
+        },
+      ];
+
+      let active = 0;
+      const cards = Array.from(document.querySelectorAll('.frame-card'));
+      const stage = document.getElementById('galleryStage');
+      const hudEyebrow = document.getElementById('hudEyebrow');
+      const hudTitle = document.getElementById('hudTitle');
+      const hudHook = document.getElementById('hudHook');
+      const hudCta = document.getElementById('hudCta');
+
+      function render() {
+        cards.forEach((card, i) => {
+          const offset = i - active;
+          const abs = Math.abs(offset);
+          const x = offset * 335;
+          const z = -abs * 135;
+          const rotY = -offset * 22;
+          const scale = Math.max(0.76, 1 - abs * 0.11);
+          const opacity = abs > 2 ? 0 : Math.max(0.32, 1 - abs * 0.28);
+
+          card.style.transform = `translate3d(${x}px, ${abs * 6}px, ${z}px) rotateY(${rotY}deg) scale(${scale})`;
+          card.style.zIndex = String(20 - abs);
+          card.style.opacity = String(opacity);
+          card.classList.toggle('is-center', offset === 0);
+        });
+
+        const cur = items[active];
+        hudEyebrow.textContent = cur.eyebrow;
+        hudTitle.textContent = cur.title;
+        hudHook.textContent = cur.hook;
+        hudCta.textContent = cur.cta;
+        hudCta.href = cur.href;
+        hudCta.classList.toggle('is-disabled', cur.disabled);
+      }
+
+      function step(delta) {
+        active = (active + delta + items.length) % items.length;
+        render();
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+      document.getElementById('nextBtn').addEventListener('click', () => step(1));
+
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          if (idx === active && !items[idx].disabled) {
+            window.location.href = items[idx].href;
+          } else {
+            active = idx;
+            render();
+          }
+        });
+      });
+
+      // Drag support
+      let dragStartX = null;
+      const viewport = document.getElementById('wallViewport');
+      viewport.addEventListener('pointerdown', (e) => { dragStartX = e.clientX; });
+      viewport.addEventListener('pointerup', (e) => {
+        if (dragStartX === null) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+        dragStartX = null;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (stage.classList.contains('is-index')) return;
+        if (e.key === 'ArrowRight') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
+      });
+
+      document.querySelectorAll('.mode-pill button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-pill button').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          stage.classList.toggle('is-index', btn.dataset.mode === 'index');
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>

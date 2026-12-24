@@ -4,6 +4,7 @@ import { portfolioData } from '../data/portfolio';
 import CaseStudyRating from '../components/CaseStudyRating';
 import PixelPayCaseStudy from './PixelPayCaseStudy';
 import AuraCaseStudy from './AuraCaseStudy';
+import OlistCaseStudy from './OlistCaseStudy';
 import '../styles/dossier.css';
 
 function renderHighlightedText(text, phrases = []) {
@@ -46,6 +47,10 @@ export default function CaseStudyPage() {
 
   if (slug === 'pixelpay-growth') {
     return <PixelPayCaseStudy />;
+  }
+
+  if (slug === 'mkt-leakage') {
+    return <OlistCaseStudy />;
   }
 
   return <GenericDossierCaseStudy slug={slug} />;
