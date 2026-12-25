@@ -1508,59 +1508,51 @@ body [role='radio'] {
 }
 
 /* ============================================================================
-   PROCESS SECTION (03) — STATIONARY HEADING + ULTRA-MINIMAL PIXEL EDITORIAL
+   PROCESS SECTION (03) — SINGLE-SCREEN ARCHITECTURAL SPLIT + EVRONE COLUMNS
    ============================================================================ */
 .rd-process-section {
   position: relative;
-  padding: 0 0 clamp(64px, 8vw, 108px);
+  width: 100%;
+  padding: 18px 0 48px;
 }
 
-.pr-page-head {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 18;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    var(--rd-bg) 0%,
-    var(--rd-bg) calc(100% - 18px),
-    rgba(253, 251, 247, 0) 100%
-  );
-}
-
-.pr-page-head-inner {
+.pr-stage {
+  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
-  padding: calc(var(--nav-height) + 18px) clamp(22px, 4vw, 48px) 28px;
+  padding: 0 clamp(22px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(270px, 32.5%) minmax(0, 1fr);
+  column-gap: clamp(44px, 5.5vw, 88px);
+  align-items: center;
 }
 
-.pr-page-head .rd-page-title {
-  display: inline-block;
-  pointer-events: auto;
-}
-
-.pr-flow {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 96px clamp(22px, 4vw, 48px) 0;
+/* Left Architectural Column (~33%) */
+.pr-left {
   display: flex;
   flex-direction: column;
-  gap: clamp(52px, 7vw, 84px);
+  justify-content: space-between;
+  gap: 28px;
+  min-height: clamp(320px, 48vh, 430px);
 }
 
-.pr-manifesto {
-  max-width: 780px;
+.pr-title {
+  margin: 0;
+}
+
+.pr-manifesto-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .pr-subhead {
-  margin: 0 0 18px;
+  margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--rd-accent);
@@ -1574,188 +1566,303 @@ body [role='radio'] {
   flex-shrink: 0;
 }
 
-.pr-px-dot--butter {
-  background: var(--rd-butter);
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.18);
-}
-
 .pr-lead-line {
-  margin: 0 0 34px;
+  margin: 0;
   font-family: var(--font-code);
-  font-size: clamp(16px, 1.85vw, 21px);
+  font-size: clamp(14.5px, 1.3vw, 18px);
   font-weight: 400;
   line-height: 1.62;
   letter-spacing: -0.01em;
   color: var(--rd-ink);
-  max-width: 56ch;
+  max-width: 34ch;
 }
 
-.pr-step-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--rd-line);
-}
-
-.pr-step-item {
-  border-bottom: 1px solid var(--rd-line);
-}
-
-.pr-step-btn {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  padding: 15px 4px;
-  text-align: left;
+.pr-stage-meta {
   display: flex;
   align-items: baseline;
   gap: 14px;
-  cursor: pointer;
-  transition:
-    opacity 0.22s ease,
-    padding-left 0.24s var(--ease-out);
-}
-
-.pr-step-list.has-focus .pr-step-btn:not(.is-active) {
-  opacity: 0.34;
-}
-
-.pr-step-btn.is-active {
-  padding-left: 10px;
-}
-
-.pr-step-px {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: rgba(20, 20, 19, 0.22);
-  flex-shrink: 0;
-  transform: translateY(-2px);
-  transition:
-    background-color 0.2s ease,
-    transform 0.24s var(--ease-bounce);
-}
-
-.pr-step-btn.is-active .pr-step-px {
-  background: var(--rd-accent);
-  transform: translateY(-2px) rotate(90deg);
-}
-
-.pr-step-copy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  line-height: 1.5;
-}
-
-.pr-step-line {
-  font-family: var(--font-sans);
-  font-size: 15.5px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--rd-ink);
-}
-
-.pr-step-sep {
   font-family: var(--font-code);
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
   color: var(--rd-ink-soft);
 }
 
-.pr-step-detail {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  color: var(--rd-ink-muted);
+.pr-stage-counter {
+  color: var(--rd-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Minimal Pixel-Styled Skills Section */
-.pr-skills {
-  max-width: 920px;
+.pr-stage-slash {
+  color: rgba(20, 20, 19, 0.28);
 }
 
-.pr-skills-head {
+.pr-stage-hint {
+  color: var(--rd-ink-soft);
+}
+
+/* Right Architectural Column (~66%) — Evrone 4-Stage Expanding Columns */
+.pr-right {
+  min-width: 0;
+  width: 100%;
+}
+
+.pr-evrone-rail {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 6px;
+  align-items: stretch;
+  gap: clamp(14px, 1.8vw, 26px);
+  width: 100%;
+  height: clamp(320px, 48vh, 430px);
 }
 
-.pr-clear-btn {
+.pr-col {
+  flex: 0.72 1 0%;
+  min-width: 0;
+  display: flex;
+  border-top: 1px solid var(--rd-line);
+  transition:
+    flex 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.pr-col.is-active {
+  flex: 3.4 1 0%;
+  border-top-color: rgba(20, 20, 19, 0.42);
+}
+
+.pr-col:hover,
+.pr-col:focus-within {
+  border-top-color: var(--rd-accent);
+}
+
+.pr-col-trigger {
+  width: 100%;
+  height: 100%;
   border: 0;
   background: transparent;
-  font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--rd-accent);
-  padding: 2px 0;
-  white-space: nowrap;
-}
-
-.pr-skills-table {
-  border-top: 1px solid var(--rd-line);
-}
-
-.pr-skills-row {
-  display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  gap: 10px 28px;
-  align-items: baseline;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rd-line);
-}
-
-.pr-skills-cat {
+  padding: clamp(18px, 2.6vh, 30px) 0 0;
   margin: 0;
-  font-family: var(--font-code);
-  font-size: 11.5px;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 2vw, 28px);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pr-col-trigger:focus-visible {
+  outline: none;
+}
+
+.pr-col-num {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: clamp(92px, 10.2vw, 162px);
   font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--rd-ink-soft);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  color: rgba(20, 20, 19, 0.22);
+  flex: 0 0 auto;
+  user-select: none;
+  transition: color 240ms ease;
 }
 
-.pr-skills-items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.pr-col.is-active .pr-col-num {
+  color: var(--rd-ink);
+}
+
+.pr-col:hover .pr-col-num,
+.pr-col:focus-within .pr-col-num {
+  color: var(--rd-accent);
+}
+
+.pr-col-body {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(10px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 280ms var(--ease-out);
+}
+
+.pr-col.is-active .pr-col-body {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  transition:
+    opacity 320ms ease 150ms,
+    transform 420ms var(--ease-out) 110ms;
+}
+
+.pr-col-body-inner {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  min-width: clamp(205px, 21vw, 330px);
+  max-width: 390px;
+}
+
+.pr-col-title {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--rd-ink);
+  margin-bottom: 10px;
+}
+
+.pr-col-detail {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: clamp(13.5px, 1vw, 15px);
+  line-height: 1.56;
+  color: var(--rd-ink-muted);
+  margin-bottom: 20px;
+}
+
+.pr-col-skills {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px 14px;
+  gap: 6px 7px;
 }
 
-.pr-skill-entry {
-  position: relative;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--rd-ink-muted);
-  transition:
-    opacity 0.2s ease,
-    color 0.2s ease;
-}
-
-.pr-skill-entry::after {
-  content: '/';
-  margin-left: 14px;
-  color: rgba(20, 20, 19, 0.16);
+.pr-skill-tag {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  color: var(--rd-ink-muted);
+  padding: 4px 8px;
+  border: 1px solid rgba(20, 20, 19, 0.16);
+  border-radius: 0;
+  background: rgba(253, 251, 247, 0.82);
+  white-space: nowrap;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
-.pr-skill-entry:last-child::after {
-  content: none;
-}
-
-.pr-skill-entry.is-emphasized {
+.pr-skill-tag:hover {
+  border-color: var(--rd-accent);
   color: var(--rd-ink);
-  font-weight: 600;
-  background: linear-gradient(transparent 62%, var(--rd-butter) 62% 94%, transparent 94%);
 }
 
-.pr-skill-entry.is-dimmed {
-  opacity: 0.24;
+/* Desktop single-screen lock (zero vertical scroll, Footer pinned cleanly) */
+@media (min-width: 960px) {
+  .rd-shell:has(.rd-process-section) {
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .rd-shell-content:has(.rd-process-section) {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rd-shell-content:has(.rd-process-section) > div {
+    height: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .rd-page-main:has(.rd-process-section) {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: var(--nav-height);
+  }
+
+  .rd-shell-content:has(.rd-process-section) .rd-footer {
+    flex: 0 0 auto;
+    padding: 14px 0 20px;
+  }
+
+  .rd-process-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0;
+  }
 }
+
+/* Graceful vertical stacking on narrow screens (< 960px) */
+@media (max-width: 959px) {
+  .pr-stage {
+    grid-template-columns: 1fr;
+    row-gap: 34px;
+    align-items: start;
+  }
+
+  .pr-left {
+    min-height: auto;
+    gap: 18px;
+  }
+
+  .pr-lead-line {
+    max-width: 48ch;
+  }
+
+  .pr-stage-hint {
+    display: none;
+  }
+
+  .pr-evrone-rail {
+    flex-direction: column;
+    height: auto;
+    gap: 0;
+  }
+
+  .pr-col,
+  .pr-col.is-active {
+    flex: none;
+    width: 100%;
+  }
+
+  .pr-col-trigger {
+    height: auto;
+    padding: 20px 0 24px;
+    gap: 20px;
+    overflow: visible;
+  }
+
+  .pr-col-num {
+    font-size: clamp(54px, 14vw, 84px);
+    min-width: 0.72em;
+  }
+
+  .pr-col-body,
+  .pr-col.is-active .pr-col-body {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    overflow: visible;
+    transition: none;
+  }
+
+  .pr-col-body-inner {
+    min-width: 0;
+    max-width: none;
+    padding-top: 2px;
+  }
+}
+
 
 /* ============================================================================
    ABOUT SECTION (04) — 3-COL TRIPTYCH: FLANKING BEADED GARLANDS + CENTER BIO
@@ -2255,11 +2362,6 @@ body [role='radio'] {
     grid-template-columns: auto 1fr;
   }
 
-  .pr-skills-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
   .ab-triptych {
     grid-template-columns: 1fr;
   }
@@ -2326,6 +2428,12 @@ body [role='radio'] {
   .ab-garland-card {
     rotate: none;
     transform: none;
+    transition: none;
+  }
+
+  .pr-col,
+  .pr-col-body,
+  .pr-col.is-active .pr-col-body {
     transition: none;
   }
 }

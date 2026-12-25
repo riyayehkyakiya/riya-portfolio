@@ -460,7 +460,7 @@ function createTrailFBO(gl, width, height) {
  * - Engine: Pure WebGL2 with 2-FBO 0.25x ping-pong fluid bleed trail (curl advection, 4-neighbor dilation,
  *   stochastic hash decay, velocity-scaled capsule splats, ambient Bezier ghost flow) + automatic Canvas 2D fallback.
  */
-export default function HeroStory() {
+export default function HeroStory({ footerRef }) {
   const trackRef = useRef(null);
   const stickyRef = useRef(null);
   const glCanvasRef = useRef(null);
@@ -741,6 +741,9 @@ export default function HeroStory() {
       if (rightStoryRef.current) {
         rightStoryRef.current.style.left = `${portraitRect.x + portraitRect.w + sideGap}px`;
         rightStoryRef.current.style.top = `${midY}px`;
+      }
+      if (mobileStoryRef.current) {
+        mobileStoryRef.current.style.bottom = isCompact ? '76px' : '';
       }
 
       pointer.lensX = portraitRect.x + portraitRect.w * 0.5;
@@ -1279,6 +1282,13 @@ export default function HeroStory() {
         mobileStoryRef.current.style.opacity = act3BT.toFixed(3);
         mobileStoryRef.current.style.transform = `translateY(${((1 - act3BT) * 16).toFixed(2)}px)`;
       }
+
+      // End-scroll fixed footer reveal — synced with SiteShell header bottomAlpha (0.86 -> 0.96)
+      if (footerRef?.current) {
+        const footerAlpha = prefersReduced ? 1 : smoothstep(0.86, 0.96, p);
+        footerRef.current.style.opacity = footerAlpha.toFixed(3);
+        footerRef.current.style.transform = `translateY(${((1 - footerAlpha) * 10).toFixed(2)}px)`;
+      }
     };
 
     const buckets = PALETTE.map(() => []);
@@ -1555,6 +1565,7 @@ export default function HeroStory() {
       rafId = requestAnimationFrame(render);
     };
 
+    updateDOMChoreography(smoothP);
     rafId = requestAnimationFrame(render);
 
     return () => {
@@ -1584,7 +1595,7 @@ export default function HeroStory() {
         gl.deleteProgram(glState.particleProg);
       }
     };
-  }, []);
+  }, [footerRef]);
 
   return (
     <section

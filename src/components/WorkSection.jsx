@@ -2,8 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
 import { portfolioData } from '../data/portfolio';
-import AmbientPixelCanvas from './AmbientPixelCanvas';
 import '../styles/volumetric.css';
+
+const BAYER4 = [
+  [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+  [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+  [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+  [15 / 16, 7 / 16, 13 / 16, 5 / 16],
+];
 
 /* ============================================================================
    1. PROCEDURAL SPOTIFY AURA COVER (1134 x 1526, 567 : 763 portrait aspect)
@@ -139,18 +145,92 @@ function createAuraCoverCanvas() {
   return c;
 }
 
-function makeVerticalGradientTexture(stops) {
-  const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 256;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
+function createWallHalftoneTexture(stops, repeatX, maxAniso, phaseOffset = 0) {
+  const w = 512;
+  const h = 256;
+  const base = document.createElement('canvas');
+  base.width = w;
+  base.height = h;
+  const baseCtx = base.getContext('2d');
+  const g = baseCtx.createLinearGradient(0, 0, 0, h);
   stops.forEach(([pos, col]) => g.addColorStop(pos, col));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 4, 256);
-  const tex = new THREE.CanvasTexture(c);
+  baseCtx.fillStyle = g;
+  baseCtx.fillRect(0, 0, w, h);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(repeatX, 1);
+  tex.anisotropy = Math.min(4, maxAniso || 1);
+
+  const cell = 8;
+  const cols = w / cell;
+  const rows = h / cell;
+  const curve1X = new Float32Array(cols);
+  const curve2Y = new Float32Array(rows);
+
+  const update = (timeSec) => {
+    ctx.drawImage(base, 0, 0);
+    const t = timeSec * 0.42 + phaseOffset;
+
+    for (let gx = 0; gx < cols; gx++) {
+      const nx = gx / cols;
+      curve1X[gx] =
+        0.52 + 0.19 * Math.sin(nx * Math.PI * 2 - t) + 0.08 * Math.cos(nx * Math.PI * 4 + t * 0.6);
+    }
+    for (let gy = 0; gy < rows; gy++) {
+      const ny = gy / rows;
+      curve2Y[gy] = 0.5 + 0.22 * Math.cos(ny * 2.8 + t * 0.75);
+    }
+
+    const stoneXY = [];
+    const terraXY = [];
+
+    for (let gy = 0; gy < rows; gy++) {
+      const ny = gy / rows;
+      const c2 = curve2Y[gy];
+      const bRow = BAYER4[gy & 3];
+      for (let gx = 0; gx < cols; gx++) {
+        const nx = gx / cols;
+        const d1 = ny - curve1X[gx];
+        const band1 = d1 * d1 < 0.068 ? Math.exp(-(d1 * d1) / 0.022) : 0;
+        let d2 = nx - c2;
+        if (d2 > 0.5) d2 -= 1;
+        if (d2 < -0.5) d2 += 1;
+        const band2 = d2 * d2 < 0.055 ? Math.exp(-(d2 * d2) / 0.018) * 0.68 : 0;
+        const intensity = band1 + band2 * 0.62;
+        if (intensity < 0.15) continue;
+        if (intensity > bRow[gx & 3] * 0.94) {
+          if (intensity > 0.76) {
+            terraXY.push(gx * cell, gy * cell);
+          } else {
+            stoneXY.push(gx * cell, gy * cell);
+          }
+        }
+      }
+    }
+
+    ctx.fillStyle = 'rgba(166, 156, 140, 0.24)';
+    for (let i = 0; i < stoneXY.length; i += 2) {
+      ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1.8, 1.8);
+    }
+
+    ctx.fillStyle = 'rgba(200, 90, 58, 0.15)';
+    for (let i = 0; i < terraXY.length; i += 2) {
+      ctx.fillRect(terraXY[i], terraXY[i + 1], 1.8, 1.8);
+    }
+
+    tex.needsUpdate = true;
+  };
+
+  update(0);
+  return { tex, update };
 }
 
 function makeFloorTexture() {
@@ -167,6 +247,41 @@ function makeFloorTexture() {
   ctx.fillRect(0, 0, 1024, 1024);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 1024, 1024);
+
+  const cell = 8;
+  const stoneXY = [];
+  const terraXY = [];
+  for (let gy = 0; gy < 1024 / cell; gy++) {
+    const py = gy * cell + 4;
+    const dy = py - 512;
+    const bRow = BAYER4[gy & 3];
+    for (let gx = 0; gx < 1024 / cell; gx++) {
+      const px = gx * cell + 4;
+      const dx = px - 512;
+      const dist = Math.hypot(dx, dy);
+      if (dist < rIn - 6 || dist > 510) continue;
+      const radialNorm = (dist - rIn) / (512 - rIn);
+      const angle = Math.atan2(dy, dx);
+      const wave = 0.5 + 0.24 * Math.sin(angle * 6 + radialNorm * 3.2);
+      const d = radialNorm - wave;
+      const intensity = d * d < 0.08 ? Math.exp(-(d * d) / 0.024) * 0.92 : 0;
+      if (intensity < 0.16) continue;
+      if (intensity > bRow[gx & 3] * 0.95) {
+        if (intensity > 0.78) terraXY.push(px, py);
+        else stoneXY.push(px, py);
+      }
+    }
+  }
+
+  ctx.fillStyle = 'rgba(166, 156, 140, 0.22)';
+  for (let i = 0; i < stoneXY.length; i += 2) {
+    ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1.8, 1.8);
+  }
+  ctx.fillStyle = 'rgba(200, 90, 58, 0.13)';
+  for (let i = 0; i < terraXY.length; i += 2) {
+    ctx.fillRect(terraXY[i], terraXY[i + 1], 1.8, 1.8);
+  }
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -296,7 +411,6 @@ export default function WorkSection() {
   const overlayScrollRef = useRef(null);
 
   const [entered, setEntered] = useState(false);
-  const [isFocusHint, setIsFocusHint] = useState(false);
   const [overlayIdx, setOverlayIdx] = useState(null);
   const [overlayVisible, setOverlayVisible] = useState(false);
   const [overlayDetailsShown, setOverlayDetailsShown] = useState(false);
@@ -308,13 +422,8 @@ export default function WorkSection() {
   const [listOpen, setListOpen] = useState(false);
   const [listVisible, setListVisible] = useState(false);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [shortlist, setShortlist] = useState([]);
-  const [enteringSlug, setEnteringSlug] = useState(null);
-  const [enteringShown, setEnteringShown] = useState(false);
-
   // Refs bridging React UI state into the Three.js rAF & pointer handlers
-  const uiStateRef = useRef({ overlayOpen: false, listOpen: false, drawerOpen: false });
+  const uiStateRef = useRef({ overlayOpen: false, listOpen: false });
   const galleryApiRef = useRef(null);
   const detailsTimerRef = useRef(null);
 
@@ -345,7 +454,6 @@ export default function WorkSection() {
     uiStateRef.current = {
       overlayOpen: overlayIdx !== null,
       listOpen,
-      drawerOpen,
     };
     const lenis = window.__lenis;
     if (!lenis) return;
@@ -354,7 +462,7 @@ export default function WorkSection() {
     } else {
       lenis.stop?.();
     }
-  }, [overlayIdx, listOpen, drawerOpen]);
+  }, [overlayIdx, listOpen]);
 
   useEffect(() => {
     return () => {
@@ -457,23 +565,6 @@ export default function WorkSection() {
     }
   };
 
-  const toggleSaveProject = (slug) => {
-    setShortlist((prev) => {
-      if (prev.includes(slug)) {
-        return prev.filter((s) => s !== slug);
-      }
-      const next = [...prev, slug];
-      setDrawerOpen(true);
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) {
-        setEnteringSlug(slug);
-        setEnteringShown(false);
-        setTimeout(() => setEnteringShown(true), 750);
-      }
-      return next;
-    });
-  };
-
   const openProjectOverlayRef = useRef(openProjectOverlay);
   openProjectOverlayRef.current = openProjectOverlay;
 
@@ -518,20 +609,33 @@ export default function WorkSection() {
     const R = 18;
     const RIN = 12.2;
     const H = 6.2;
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    const outerTex = makeVerticalGradientTexture([
-      [0, '#F2E8D8'],
-      [0.2, '#FAF5EB'],
-      [0.6, '#FAF5EB'],
-      [0.86, '#F5EBDC'],
-      [1, '#EBDCC8'],
-    ]);
-    const innerTex = makeVerticalGradientTexture([
-      [0, '#F4EBDD'],
-      [0.3, '#FFFDF8'],
-      [0.8, '#FBF4E7'],
-      [1, '#EDE0CC'],
-    ]);
+    const outerWallHalftone = createWallHalftoneTexture(
+      [
+        [0, '#F2E8D8'],
+        [0.2, '#FAF5EB'],
+        [0.6, '#FAF5EB'],
+        [0.86, '#F5EBDC'],
+        [1, '#EBDCC8'],
+      ],
+      9,
+      maxAniso,
+      0
+    );
+    const innerWallHalftone = createWallHalftoneTexture(
+      [
+        [0, '#F4EBDD'],
+        [0.3, '#FFFDF8'],
+        [0.8, '#FBF4E7'],
+        [1, '#EDE0CC'],
+      ],
+      6,
+      maxAniso,
+      1.7
+    );
+    const outerTex = outerWallHalftone.tex;
+    const innerTex = innerWallHalftone.tex;
     const floorTex = makeFloorTexture();
 
     const outerWallGeo = new THREE.CylinderGeometry(R, R, H, 160, 1, true);
@@ -560,7 +664,6 @@ export default function WorkSection() {
     scene.add(ceiling);
 
     const TARGET_ASPECT = 567 / 763;
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
     const auraCanvas = createAuraCoverCanvas();
     const auraTex = new THREE.CanvasTexture(auraCanvas);
@@ -745,7 +848,6 @@ export default function WorkSection() {
       const nearAngle = shortestAngle(angle, currentPose.th);
       const toPose = getFocusPose(nearAngle, wall);
       focusedMesh = mesh;
-      setIsFocusHint(true);
 
       if (reducedMotionMq.matches) {
         currentPose = { ...toPose };
@@ -770,7 +872,6 @@ export default function WorkSection() {
       const toPose = getWalkPose(walkTh);
       focusedMesh = null;
       hidePill();
-      setIsFocusHint(false);
 
       if (reducedMotionMq.matches) {
         currentPose = { ...toPose };
@@ -792,7 +893,7 @@ export default function WorkSection() {
 
     const stepSlot = (dir) => {
       const st = uiStateRef.current;
-      if (st.overlayOpen || st.listOpen || st.drawerOpen) return;
+      if (st.overlayOpen || st.listOpen) return;
       if (mode === 'focus' || mode === 'glide-to-focus') stepBackToWalk();
       targetTh = (Math.round((targetTh - D) / STEP) - dir) * STEP + D;
     };
@@ -870,7 +971,7 @@ export default function WorkSection() {
 
     const onPointerDown = (e) => {
       const st = uiStateRef.current;
-      if (st.overlayOpen || st.listOpen || st.drawerOpen) return;
+      if (st.overlayOpen || st.listOpen) return;
       if (e.target.closest('.wg-gui button, .wg-gui a')) return;
       pointerDown = true;
       pointerMoved = false;
@@ -882,7 +983,7 @@ export default function WorkSection() {
 
     const onPointerMove = (e) => {
       const st = uiStateRef.current;
-      if (st.overlayOpen || st.listOpen || st.drawerOpen) {
+      if (st.overlayOpen || st.listOpen) {
         hidePill();
         return;
       }
@@ -921,7 +1022,7 @@ export default function WorkSection() {
       stageEl.releasePointerCapture?.(e.pointerId);
 
       const st = uiStateRef.current;
-      if (!pointerMoved && !st.overlayOpen && !st.listOpen && !st.drawerOpen) {
+      if (!pointerMoved && !st.overlayOpen && !st.listOpen) {
         const hit = pickExhibit(e.clientX, e.clientY);
         if (hit) {
           if (mode === 'focus' && hit === focusedMesh) {
@@ -944,7 +1045,7 @@ export default function WorkSection() {
 
     const onWheel = (e) => {
       const st = uiStateRef.current;
-      if (st.overlayOpen || st.listOpen || st.drawerOpen) return;
+      if (st.overlayOpen || st.listOpen) return;
       e.preventDefault();
       if (mode === 'focus' || mode === 'glide-to-focus') stepBackToWalk();
       const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
@@ -954,13 +1055,12 @@ export default function WorkSection() {
     const onKeyDown = (e) => {
       const st = uiStateRef.current;
       if (e.key === 'Escape') {
-        if (st.drawerOpen) setDrawerOpen(false);
-        else if (st.overlayOpen) closeProjectOverlay(true);
+        if (st.overlayOpen) closeProjectOverlay(true);
         else if (st.listOpen) closeListView(true);
         else if (mode === 'focus' || mode === 'glide-to-focus') stepBackToWalk();
         return;
       }
-      if (st.overlayOpen || st.listOpen || st.drawerOpen) return;
+      if (st.overlayOpen || st.listOpen) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         stepSlot(1);
@@ -1034,11 +1134,23 @@ export default function WorkSection() {
     // Animation Loop
     let rafId = 0;
     let lastTime = performance.now();
+    let lastPixelUpdate = 0;
     const animate = (now) => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
+
+      if (!reducedMotionMq.matches && !uiStateRef.current.overlayOpen && !uiStateRef.current.listOpen) {
+        if (now - lastPixelUpdate >= 66) {
+          lastPixelUpdate = now;
+          const timeSec = now * 0.001;
+          outerWallHalftone.update(timeSec);
+          innerWallHalftone.update(timeSec);
+        }
+        outerTex.offset.x = (now * 0.000008) % 1;
+        innerTex.offset.x = -(now * 0.000006) % 1;
+      }
 
       if (mode === 'opening' && openingAnim) {
         const t = Math.min(1, (now - openingAnim.start) / openingAnim.duration);
@@ -1113,52 +1225,16 @@ export default function WorkSection() {
   }, [projects]);
 
   const activeProject = overlayIdx !== null ? projects[overlayIdx] : null;
-  const isSaved = activeProject ? shortlist.includes(activeProject.slug) : false;
-
-  const shortlistMailto = useMemo(() => {
-    if (!shortlist.length) return 'mailto:riya.nigam.2705@gmail.com?subject=Portfolio%20Inquiry';
-    const titles = shortlist
-      .map((slug) => projects.find((p) => p.slug === slug)?.displayTitle)
-      .filter(Boolean)
-      .join(', ');
-    const subject = encodeURIComponent(`Hi Riya — Shortlisted: ${titles}`);
-    const body = encodeURIComponent(
-      `Hi Riya,\n\nI just walked through your portfolio gallery and shortlisted: ${titles}.\n\nWould love to connect!`
-    );
-    return `mailto:riya.nigam.2705@gmail.com?subject=${subject}&body=${body}`;
-  }, [shortlist, projects]);
-
   const hudHidden = overlayIdx !== null || listOpen;
 
   return (
     <section id="work-section" ref={stageRef} aria-label="Selected Work 3D Gallery">
       <canvas ref={canvasRef} className="wg-canvas" />
 
-      {/* Living halftone pixels floating softly across the sunlit gallery */}
-      <div className="wg-pixels-veil" aria-hidden="true">
-        <AmbientPixelCanvas subtle />
-      </div>
-
       <div ref={veilRef} className="wg-veil" aria-hidden="true" />
 
       {/* Gallery HUD */}
       <div className={`wg-gui ${entered ? 'is-entered' : ''} ${hudHidden ? 'is-hidden' : ''}`}>
-        <button
-          type="button"
-          className="wg-shortlist-btn wg-reveal-ctrl"
-          style={{ animationDelay: '550ms' }}
-          data-cta-cursor
-          aria-label="Open shortlisted projects"
-          onClick={() => setDrawerOpen(true)}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M6 4h12v16l-6-4-6 4V4z" />
-          </svg>
-          {shortlist.length > 0 && (
-            <span className="wg-shortlist-badge">{shortlist.length}</span>
-          )}
-        </button>
-
         <div className="wg-arrows wg-reveal-ctrl" style={{ animationDelay: '610ms' }}>
           <button
             type="button"
@@ -1181,45 +1257,6 @@ export default function WorkSection() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
-          </button>
-        </div>
-
-        <div className="wg-hint" aria-live="polite">
-          <span className="wg-mask">
-            <span className="wg-reveal-line" style={{ animationDelay: '250ms' }}>
-              {isFocusHint ? 'Click the project to inspect' : 'Scroll or drag to walk round'}
-            </span>
-          </span>
-          <span className="wg-mask">
-            <span className="wg-reveal-line" style={{ animationDelay: '310ms' }}>
-              {isFocusHint ? 'Esc or click away to step back' : 'Click a project to look closer'}
-            </span>
-          </span>
-        </div>
-
-        <div className="wg-toggle wg-reveal-ctrl" style={{ animationDelay: '670ms' }} role="tablist">
-          <button
-            type="button"
-            className={`wg-toggle-btn ${!listOpen ? 'is-active' : ''}`}
-            data-cta-cursor
-            role="tab"
-            aria-selected={!listOpen}
-            onClick={() => {
-              if (listOpen) closeListView(true);
-              else if (overlayIdx !== null) closeProjectOverlay(true);
-            }}
-          >
-            GALLERY
-          </button>
-          <button
-            type="button"
-            className={`wg-toggle-btn ${listOpen ? 'is-active' : ''}`}
-            data-cta-cursor
-            role="tab"
-            aria-selected={listOpen}
-            onClick={openListView}
-          >
-            LIST
           </button>
         </div>
 
@@ -1301,17 +1338,6 @@ export default function WorkSection() {
                   </svg>
                   <span>Back to gallery</span>
                 </button>
-                <button
-                  type="button"
-                  className={`wg-ov-metabtn ${isSaved ? 'is-saved' : ''}`}
-                  data-cta-cursor
-                  aria-label="Save project to shortlist"
-                  onClick={() => toggleSaveProject(activeProject.slug)}
-                >
-                  <svg viewBox="0 0 24 24" width="17" height="17" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6">
-                    <path d="M6 4h12v16l-6-4-6 4V4z" />
-                  </svg>
-                </button>
               </div>
             </div>
 
@@ -1382,14 +1408,6 @@ export default function WorkSection() {
                   }}
                 >
                   READ FULL CASE STUDY →
-                </button>
-                <button
-                  type="button"
-                  className={`wg-sec-btn ${isSaved ? 'is-saved' : ''}`}
-                  data-cta-cursor
-                  onClick={() => toggleSaveProject(activeProject.slug)}
-                >
-                  {isSaved ? 'SAVED ✓' : 'SAVE'}
                 </button>
                 {activeProject.liveDemo?.url && (
                   <a
@@ -1542,87 +1560,6 @@ export default function WorkSection() {
           </div>
         </section>
       )}
-
-      {/* Shortlist Drawer */}
-      <div
-        className={`wg-drawer-backdrop ${drawerOpen ? 'is-open' : ''}`}
-        onClick={() => setDrawerOpen(false)}
-        aria-hidden="true"
-      />
-      <aside
-        className={`wg-drawer ${drawerOpen ? 'is-open' : ''}`}
-        aria-label="Saved Projects Shortlist"
-      >
-        <div className="wg-drawer-head">
-          <h2 className="wg-drawer-title">SAVED PROJECTS</h2>
-          <button
-            type="button"
-            className="wg-drawer-close"
-            data-cta-cursor
-            aria-label="Close shortlist"
-            onClick={() => setDrawerOpen(false)}
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="wg-drawer-items">
-          {shortlist.length === 0 ? (
-            <div className="wg-drawer-empty">NO PROJECTS SAVED YET</div>
-          ) : (
-            shortlist.map((slug) => {
-              const idx = projects.findIndex((p) => p.slug === slug);
-              const p = projects[idx];
-              if (!p) return null;
-              const isNew = slug === enteringSlug;
-              return (
-                <div
-                  key={slug}
-                  className={`wg-drawer-row ${isNew ? 'is-entering' : ''} ${isNew && enteringShown ? 'is-shown' : ''}`}
-                >
-                  <img className="wg-drawer-thumb" src={p.coverSrc} alt={p.displayTitle} />
-                  <div>
-                    <div className="wg-drawer-item-title">{p.displayTitle}</div>
-                    <div className="wg-drawer-item-role">{p.cardRole}</div>
-                    <div className="wg-drawer-item-dur">{p.duration}</div>
-                    <button
-                      type="button"
-                      className="wg-drawer-open-btn"
-                      data-cta-cursor
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        openProjectOverlay(idx, null);
-                      }}
-                    >
-                      Open ↗
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    className="wg-drawer-rm-btn"
-                    data-cta-cursor
-                    aria-label={`Remove ${p.displayTitle}`}
-                    onClick={() => setShortlist((prev) => prev.filter((s) => s !== slug))}
-                  >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6">
-                      <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-                    </svg>
-                  </button>
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        <div className="wg-drawer-foot">
-          <div className="wg-drawer-count">
-            {shortlist.length} case {shortlist.length === 1 ? 'study' : 'studies'} shortlisted
-          </div>
-          <a href={shortlistMailto} className="wg-drawer-cta" data-cta-cursor>
-            SAY HI ABOUT THESE →
-          </a>
-        </div>
-      </aside>
     </section>
   );
 }

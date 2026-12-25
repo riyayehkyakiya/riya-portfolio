@@ -42,7 +42,6 @@
   --wg-sand: #F6EFE5;
   --wg-page: #FDFBF7;
 
-  --wg-condensed: 'Oswald', 'Arial Narrow', sans-serif;
   --wg-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
   --wg-serif: 'EB Garamond', Georgia, serif;
   --wg-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -88,7 +87,7 @@
   display: none !important;
 }
 
-/* ── WebGL Canvas, Floating Pixels Overlay & Opening Veil ─────────────── */
+/* ── WebGL Canvas & Opening Veil ──────────────────────────────────────── */
 .wg-canvas {
   position: absolute;
   inset: 0;
@@ -97,22 +96,6 @@
   display: block;
   z-index: 1;
   transition: opacity 0.3s ease;
-}
-
-/* Keeps our signature floating halftone pixels subtly alive across the 3D gallery */
-.wg-pixels-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 12;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.72;
-}
-
-.wg-pixels-veil canvas {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
 }
 
 .wg-veil {
@@ -149,52 +132,6 @@
   pointer-events: auto;
 }
 
-/* Shortlist Bookmark Button (sits cleanly below our SiteShell topbar) */
-.wg-shortlist-btn {
-  position: absolute;
-  top: max(74px, calc(84 * var(--u)));
-  right: clamp(20px, 3vw, 48px);
-  z-index: 30;
-  width: max(36px, calc(40 * var(--u)));
-  height: max(36px, calc(40 * var(--u)));
-  border-radius: 99px;
-  border: 1px solid var(--wg-ink-35);
-  background: rgba(250, 246, 239, 0.82);
-  backdrop-filter: blur(4px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-
-.wg-shortlist-btn:hover {
-  border-color: var(--wg-ink);
-  background: var(--wg-ink);
-  color: var(--wg-wall);
-}
-
-.wg-shortlist-btn svg {
-  width: max(17px, calc(19 * var(--u)));
-  height: max(17px, calc(19 * var(--u)));
-}
-
-.wg-shortlist-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 99px;
-  background: var(--wg-terra);
-  color: #FDFBF7;
-  font-family: var(--wg-mono);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  text-align: center;
-}
-
 /* Left Navigation Arrows */
 .wg-arrows {
   position: absolute;
@@ -227,51 +164,6 @@
   color: var(--wg-wall);
 }
 
-/* Right Hint */
-.wg-hint {
-  position: absolute;
-  right: clamp(20px, 3vw, 48px);
-  bottom: calc(222 * var(--u));
-  text-align: right;
-  font-family: var(--wg-mono);
-  font-size: max(11px, calc(10 * var(--u)));
-  letter-spacing: 0.12em;
-  line-height: 1.65;
-  text-transform: uppercase;
-  color: var(--wg-ink-60);
-}
-
-/* Gallery / List Toggle */
-.wg-toggle {
-  position: absolute;
-  right: clamp(20px, 3vw, 48px);
-  bottom: calc(168 * var(--u));
-  display: inline-flex;
-  align-items: center;
-  gap: calc(2 * var(--u));
-  padding: calc(2 * var(--u));
-  border: 1px solid var(--wg-ink-35);
-  border-radius: 99px;
-  background: rgba(250, 246, 239, 0.72);
-}
-
-.wg-toggle-btn {
-  min-height: max(24px, calc(22 * var(--u)));
-  padding: 0 max(12px, calc(14 * var(--u)));
-  border-radius: 99px;
-  font-family: var(--wg-mono);
-  font-size: max(11px, calc(9.5 * var(--u)));
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--wg-ink-60);
-  transition: background 0.22s ease, color 0.22s ease;
-}
-
-.wg-toggle-btn.is-active {
-  background: var(--wg-ink);
-  color: var(--wg-wall);
-}
-
 /* Bottom-Left Caption Block (sits cleanly above our pinned Footer) */
 .wg-caption {
   position: absolute;
@@ -297,11 +189,12 @@
 
 .wg-headline {
   margin: 0;
-  font-family: var(--wg-condensed);
-  font-weight: 600;
-  font-size: clamp(84px, calc(154 * var(--u)), 190px);
-  line-height: 0.82;
-  letter-spacing: -0.01em;
+  font-family: var(--wg-sans);
+  font-weight: 700;
+  font-size: clamp(54px, calc(102 * var(--u)), 130px);
+  line-height: 0.94;
+  padding-bottom: 4px;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   text-transform: uppercase;
   color: var(--wg-ink);
@@ -309,7 +202,7 @@
 
 .wg-view-all {
   min-height: 24px;
-  margin-bottom: calc(8 * var(--u));
+  margin-bottom: calc(10 * var(--u));
   padding-bottom: calc(2 * var(--u));
   border-bottom: 1px solid var(--wg-ink);
   font-family: var(--wg-mono);
@@ -499,8 +392,7 @@
   transition: color 0.2s ease;
 }
 
-.wg-ov-metabtn:hover,
-.wg-ov-metabtn.is-saved {
+.wg-ov-metabtn:hover {
   color: var(--wg-terra);
 }
 
@@ -519,12 +411,12 @@
 
 .wg-ov-title {
   margin: 0;
-  font-family: var(--wg-condensed);
-  font-weight: 600;
-  font-size: clamp(36px, calc(46 * var(--w)), 56px);
-  line-height: 1;
+  font-family: var(--wg-sans);
+  font-weight: 700;
+  font-size: clamp(32px, calc(42 * var(--w)), 52px);
+  line-height: 1.02;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.03em;
 }
 
 .wg-ov-role {
@@ -637,10 +529,10 @@
   min-height: 50px;
   background: var(--wg-ink);
   color: #FDFBF7 !important;
-  font-family: var(--wg-condensed);
-  font-weight: 500;
-  font-size: 16px;
-  letter-spacing: 0.12em;
+  font-family: var(--wg-sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -667,8 +559,7 @@
   transition: background 0.2s ease;
 }
 
-.wg-sec-btn:hover,
-.wg-sec-btn.is-saved {
+.wg-sec-btn:hover {
   background: var(--wg-yellow);
 }
 
@@ -754,11 +645,11 @@
 
 .wg-more-heading {
   margin: 0 0 28px;
-  font-family: var(--wg-condensed);
-  font-weight: 600;
-  font-size: clamp(28px, 2.6vw, 38px);
+  font-family: var(--wg-sans);
+  font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 34px);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.03em;
 }
 
 .wg-more-grid {
@@ -850,11 +741,11 @@
 
 .wg-list-heading {
   margin: 0;
-  font-family: var(--wg-condensed);
-  font-weight: 600;
-  font-size: clamp(28px, 2.8vw, 40px);
+  font-family: var(--wg-sans);
+  font-weight: 700;
+  font-size: clamp(24px, 2.4vw, 36px);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.03em;
 }
 
 .wg-list-grid {
@@ -913,204 +804,6 @@
   color: var(--wg-terra);
 }
 
-/* ── Shortlist Drawer ─────────────────────────────────────────────────── */
-.wg-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 160;
-  background: rgba(20, 20, 19, 0.28);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-.wg-drawer-backdrop.is-open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.wg-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: clamp(340px, calc(387 * var(--w)), 440px);
-  z-index: 170;
-  background: var(--wg-sand);
-  padding: 28px 28px 28px 32px;
-  display: flex;
-  flex-direction: column;
-  transform: translateX(104%);
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform 0.45s cubic-bezier(.1, .85, .2, 1), visibility 0.45s ease;
-  box-shadow: none;
-  user-select: text;
-  cursor: auto;
-}
-
-.wg-drawer.is-open {
-  transform: translateX(0);
-  visibility: visible;
-  pointer-events: auto;
-  box-shadow: -12px 0 36px rgba(20, 20, 19, 0.12);
-}
-
-.wg-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--wg-ink-15);
-}
-
-.wg-drawer-title {
-  margin: 0;
-  font-family: var(--wg-condensed);
-  font-weight: 600;
-  font-size: 26px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.wg-drawer-close {
-  width: 32px;
-  height: 32px;
-  font-family: var(--wg-mono);
-  font-size: 22px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wg-drawer-close:hover {
-  color: var(--wg-terra);
-}
-
-.wg-drawer-items {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.wg-drawer-empty {
-  margin-top: 110px;
-  text-align: center;
-  font-family: var(--wg-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--wg-ink-60);
-}
-
-.wg-drawer-row {
-  display: grid;
-  grid-template-columns: 64px 1fr auto;
-  gap: 14px;
-  align-items: start;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--wg-ink-15);
-}
-
-.wg-drawer-row.is-entering {
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.wg-drawer-row.is-entering.is-shown {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.wg-drawer-thumb {
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  background: #FDFBF7;
-  padding: 3px;
-}
-
-.wg-drawer-item-title {
-  font-family: var(--wg-sans);
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.wg-drawer-item-role {
-  margin-top: 3px;
-  font-family: var(--wg-mono);
-  font-style: italic;
-  font-size: 11.5px;
-  color: var(--wg-terra);
-}
-
-.wg-drawer-item-dur {
-  margin-top: 2px;
-  font-family: var(--wg-mono);
-  font-size: 11px;
-  color: var(--wg-ink-60);
-}
-
-.wg-drawer-open-btn {
-  margin-top: 8px;
-  font-family: var(--wg-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--wg-ink);
-  padding-bottom: 1px;
-}
-
-.wg-drawer-rm-btn {
-  width: 28px;
-  height: 28px;
-  color: var(--wg-ink-60);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wg-drawer-rm-btn:hover {
-  color: var(--wg-terra);
-}
-
-.wg-drawer-foot {
-  border-top: 1px solid var(--wg-ink-35);
-  padding-top: 16px;
-}
-
-.wg-drawer-count {
-  font-family: var(--wg-mono);
-  font-size: 12px;
-  color: var(--wg-ink-60);
-  margin-bottom: 12px;
-}
-
-.wg-drawer-cta {
-  width: 100%;
-  min-height: 50px;
-  background: var(--wg-ink);
-  color: #FDFBF7 !important;
-  font-family: var(--wg-condensed);
-  font-weight: 500;
-  font-size: 17px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.22s ease;
-}
-
-.wg-drawer-cta:hover {
-  background: var(--wg-terra);
-}
-
 /* ── Desktop / Mac / Laptop Responsive Tuning ─────────────────────────── */
 /* Compact laptops (e.g. 1280x720, 1280x800, 1366x768) */
 @media (max-width: 1366px), (max-height: 780px) {
@@ -1118,16 +811,8 @@
     top: calc(215 * var(--u));
   }
 
-  #work-section .wg-hint {
-    bottom: calc(198 * var(--u));
-  }
-
-  #work-section .wg-toggle {
-    bottom: calc(146 * var(--u));
-  }
-
   #work-section .wg-headline {
-    font-size: clamp(78px, calc(136 * var(--u)), 148px);
+    font-size: clamp(48px, calc(86 * var(--u)), 104px);
   }
 }
 

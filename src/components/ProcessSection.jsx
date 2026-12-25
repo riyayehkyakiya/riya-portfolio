@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { portfolioData } from '../data/portfolio';
 
-const PROCESS_STEPS = [
+const PROCESS_STAGES = [
   {
     id: 'signal',
+    num: '1',
+    code: '01',
     line: 'start with the user signal',
     detail: 'separate what people say from where they actually stall.',
     skills: [
@@ -17,6 +19,8 @@ const PROCESS_STEPS = [
   },
   {
     id: 'data',
+    num: '2',
+    code: '02',
     line: 'size the opportunity with data',
     detail: 'quantify upside with honest denominators before committing scope.',
     skills: [
@@ -25,7 +29,6 @@ const PROCESS_STEPS = [
       'Monetization & Pricing',
       'PRD & Roadmapping',
       'Data Modeling',
-      'SQL',
       'Python (Pandas / NumPy)',
       'Power BI',
       'Excel / Sheets',
@@ -33,11 +36,12 @@ const PROCESS_STEPS = [
   },
   {
     id: 'test',
+    num: '3',
+    code: '03',
     line: 'test small and fast',
     detail: 'prototype in design or code early so the interaction holds up before build.',
     skills: [
       'Figma',
-      'Miro',
       'LLM Prototyping',
       'Prompt Engineering',
       'APIs & JSON',
@@ -47,6 +51,8 @@ const PROCESS_STEPS = [
   },
   {
     id: 'iterate',
+    num: '4',
+    code: '04',
     line: 'iterate with honesty',
     detail: 'ship with clear guardrails and stop-loss rules so weak bets end early.',
     skills: [
@@ -55,27 +61,45 @@ const PROCESS_STEPS = [
       'AI Product & Evals',
       'KPI & North Star Design',
       'Jira & Linear',
-      'Notion',
     ],
   },
 ];
 
 /**
  * ProcessSection (Menu 03):
- * Ultra-minimal editorial process lines + clean pixel-styled skills ledger
- * over the living ambient pixel canvas, with a stationary `process` heading.
+ * Single-screen desktop architectural split — manifesto on the left,
+ * Evrone-inspired 4-stage horizontal expanding columns with minimalist
+ * skill tags on the right.
  */
 export default function ProcessSection() {
-  const { skillsSection } = portfolioData;
-  const [hoveredStep, setHoveredStep] = useState(null);
-  const [lockedStep, setLockedStep] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const activeId = lockedStep || hoveredStep;
-  const activeStep = PROCESS_STEPS.find((step) => step.id === activeId) || null;
-  const activeSkillSet = activeStep ? new Set(activeStep.skills) : null;
+  // Ensure every skill in portfolioData.skillsSection is represented even if data changes
+  const stages = useMemo(() => {
+    const allPortfolioSkills = new Set(
+      (portfolioData.skillsSection?.groups || []).flatMap((group) => group.items || [])
+    );
+    const assigned = new Set(PROCESS_STAGES.flatMap((stage) => stage.skills));
+    const extras = [...allPortfolioSkills].filter((item) => !assigned.has(item));
 
-  const toggleLock = (stepId) => {
-    setLockedStep((prev) => (prev === stepId ? null : stepId));
+    if (extras.length === 0) return PROCESS_STAGES;
+    return PROCESS_STAGES.map((stage, index) =>
+      index === PROCESS_STAGES.length - 1
+        ? { ...stage, skills: [...stage.skills, ...extras] }
+        : stage
+    );
+  }, []);
+
+  const activeStage = stages[activeIndex] || stages[0];
+
+  const handleKeyDown = (event, index) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((index + 1) % stages.length);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index - 1 + stages.length) % stages.length);
+    }
   };
 
   return (
@@ -84,107 +108,90 @@ export default function ProcessSection() {
       aria-labelledby="process-heading"
       className="rd-process-section"
     >
-      <div className="pr-page-head">
-        <div className="pr-page-head-inner">
-          <h1 id="process-heading" className="rd-page-title">
+      <div className="pr-stage">
+        {/* Left Architectural Column (~33%) */}
+        <div className="pr-left">
+          <h1 id="process-heading" className="rd-page-title pr-title">
             process
           </h1>
-        </div>
-      </div>
 
-      <div className="pr-flow">
-        {/* Minimal How I Work */}
-        <div className="pr-manifesto">
-          <h2 className="pr-subhead">
-            <span className="pr-px-dot" aria-hidden="true" />
-            how i work
-          </h2>
+          <div className="pr-manifesto-block">
+            <p className="pr-subhead">
+              <span className="pr-px-dot" aria-hidden="true" />
+              how i work
+            </p>
 
-          <p className="pr-lead-line">
-            start with the user signal, size the opportunity with data, test small and fast,
-            iterate with honesty.
-          </p>
-
-          <ul
-            className={`pr-step-list ${activeId ? 'has-focus' : ''}`}
-            aria-label="Product problem-solving steps"
-          >
-            {PROCESS_STEPS.map((step) => {
-              const isSelected = activeId === step.id;
-              const isLocked = lockedStep === step.id;
-              return (
-                <li key={step.id} className="pr-step-item">
-                  <button
-                    type="button"
-                    className={`pr-step-btn ${isSelected ? 'is-active' : ''} ${
-                      isLocked ? 'is-locked' : ''
-                    }`}
-                    aria-pressed={isLocked}
-                    onMouseEnter={() => setHoveredStep(step.id)}
-                    onMouseLeave={() => setHoveredStep(null)}
-                    onFocus={() => setHoveredStep(step.id)}
-                    onBlur={() => setHoveredStep(null)}
-                    onClick={() => toggleLock(step.id)}
-                  >
-                    <span className="pr-step-px" aria-hidden="true" />
-                    <span className="pr-step-copy">
-                      <span className="pr-step-line">{step.line}</span>
-                      <span className="pr-step-sep" aria-hidden="true">
-                        —
-                      </span>
-                      <span className="pr-step-detail">{step.detail}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* Minimal Pixel-Styled Skills */}
-        <div className="pr-skills" aria-labelledby="skills-heading">
-          <div className="pr-skills-head">
-            <h2 id="skills-heading" className="pr-subhead">
-              <span className="pr-px-dot pr-px-dot--butter" aria-hidden="true" />
-              skills
-            </h2>
-            {lockedStep && (
-              <button
-                type="button"
-                className="pr-clear-btn"
-                data-cta-cursor=""
-                onClick={() => setLockedStep(null)}
-              >
-                show all ×
-              </button>
-            )}
+            <p className="pr-lead-line">
+              start with the user signal, size the opportunity with data, test small and fast,
+              iterate with honesty.
+            </p>
           </div>
 
-          <div className="pr-skills-table">
-            {skillsSection.groups.map((group) => (
-              <div key={group.category} className="pr-skills-row">
-                <h3 className="pr-skills-cat">{group.category.toLowerCase()}</h3>
-                <ul className="pr-skills-items">
-                  {group.items.map((item) => {
-                    const isMatched = !activeSkillSet || activeSkillSet.has(item);
-                    const isEmphasized = Boolean(activeSkillSet && activeSkillSet.has(item));
-                    return (
-                      <li
-                        key={item}
-                        className={`pr-skill-entry ${isEmphasized ? 'is-emphasized' : ''} ${
-                          !isMatched ? 'is-dimmed' : ''
-                        }`}
-                      >
-                        {item}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+          <div className="pr-stage-meta" aria-live="polite">
+            <span className="pr-stage-counter">
+              {activeStage.code} <span className="pr-stage-slash">/</span> 0{stages.length}
+            </span>
+            <span className="pr-stage-hint">hover or select a stage</span>
+          </div>
+        </div>
+
+        {/* Right Architectural Column (~66%) — Evrone 4-Stage Expanding Columns */}
+        <div className="pr-right">
+          <div
+            className="pr-evrone-rail"
+            role="list"
+            aria-label="Four-stage product problem-solving process"
+          >
+            {stages.map((stage, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <div
+                  key={stage.id}
+                  role="listitem"
+                  className={`pr-col ${isActive ? 'is-active' : ''}`}
+                  onMouseEnter={() => setActiveIndex(index)}
+                >
+                  <button
+                    type="button"
+                    className="pr-col-trigger"
+                    aria-expanded={isActive}
+                    aria-controls={`pr-panel-${stage.id}`}
+                    onClick={() => setActiveIndex(index)}
+                    onFocus={() => setActiveIndex(index)}
+                    onKeyDown={(event) => handleKeyDown(event, index)}
+                  >
+                    <span className="pr-col-num" aria-hidden="true">
+                      {stage.num}
+                    </span>
+
+                    <span
+                      id={`pr-panel-${stage.id}`}
+                      className="pr-col-body"
+                    >
+                      <span className="pr-col-body-inner">
+                        <span className="pr-col-title">{stage.line}</span>
+                        <span className="pr-col-detail">{stage.detail}</span>
+                        <span
+                          className="pr-col-skills"
+                          role="list"
+                          aria-label={`Skills used in ${stage.line}`}
+                        >
+                          {stage.skills.map((skill) => (
+                            <span key={skill} role="listitem" className="pr-skill-tag">
+                              {skill}
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
     </section>
   );
 }
+
