@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import VikiLink from './VikiLink';
 
 const BIRD_UP = [
   [0, 1, 1, 0, 0],
@@ -104,11 +105,40 @@ export default function PixelBirdGame() {
     const keys = {};
 
     const getPerchPos = () => {
-      const sansSize = Math.round(clamp(vw * 0.052, 24, 72));
-      const estW = Math.min(vw * 0.78, sansSize * 9.2);
+      const maxWidthRatio = vw < 640 ? 0.9 : 0.82;
+      let sansSize = Math.round(clamp(vw * 0.052, 24, 72));
+      let serifSize = Math.round(sansSize * 0.98);
+      const line1 = 'Where product rigor';
+      const line2Pre = 'meets a ';
+      const line2Acc = 'designer\u2019s eye.';
+
+      const measure = (sSize, eSize) => {
+        ctx.font = `700 ${sSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
+        const l1W = ctx.measureText(line1).width;
+        const preW = ctx.measureText(line2Pre).width;
+        ctx.font = `italic 400 ${eSize}px "Sentient", Georgia, serif`;
+        const accW = ctx.measureText(line2Acc).width;
+        return { l1W, l2W: preW + accW };
+      };
+
+      let m = measure(sansSize, serifSize);
+      const maxAllowedW = vw * maxWidthRatio;
+      const widest = Math.max(m.l1W, m.l2W);
+      if (widest > maxAllowedW) {
+        sansSize = Math.max(20, Math.floor(sansSize * (maxAllowedW / widest)));
+        serifSize = Math.round(sansSize * 0.98);
+        m = measure(sansSize, serifSize);
+      }
+
+      const lineGap = Math.round(sansSize * 1.2);
+      const centerY = vh * 0.49;
+      const line1Y = Math.round(centerY - lineGap * 0.5 + sansSize * 0.28);
+      const line2Y = Math.round(line1Y + lineGap);
+      const line2StartX = Math.round((vw - m.l2W) / 2);
+
       return {
-        x: Math.round(vw * 0.5 + estW * 0.42),
-        y: Math.round(vh * 0.49 + sansSize * 0.42),
+        x: Math.round(line2StartX + m.l2W - 4),
+        y: Math.round(line2Y - sansSize * 0.34 - 12),
       };
     };
 
@@ -155,6 +185,16 @@ export default function PixelBirdGame() {
       }
     };
     resize();
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (gameMode === 'perched') {
+          const p = getPerchPos();
+          bird.x = p.x;
+          bird.y = p.y;
+        }
+      });
+    }
 
     const spawnPickup = (forceType = null) => {
       const marginX = 64;
@@ -659,15 +699,11 @@ export default function PixelBirdGame() {
 
       <div ref={hudRef} className="pb-hud">
         {mode === 'perched' ? (
-          <button
-            type="button"
-            className="pb-btn"
-            data-cta-cursor=""
+          <VikiLink
+            label="PRESS SPACE TO PLAY PIXEL BIRD"
+            srLabel="Press space to play Pixel Bird"
             onClick={() => apiRef.current?.startGame()}
-          >
-            <span className="pb-dot" aria-hidden="true" />
-            <span>press space to play pixel bird</span>
-          </button>
+          />
         ) : (
           <div className="pb-active-bar">
             <div className="pb-score-box">
