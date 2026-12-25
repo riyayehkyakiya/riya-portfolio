@@ -921,10 +921,10 @@ export default function WorkSection() {
       const cardEl = hoverCardRef.current;
       if (!cardEl) return;
       const rect = projectExhibitScreenRect(mesh);
-      const cx = Math.min(Math.max(rect.left + rect.width / 2, 160), window.innerWidth - 160);
-      const cy = Math.min(Math.max(rect.top + rect.height - 14, 180), window.innerHeight - 28);
-      cardEl.style.left = `${cx}px`;
-      cardEl.style.top = `${cy}px`;
+      cardEl.style.left = `${rect.left}px`;
+      cardEl.style.top = `${rect.top}px`;
+      cardEl.style.width = `${rect.width}px`;
+      cardEl.style.height = `${rect.height}px`;
       cardEl.classList.add('is-visible');
     };
 

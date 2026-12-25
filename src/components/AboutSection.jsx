@@ -118,21 +118,21 @@ export default function AboutSection() {
       const vy = deltaY / dt;
       lastScrollY = sy;
 
-      // Differential upward drift: left glides gently, right moves slightly faster
-      const targetLeftY = -Math.min(72, sy * 0.055);
-      const targetRightY = -Math.min(138, sy * 0.115);
+      // Differential upward drift: left glides noticeably, right moves faster
+      const targetLeftY = -Math.min(180, sy * 0.14);
+      const targetRightY = -Math.min(280, sy * 0.24);
 
-      const lerp = 1 - Math.exp(-10 * dt);
+      const lerp = 1 - Math.exp(-9 * dt);
       smoothLeftY += (targetLeftY - smoothLeftY) * lerp;
       smoothRightY += (targetRightY - smoothRightY) * lerp;
 
-      // Damped pendulum spring proportional to scroll velocity (±2.2deg)
-      const targetSway = clamp(vy * 0.0014, -2.2, 2.2);
-      const stiffness = 38;
-      const damping = 7.5;
+      // Damped pendulum spring proportional to scroll velocity (±3.6deg)
+      const targetSway = clamp(vy * 0.0022, -3.6, 3.6);
+      const stiffness = 36;
+      const damping = 7.0;
       const accel = (targetSway - swayAngle) * stiffness - swayVel * damping;
       swayVel += accel * dt;
-      swayAngle = clamp(swayAngle + swayVel * dt, -2.4, 2.4);
+      swayAngle = clamp(swayAngle + swayVel * dt, -3.8, 3.8);
 
       if (leftSpineRef.current) {
         leftSpineRef.current.style.transform = `translate3d(0, ${smoothLeftY.toFixed(2)}px, 0)`;

@@ -1,8 +1,48 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { portfolioData } from '../data/portfolio';
+import { useVikiScramble } from '../utils/vikiScramble';
 import AmbientPixelCanvas from './AmbientPixelCanvas';
 import VikiLink from './VikiLink';
+
+function MenuNavLink({ item, isCurrent, onSelect }) {
+  const { display, trigger, style } = useVikiScramble(item.label);
+  return (
+    <Link
+      to={item.to}
+      className={`rd-panel-link ${isCurrent ? 'is-current' : ''}`}
+      onMouseEnter={trigger}
+      onFocus={trigger}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        e.preventDefault();
+        onSelect(item.to);
+      }}
+    >
+      <span className="rd-panel-glyph" aria-hidden="true">
+        <svg
+          className="rd-panel-px"
+          viewBox="0 0 9 9"
+          width="18"
+          height="18"
+          shapeRendering="crispEdges"
+        >
+          <rect x="3" y="0" width="3" height="3" fill="#C85A3A" />
+          <rect x="0" y="3" width="3" height="3" fill="#C85A3A" />
+          <rect x="6" y="3" width="3" height="3" fill="#C85A3A" />
+          <rect x="3" y="6" width="3" height="3" fill="#C85A3A" />
+          <rect x="3" y="3" width="3" height="3" fill="#FCE588" />
+        </svg>
+      </span>
+      <span className="sr-only">{item.label}</span>
+      <span style={style} aria-hidden="true">
+        {display}
+      </span>
+    </Link>
+  );
+}
 
 function clamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
@@ -376,34 +416,11 @@ export default function SiteShell({ children }) {
           <ul className="rd-panel-nav">
             {MENU_ITEMS.map((item, idx) => (
               <li key={item.to} style={{ '--i': idx }}>
-                <Link
-                  to={item.to}
-                  className={`rd-panel-link ${activeNav === item.to ? 'is-current' : ''}`}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-                      return;
-                    }
-                    e.preventDefault();
-                    closeMenu(item.to);
-                  }}
-                >
-                  <span className="rd-panel-glyph" aria-hidden="true">
-                    <svg
-                      className="rd-panel-px"
-                      viewBox="0 0 9 9"
-                      width="18"
-                      height="18"
-                      shapeRendering="crispEdges"
-                    >
-                      <rect x="3" y="0" width="3" height="3" fill="#C85A3A" />
-                      <rect x="0" y="3" width="3" height="3" fill="#C85A3A" />
-                      <rect x="6" y="3" width="3" height="3" fill="#C85A3A" />
-                      <rect x="3" y="6" width="3" height="3" fill="#C85A3A" />
-                      <rect x="3" y="3" width="3" height="3" fill="#FCE588" />
-                    </svg>
-                  </span>
-                  <span>{item.label}</span>
-                </Link>
+                <MenuNavLink
+                  item={item}
+                  isCurrent={activeNav === item.to}
+                  onSelect={closeMenu}
+                />
               </li>
             ))}
           </ul>

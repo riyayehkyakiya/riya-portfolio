@@ -1646,9 +1646,9 @@ export default function HeroStory({ footerRef }) {
         <div className="rd-right-story" ref={rightStoryRef}>
           <p className="rd-right-lead">
             i <span className="try-to">(try to)</span> turn{' '}
-            <span className="hl-butter">messy data</span>
+            <span className="hl-butter">user behavior</span>
             <br />
-            and user behavior into
+            and messy data into
             <br />
             <strong>product strategy</strong>,
             <br />
@@ -1663,7 +1663,7 @@ export default function HeroStory({ footerRef }) {
           <span className="rd-mobile-hand">that&apos;s me!</span>
           <p className="rd-right-lead">
             i <span className="try-to">(try to)</span> turn{' '}
-            <span className="hl-butter">messy data</span> and user behavior into{' '}
+            <span className="hl-butter">user behavior</span> and messy data into{' '}
             <strong>product strategy</strong>, <strong>growth experiments</strong>, and{' '}
             <span className="hl-terra">ai experiences</span>.
           </p>

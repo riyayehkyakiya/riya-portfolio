@@ -246,22 +246,22 @@
   opacity: 1;
 }
 
-/* ── Floating Hover Tag Card (Role / Domain / Impact) ─────────────────── */
+/* ── Focused Exhibit Dark Scrim + Tag Pills Overlay ──────────────────── */
 .wg-hover-card {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 44;
-  width: min(300px, calc(100vw - 32px));
-  transform: translate(-50%, -100%);
-  background: rgba(253, 251, 247, 0.94);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--wg-ink-15);
-  box-shadow: 0 10px 28px rgba(20, 20, 19, 0.1);
-  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  background: rgba(20, 20, 19, 0.56);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.14s ease;
+  transition: opacity 0.2s ease;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .wg-hover-card.is-visible {
@@ -272,53 +272,64 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 10px;
 }
 
 .wg-hc-pill {
-  font-family: var(--wg-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border: 1px solid var(--wg-ink-15);
-  color: var(--wg-ink-60);
-  background: var(--wg-page);
+  font-family: var(--wg-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: capitalize;
+  padding: 5px 11px;
+  border-radius: 99px;
+  color: #fdfbf7;
+  background: rgba(20, 20, 19, 0.88);
 }
 
 .wg-hc-pill-basis {
-  border-color: rgba(200, 90, 58, 0.35);
-  color: var(--wg-terra);
-  background: rgba(200, 90, 58, 0.06);
+  background: rgba(20, 20, 19, 0.92);
+  color: #fdfbf7;
 }
 
 .wg-hc-rows {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .wg-hc-row {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: 8px;
-  align-items: baseline;
-  font-family: var(--wg-mono);
-  font-size: 11px;
-  line-height: 1.35;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--wg-sans);
+  font-size: 11.5px;
+  line-height: 1.3;
 }
 
 .wg-hc-row dt {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--wg-ink-60);
+  flex: 0 0 auto;
+  font-family: var(--wg-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(20, 20, 19, 0.9);
+  color: #fdfbf7;
 }
 
 .wg-hc-row dd {
   margin: 0;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgba(246, 239, 229, 0.95);
   color: var(--wg-ink);
+  font-weight: 500;
+}
+
+.wg-hc-impact {
+  border-radius: 14px !important;
 }
 
 .wg-hc-impact strong {
@@ -327,7 +338,7 @@
 }
 
 .wg-hc-impact span {
-  color: var(--wg-ink-60);
+  color: var(--wg-ink);
 }
 
 /* ── Cover Flyer (300ms Web Animations API) ───────────────────────────── */
