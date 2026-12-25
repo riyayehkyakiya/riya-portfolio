@@ -145,6 +145,9 @@ function drawAuraCoverCanvas(c) {
   const h = c.height;
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, w, h);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.setLineDash([]);
 
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0, '#FFFDF8');
