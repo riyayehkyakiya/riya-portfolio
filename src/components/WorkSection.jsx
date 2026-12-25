@@ -1104,10 +1104,13 @@ export default function WorkSection() {
       stageEl.classList.toggle('is-hovering', Boolean(hit));
       if (hit) {
         stageEl.setAttribute('data-cta-cursor', '');
+      } else {
+        stageEl.removeAttribute('data-cta-cursor');
+      }
+      if (mode === 'focus' && hit && hit === focusedMesh) {
         showPillAt(e.clientX, e.clientY);
         showHoverCardFor(hit);
       } else {
-        stageEl.removeAttribute('data-cta-cursor');
         hidePill();
       }
     };
