@@ -20,12 +20,12 @@ function RouteAnalytics() {
   return null;
 }
 
-function SectionPage({ children }) {
+function SectionPage({ children, className = '' }) {
   return (
-    <>
+    <div className={className || undefined}>
       <main className="rd-page-main">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }
 
@@ -40,7 +40,7 @@ export default function App() {
             <Route
               path="/work"
               element={
-                <SectionPage>
+                <SectionPage className="rd-page-work">
                   <WorkSection />
                 </SectionPage>
               }
