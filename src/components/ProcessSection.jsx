@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { portfolioData } from '../data/portfolio';
 
-const PROCESS_BEATS = [
+const PROCESS_STEPS = [
   {
-    id: 'discover',
-    num: '01',
-    label: 'discover',
-    title: 'Find the real friction',
-    summary:
-      'Pull apart funnels, cohorts, and user conversations to separate what people say from where they actually stall.',
-    proof: 'aura skip patterns · pixelpay d3–d7 drop-off · olist sla leakage',
+    id: 'signal',
+    line: 'start with the user signal',
+    detail: 'separate what people say from where they actually stall.',
     skills: [
       'User Discovery',
       'Funnel & Cohort Analysis',
@@ -20,13 +16,9 @@ const PROCESS_BEATS = [
     ],
   },
   {
-    id: 'frame',
-    num: '02',
-    label: 'frame',
-    title: 'Frame and size the bet',
-    summary:
-      'Quantify upside with honest denominators, map trade-offs, and cut scope down to the highest-leverage bet.',
-    proof: 'star schema sizing · rice scoring · prd & scope trade-offs',
+    id: 'data',
+    line: 'size the opportunity with data',
+    detail: 'quantify upside with honest denominators before committing scope.',
     skills: [
       'Product Strategy',
       'RICE Prioritization',
@@ -40,13 +32,9 @@ const PROCESS_BEATS = [
     ],
   },
   {
-    id: 'design',
-    num: '03',
-    label: 'design',
-    title: 'Prototype the interaction',
-    summary:
-      'Move from rough flows to Figma screens or working code prototypes early so the UX holds up before engineering builds.',
-    proof: 'figma flows · live aura prototype · prompt & ui iteration',
+    id: 'test',
+    line: 'test small and fast',
+    detail: 'prototype in design or code early so the interaction holds up before build.',
     skills: [
       'Figma',
       'Miro',
@@ -58,13 +46,9 @@ const PROCESS_BEATS = [
     ],
   },
   {
-    id: 'validate',
-    num: '04',
-    label: 'validate',
-    title: 'Ship with clear guardrails',
-    summary:
-      'Run unit-matched experiments with pre-committed success bars, eval rubrics, and stop-loss rules so bad bets stop early.',
-    proof: 'unit-matched a/b tests · ≥ 4.2/5 eval bar · 7-day stop-loss',
+    id: 'iterate',
+    line: 'iterate with honesty',
+    detail: 'ship with clear guardrails and stop-loss rules so weak bets end early.',
     skills: [
       'A/B Experimentation',
       'Statistical Testing',
@@ -78,20 +62,20 @@ const PROCESS_BEATS = [
 
 /**
  * ProcessSection (Menu 03):
- * Minimal mechanical-editorial ledger over the moving-pixel canvas:
- * Stationary `process` heading + 4 crisp hairline stages + borderless linked toolkit.
+ * Ultra-minimal editorial process lines + clean pixel-styled skills ledger
+ * over the living ambient pixel canvas, with a stationary `process` heading.
  */
 export default function ProcessSection() {
   const { skillsSection } = portfolioData;
-  const [hoveredBeat, setHoveredBeat] = useState(null);
-  const [lockedBeat, setLockedBeat] = useState(null);
+  const [hoveredStep, setHoveredStep] = useState(null);
+  const [lockedStep, setLockedStep] = useState(null);
 
-  const activeId = lockedBeat || hoveredBeat;
-  const activeBeat = PROCESS_BEATS.find((beat) => beat.id === activeId) || null;
-  const activeSkillSet = activeBeat ? new Set(activeBeat.skills) : null;
+  const activeId = lockedStep || hoveredStep;
+  const activeStep = PROCESS_STEPS.find((step) => step.id === activeId) || null;
+  const activeSkillSet = activeStep ? new Set(activeStep.skills) : null;
 
-  const toggleLock = (beatId) => {
-    setLockedBeat((prev) => (prev === beatId ? null : beatId));
+  const toggleLock = (stepId) => {
+    setLockedStep((prev) => (prev === stepId ? null : stepId));
   };
 
   return (
@@ -108,94 +92,98 @@ export default function ProcessSection() {
         </div>
       </div>
 
-      <div className="pr-stage">
-        {/* Left: 4-Stage Editorial Ledger */}
-        <div className="pr-loop-col">
-          <ol
-            className={`pr-loop-list ${activeId ? 'has-focus' : ''}`}
-            aria-label="Four-step product process"
+      <div className="pr-flow">
+        {/* Minimal How I Work */}
+        <div className="pr-manifesto">
+          <h2 className="pr-subhead">
+            <span className="pr-px-dot" aria-hidden="true" />
+            how i work
+          </h2>
+
+          <p className="pr-lead-line">
+            start with the user signal, size the opportunity with data, test small and fast,
+            iterate with honesty.
+          </p>
+
+          <ul
+            className={`pr-step-list ${activeId ? 'has-focus' : ''}`}
+            aria-label="Product problem-solving steps"
           >
-            {PROCESS_BEATS.map((beat) => {
-              const isSelected = activeId === beat.id;
-              const isLocked = lockedBeat === beat.id;
+            {PROCESS_STEPS.map((step) => {
+              const isSelected = activeId === step.id;
+              const isLocked = lockedStep === step.id;
               return (
-                <li key={beat.id} className="pr-loop-item">
+                <li key={step.id} className="pr-step-item">
                   <button
                     type="button"
-                    className={`pr-loop-btn ${isSelected ? 'is-active' : ''} ${
+                    className={`pr-step-btn ${isSelected ? 'is-active' : ''} ${
                       isLocked ? 'is-locked' : ''
                     }`}
                     aria-pressed={isLocked}
-                    onMouseEnter={() => setHoveredBeat(beat.id)}
-                    onMouseLeave={() => setHoveredBeat(null)}
-                    onFocus={() => setHoveredBeat(beat.id)}
-                    onBlur={() => setHoveredBeat(null)}
-                    onClick={() => toggleLock(beat.id)}
+                    onMouseEnter={() => setHoveredStep(step.id)}
+                    onMouseLeave={() => setHoveredStep(null)}
+                    onFocus={() => setHoveredStep(step.id)}
+                    onBlur={() => setHoveredStep(null)}
+                    onClick={() => toggleLock(step.id)}
                   >
-                    <span className="pr-loop-num" aria-hidden="true">
-                      {beat.num}
+                    <span className="pr-step-px" aria-hidden="true" />
+                    <span className="pr-step-copy">
+                      <span className="pr-step-line">{step.line}</span>
+                      <span className="pr-step-sep" aria-hidden="true">
+                        —
+                      </span>
+                      <span className="pr-step-detail">{step.detail}</span>
                     </span>
-                    <div className="pr-loop-main">
-                      <span className="pr-loop-title">{beat.title}</span>
-                      <p className="pr-loop-summary">{beat.summary}</p>
-                      <span className="pr-loop-proof">{beat.proof}</span>
-                    </div>
                   </button>
                 </li>
               );
             })}
-          </ol>
+          </ul>
         </div>
 
-        {/* Right: Borderless Typographic Toolkit Ledger */}
-        <aside className="pr-toolkit-col" aria-label="Methods, tools, and technical toolkit">
-          <div className="pr-toolkit">
-            <div className="pr-toolkit-head">
-              <div className="pr-toolkit-meta">
-                <span className="pr-toolkit-kicker">[ toolkit ]</span>
-                <span className="pr-toolkit-status">
-                  {activeBeat
-                    ? `${activeBeat.num} · ${activeBeat.label} · ${activeBeat.skills.length} linked`
-                    : 'hover or click a stage'}
-                </span>
-              </div>
-              {lockedBeat && (
-                <button
-                  type="button"
-                  className="pr-clear-btn"
-                  data-cta-cursor=""
-                  onClick={() => setLockedBeat(null)}
-                >
-                  reset ×
-                </button>
-              )}
-            </div>
-
-            <div className="pr-toolkit-groups">
-              {skillsSection.groups.map((group) => (
-                <div key={group.category} className="pr-toolkit-row">
-                  <h2 className="pr-toolkit-cat">{group.category}</h2>
-                  <ul className="pr-toolkit-items">
-                    {group.items.map((item) => {
-                      const isMatched = !activeSkillSet || activeSkillSet.has(item);
-                      const isEmphasized = Boolean(activeSkillSet && activeSkillSet.has(item));
-                      return (
-                        <li
-                          key={item}
-                          className={`pr-skill-entry ${isEmphasized ? 'is-emphasized' : ''} ${
-                            !isMatched ? 'is-dimmed' : ''
-                          }`}
-                        >
-                          {item}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
+        {/* Minimal Pixel-Styled Skills */}
+        <div className="pr-skills" aria-labelledby="skills-heading">
+          <div className="pr-skills-head">
+            <h2 id="skills-heading" className="pr-subhead">
+              <span className="pr-px-dot pr-px-dot--butter" aria-hidden="true" />
+              skills
+            </h2>
+            {lockedStep && (
+              <button
+                type="button"
+                className="pr-clear-btn"
+                data-cta-cursor=""
+                onClick={() => setLockedStep(null)}
+              >
+                show all ×
+              </button>
+            )}
           </div>
-        </aside>
+
+          <div className="pr-skills-table">
+            {skillsSection.groups.map((group) => (
+              <div key={group.category} className="pr-skills-row">
+                <h3 className="pr-skills-cat">{group.category.toLowerCase()}</h3>
+                <ul className="pr-skills-items">
+                  {group.items.map((item) => {
+                    const isMatched = !activeSkillSet || activeSkillSet.has(item);
+                    const isEmphasized = Boolean(activeSkillSet && activeSkillSet.has(item));
+                    return (
+                      <li
+                        key={item}
+                        className={`pr-skill-entry ${isEmphasized ? 'is-emphasized' : ''} ${
+                          !isMatched ? 'is-dimmed' : ''
+                        }`}
+                      >
+                        {item}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

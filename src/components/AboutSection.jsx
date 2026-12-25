@@ -38,6 +38,7 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
                       loading={idx === 0 ? 'eager' : 'lazy'}
                     />
                   </div>
+                  <figcaption className="ab-garland-caption">{photo.caption}</figcaption>
                 </figure>
               </button>
             </div>
@@ -209,12 +210,6 @@ export default function AboutSection() {
 
   return (
     <section id="about-section" aria-labelledby="about-heading" className="rd-about-section">
-      <div className="rd-page-head ab-page-head">
-        <h1 id="about-heading" className="rd-page-title">
-          about
-        </h1>
-      </div>
-
       <div className="ab-triptych">
         {/* Left Beaded Photo Garland (3 frames) */}
         <div className="ab-col-side ab-col-side--left">
@@ -230,8 +225,14 @@ export default function AboutSection() {
           />
         </div>
 
-        {/* Center Sticky Minimal Editorial Column */}
+        {/* Center Editorial Column with Opaque-Masked Sticky `about` Header */}
         <div className="ab-col-center">
+          <div className="ab-page-head">
+            <h1 id="about-heading" className="rd-page-title">
+              about
+            </h1>
+          </div>
+
           <div className="ab-copy">
             {aboutSection.paragraphs.map((text, idx) => (
               <p key={idx}>{text}</p>
@@ -287,8 +288,7 @@ export default function AboutSection() {
           onClick={() => setSelectedPhotoIdx(null)}
         >
           <div className="ab-lightbox-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="ab-lightbox-bar">
-              <span className="ab-photo-tag">{activePhoto.tag}</span>
+            <div className="ab-lightbox-bar ab-lightbox-bar--end">
               <button
                 type="button"
                 className="ab-lightbox-close"

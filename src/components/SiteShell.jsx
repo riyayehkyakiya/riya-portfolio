@@ -14,30 +14,10 @@ function smoothstep(edge0, edge1, x) {
 }
 
 const MENU_ITEMS = [
-  {
-    to: '/',
-    label: 'Home',
-    num: '01',
-    glyphStyle: { background: '#c85a3a', borderRadius: '50%' },
-  },
-  {
-    to: '/work',
-    label: 'Work',
-    num: '02',
-    glyphStyle: { background: '#fce588', borderRadius: '20px 20px 0 0' },
-  },
-  {
-    to: '/process',
-    label: 'Process',
-    num: '03',
-    glyphStyle: { background: '#e8e1d5' },
-  },
-  {
-    to: '/about',
-    label: 'About',
-    num: '04',
-    glyphStyle: { background: '#c85a3a' },
-  },
+  { to: '/', label: 'Home', num: '01' },
+  { to: '/work', label: 'Work', num: '02' },
+  { to: '/process', label: 'Process', num: '03' },
+  { to: '/about', label: 'About', num: '04' },
 ];
 
 function getActiveNav(pathname) {
@@ -167,8 +147,13 @@ export default function SiteShell({ children }) {
       topbar.style.opacity = '1';
       topbar.style.transform = 'translateY(0px)';
       topbar.style.pointerEvents = 'auto';
-      setIsScrolledPastHero(true);
-      return undefined;
+      const syncScrolled = () => {
+        if (isOpenRef.current || isLockedRef.current) return;
+        setIsScrolledPastHero(window.scrollY > 12);
+      };
+      syncScrolled();
+      window.addEventListener('scroll', syncScrolled, { passive: true });
+      return () => window.removeEventListener('scroll', syncScrolled);
     }
 
     const updateTopbar = () => {
@@ -394,7 +379,19 @@ export default function SiteShell({ children }) {
                   }}
                 >
                   <span className="rd-panel-glyph" aria-hidden="true">
-                    <i style={item.glyphStyle} />
+                    <svg
+                      className="rd-panel-px"
+                      viewBox="0 0 9 9"
+                      width="18"
+                      height="18"
+                      shapeRendering="crispEdges"
+                    >
+                      <rect x="3" y="0" width="3" height="3" fill="#C85A3A" />
+                      <rect x="0" y="3" width="3" height="3" fill="#C85A3A" />
+                      <rect x="6" y="3" width="3" height="3" fill="#C85A3A" />
+                      <rect x="3" y="6" width="3" height="3" fill="#C85A3A" />
+                      <rect x="3" y="3" width="3" height="3" fill="#FCE588" />
+                    </svg>
                   </span>
                   <span>{item.label}</span>
                   <span className="rd-panel-num">{item.num}</span>
@@ -440,7 +437,7 @@ export default function SiteShell({ children }) {
           {/* Transparent Editorial Topbar */}
           <header
             ref={topbarRef}
-            className={`rd-topbar ${isScrolledPastHero || !isHome ? 'is-scrolled' : ''}`}
+            className={`rd-topbar ${isScrolledPastHero ? 'is-scrolled' : ''}`}
             id="topbar"
           >
             <div className="rd-topbar-inner">

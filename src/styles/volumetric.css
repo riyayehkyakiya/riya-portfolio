@@ -1,5 +1,6 @@
 /* ============================================================================
    VOLUMETRIC 3D Z-CORRIDOR GALLERY — TRUE SOLID MATTE EXTRUDED MONOLITHS
+   + VIKI STUDIO HOVER NOISE WASH & CENTERED PROJECT PREVIEW MODAL
    Imported by src/components/WorkSection.jsx.
    Scoped under #work-section so specificity cleanly beats redesign.css
    regardless of Vite CSS bundle import order.
@@ -35,6 +36,7 @@
 /* 3D Perspective Root — ZERO flattening properties on any ancestor of .vol-face */
 #work-section .vol-scene {
   position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   perspective: 1800px;
@@ -61,6 +63,7 @@
   color: inherit;
   transform-style: preserve-3d;
   outline: none;
+  cursor: pointer;
 }
 
 #work-section .vol-slab-hit--upcoming {
@@ -101,12 +104,58 @@
   border: 1px solid rgba(20, 20, 19, 0.2);
   overflow: hidden;
   box-shadow: 0 28px 54px -28px rgba(20, 20, 19, 0.24);
-  transition: border-color 0.25s ease;
+  transition: border-color 0.28s ease;
 }
 
 #work-section .vol-box.is-hovered .vol-face--front,
 #work-section .vol-box.is-active .vol-face--front {
   border-color: rgba(20, 20, 19, 0.36);
+}
+
+/* Viki Studio Luminous Noise-Shimmer Hover Wash on Slab Face */
+#work-section .vol-hover-wash {
+  position: absolute;
+  inset: -12%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-10%, 6%, 0) scale(1.04);
+  background:
+    radial-gradient(
+      110% 85% at 32% 38%,
+      rgba(253, 251, 247, 0.56) 0%,
+      rgba(250, 245, 237, 0.26) 48%,
+      rgba(250, 245, 237, 0.04) 82%
+    ),
+    radial-gradient(
+      75% 95% at 78% 72%,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(250, 245, 237, 0.08) 65%
+    ),
+    linear-gradient(
+      125deg,
+      rgba(253, 251, 247, 0.34) 0%,
+      rgba(255, 255, 255, 0.52) 48%,
+      rgba(250, 245, 237, 0.14) 100%
+    );
+  transition:
+    opacity 0.42s cubic-bezier(0.25, 0.25, 0, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#work-section .vol-hover-wash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+#work-section .vol-box.is-hovered .vol-hover-wash {
+  opacity: 1;
+  transform: translate3d(4%, -3%, 0) scale(1);
 }
 
 /* Solid Back Face (-D/2) — completes the enclosed 3D prism */
@@ -183,19 +232,27 @@
   border: 1px solid rgba(20, 20, 19, 0.2);
 }
 
-/* Right-Edge Vertical Thumbnail Rail (Frameless Viki Volumetric Signature) */
+/* ============================================================================
+   RIGHT-EDGE VERTICAL THUMBNAIL RAIL (VIKI VOLUMETRIC SIGNATURE)
+   Idle z-index: 5 -> Elevated to z-index: 11 when modal is open so it stays
+   visible and clickable above the z-index: 10 backdrop & under z-index: 12 modal
+   ============================================================================ */
 #work-section .vol-thumb-rail {
-  position: absolute;
+  position: fixed;
   right: clamp(18px, 2.4vw, 34px);
-  top: 50%;
+  top: calc(var(--nav-height, 76px) + (100vh - var(--nav-height, 76px)) / 2);
   transform: translateY(-50%);
-  z-index: 20;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 16px;
   background: transparent;
   padding: 0;
   border: 0;
+}
+
+#work-section .vol-thumb-rail.is-modal-open {
+  z-index: 11;
 }
 
 #work-section .vol-thumb-btn {
@@ -207,21 +264,22 @@
   border-radius: 0;
   background: #ffffff;
   overflow: hidden;
-  opacity: 0.42;
-  filter: saturate(0.7) contrast(0.96);
+  opacity: 0.4;
+  filter: saturate(0.72) contrast(0.96);
   transition:
-    opacity 0.28s var(--ease-viki),
-    filter 0.28s ease,
+    opacity 0.3s cubic-bezier(0.25, 0.25, 0, 1),
+    filter 0.3s ease,
     border-color 0.24s ease,
     transform 0.3s var(--ease-out),
     box-shadow 0.3s ease;
 }
 
 #work-section .vol-thumb-btn:hover,
-#work-section .vol-thumb-btn:focus-visible {
-  opacity: 0.88;
+#work-section .vol-thumb-btn:focus-visible,
+#work-section .vol-thumb-btn.is-hovered {
+  opacity: 1;
   filter: none;
-  border-color: rgba(20, 20, 19, 0.42);
+  border-color: rgba(20, 20, 19, 0.48);
   transform: translateX(-4px) translateY(-1px);
   outline: none;
 }
@@ -259,7 +317,351 @@
   color: #faf5ed;
 }
 
-/* Mobile Fallback — stack cleanly without 3D faces */
+/* ============================================================================
+   VIKI STUDIO CENTERED PROJECT PREVIEW MODAL
+   ============================================================================ */
+
+/* Transparent click-outside catcher beneath right rail (z-index: 10) */
+#work-section .vol-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(253, 251, 247, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#work-section .vol-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Modal viewport shell (z-index: 12, pointer-events: none so right rail stays clickable) */
+#work-section .vol-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.65s;
+}
+
+#work-section .vol-modal.vol-modal--open {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+/* Horizontal slide-in frame: 650ms cubic-bezier(0.4, 0, 0.2, 1) */
+#work-section .vol-modal-frame {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--nav-height, 76px) + 20px) 184px 36px 40px;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translate3d(min(100vw, 1180px), 0, 0);
+  transition:
+    transform 650ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#work-section .vol-modal.vol-modal--open .vol-modal-frame {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+#work-section .vol-modal-dialog-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(880px, calc(100vw - 260px));
+  pointer-events: none;
+}
+
+/* Sticky 49×49px Dark Charcoal Square Close Button at top-right outside corner */
+#work-section .vol-modal-close {
+  position: sticky;
+  top: calc(var(--nav-height, 76px) + 20px);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 49px;
+  height: 49px;
+  margin-left: calc(100% + 14px);
+  margin-bottom: -49px;
+  padding: 0;
+  border: 1px solid rgba(20, 20, 19, 0.12);
+  border-radius: 0;
+  background: #141413;
+  color: #faf5ed;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    transform 0.22s var(--ease-out);
+}
+
+#work-section .vol-modal-close:hover,
+#work-section .vol-modal-close:focus-visible {
+  background: #2b2a28;
+  transform: scale(0.96);
+  outline: none;
+}
+
+#work-section .vol-modal-close-icon {
+  display: block;
+  transition: transform 0.28s var(--ease-out);
+}
+
+#work-section .vol-modal-close:hover .vol-modal-close-icon {
+  transform: rotate(90deg);
+}
+
+/* Crisp Warm-Paper Architectural Card */
+#work-section .vol-modal-dialog {
+  width: 100%;
+  background: #faf5ed;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  box-shadow: 0 36px 80px -34px rgba(20, 20, 19, 0.26);
+  padding: 22px 24px 24px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+/* Inner crossfade wrapper when switching projects from right rail or prev/next (450ms total) */
+#work-section .vol-modal-body {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 230ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 230ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#work-section .vol-modal-body.is-switching {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 220ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hero Visual Stage inside Modal */
+#work-section .vol-modal-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(440px, 52vh);
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.1);
+  overflow: hidden;
+}
+
+#work-section .vol-modal-hero .vol-art-aura.is-hero {
+  padding: 24px 28px;
+}
+
+#work-section .vol-modal-hero .vol-art-aura.is-hero .vol-art-orb {
+  width: 184px;
+  height: 184px;
+}
+
+#work-section .vol-modal-hero .vol-art-aura.is-hero .vol-art-aura-name {
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+#work-section .vol-modal-hero .vol-art-chart.is-hero {
+  padding: 16px 20px;
+  background: #ffffff;
+}
+
+#work-section .vol-modal-hero .vol-art-draft.is-hero .vol-art-hand {
+  font-size: clamp(28px, 3.2vw, 40px);
+}
+
+/* Modal Metadata & Controls */
+#work-section .vol-modal-meta {
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#work-section .vol-modal-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#work-section .vol-modal-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+#work-section .vol-modal-num {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--rd-ink-soft);
+}
+
+#work-section .vol-modal-title {
+  margin: 0;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--rd-ink);
+}
+
+#work-section .vol-modal-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#work-section .vol-modal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#work-section .vol-modal-nav-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0e9dd;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  border-radius: 0;
+  color: var(--rd-ink);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+#work-section .vol-modal-nav-btn:hover,
+#work-section .vol-modal-nav-btn:focus-visible {
+  background: var(--rd-ink);
+  border-color: var(--rd-ink);
+  color: #faf5ed;
+  outline: none;
+}
+
+#work-section .vol-modal-counter {
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--rd-ink-soft);
+  min-width: 28px;
+}
+
+#work-section .vol-modal-counter strong {
+  font-weight: 500;
+  color: var(--rd-ink);
+}
+
+#work-section .vol-modal-year {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--rd-ink-soft);
+  text-transform: uppercase;
+}
+
+#work-section .vol-modal-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--rd-ink-muted);
+  max-width: 68ch;
+}
+
+#work-section .vol-modal-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 20, 19, 0.1);
+  flex-wrap: wrap;
+}
+
+#work-section .vol-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1 1 360px;
+}
+
+#work-section .vol-modal-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  color: var(--rd-ink-muted);
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.12);
+}
+
+#work-section .vol-modal-tag--metric {
+  color: var(--rd-ink);
+  background: rgba(252, 229, 136, 0.42);
+  border-color: rgba(20, 20, 19, 0.18);
+}
+
+#work-section .vol-modal-cta-wrap {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+#work-section .vol-modal-cta {
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--rd-ink);
+  padding-bottom: 3px;
+}
+
+#work-section .vol-modal-soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--rd-ink-soft);
+  background: #f0e9dd;
+  border: 1px dashed rgba(20, 20, 19, 0.22);
+}
+
+/* Wide desktop centering tweak: keep modal visually centered while leaving rail clearance */
+@media (min-width: 1360px) {
+  #work-section .vol-modal-frame {
+    padding-inline: 184px;
+  }
+}
+
+/* Mobile Fallback — stack cleanly without 3D faces; modal slides up from bottom */
 @media (max-width: 767px) {
   #work-section .vol-page-head {
     position: static;
@@ -303,8 +705,32 @@
   #work-section .vol-face--right,
   #work-section .vol-face--top,
   #work-section .vol-face--bottom,
-  #work-section .vol-thumb-rail,
-  #work-section .vol-scroll-hint {
+  #work-section .vol-thumb-rail {
     display: none;
+  }
+
+  #work-section .vol-modal-frame {
+    padding: calc(var(--nav-height, 76px) + 12px) 16px 24px;
+    align-items: flex-start;
+    transform: translate3d(0, 100dvh, 0);
+  }
+
+  #work-section .vol-modal-dialog-wrap {
+    max-width: 100%;
+  }
+
+  #work-section .vol-modal-close {
+    position: sticky;
+    top: calc(var(--nav-height, 76px) + 8px);
+    margin-left: auto;
+    margin-bottom: 10px;
+  }
+
+  #work-section .vol-modal-dialog {
+    padding: 16px;
+  }
+
+  #work-section .vol-modal-hero {
+    aspect-ratio: 16 / 10;
   }
 }
