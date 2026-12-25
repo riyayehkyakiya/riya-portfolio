@@ -748,9 +748,8 @@ body [role='radio'] {
 
 .rd-scroll-cue {
   position: absolute;
-  left: 50%;
+  right: clamp(22px, 4vw, 48px);
   bottom: 26px;
-  transform: translateX(-50%);
   z-index: 5;
   font-family: var(--font-code);
   font-size: 11px;
@@ -758,6 +757,167 @@ body [role='radio'] {
   color: var(--rd-ink-soft);
   pointer-events: none;
   will-change: opacity, transform;
+}
+
+/* Pixel Bird Act 1 Landing Mini-Game */
+.pb-game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pb-hud {
+  position: absolute;
+  left: clamp(22px, 4vw, 48px);
+  bottom: 22px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  max-width: calc(100vw - 170px);
+}
+
+.pb-active-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.pb-btn {
+  appearance: none;
+  border: 1px solid rgba(20, 20, 19, 0.22);
+  background: rgba(253, 251, 247, 0.92);
+  color: var(--rd-ink);
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.pb-btn:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+
+.pb-btn--primary {
+  background: var(--rd-ink);
+  color: var(--rd-bg);
+  border-color: var(--rd-ink);
+}
+
+.pb-btn--primary:hover {
+  background: var(--rd-accent);
+  border-color: var(--rd-accent);
+  color: var(--rd-bg);
+}
+
+.pb-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--rd-accent);
+  display: inline-block;
+}
+
+.pb-score-box {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--rd-ink);
+  background: rgba(253, 251, 247, 0.92);
+  border: 1px solid var(--rd-line);
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pb-score-num {
+  font-weight: 700;
+  color: var(--rd-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-enemy-badge {
+  color: var(--rd-ink-muted);
+  border-left: 1px solid var(--rd-line);
+  padding-left: 10px;
+}
+
+.pb-enemy-badge.is-hot {
+  color: var(--rd-accent);
+}
+
+.pb-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-code);
+  font-size: 10px;
+  color: var(--rd-ink-muted);
+}
+
+.pb-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pb-sw {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+}
+
+.pb-sw--spark {
+  background: #fce588;
+  border: 1px solid rgba(20, 20, 19, 0.25);
+}
+
+.pb-sw--ember {
+  background: #c85a3a;
+}
+
+.pb-sw--prism {
+  background: #141413;
+  box-shadow: 0 0 0 1px #fce588;
+}
+
+.pb-kbd {
+  border: 1px solid rgba(20, 20, 19, 0.25);
+  padding: 1px 4px;
+  font-size: 9.5px;
+  color: var(--rd-ink);
+  background: var(--rd-bg);
+}
+
+.pb-gameover {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  z-index: 12;
+  background: rgba(253, 251, 247, 0.97);
+  border: 1px solid rgba(20, 20, 19, 0.24);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 14px 32px -18px rgba(20, 20, 19, 0.26);
+}
+
+.pb-gameover strong {
+  color: var(--rd-accent);
 }
 
 .rd-scroll-cue span {

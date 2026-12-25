@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import PixelBirdGame from './PixelBirdGame';
 
 const GL_GRID = 1.0;
 const C2D_GRID = 1.25;
@@ -1208,9 +1209,19 @@ export default function HeroStory({ footerRef }) {
       }
     };
 
+    const onPixelBurst = (e) => {
+      const { x, y } = e.detail || {};
+      if (typeof x !== 'number' || typeof y !== 'number') return;
+      const rect = stickyEl.getBoundingClientRect();
+      pointer.clickX = clamp((x - rect.left) / Math.max(1, vw), 0, 1);
+      pointer.clickY = clamp(1 - (y - rect.top) / Math.max(1, vh), 0, 1);
+      pointer.clickPulse = 1.0;
+    };
+
     stickyEl.addEventListener('mousemove', onMouseMove);
     stickyEl.addEventListener('mouseleave', onMouseLeave);
     stickyEl.addEventListener('click', onClick);
+    window.addEventListener('riya-pixel-burst', onPixelBurst);
 
     const drawViewfinderLens = (alpha, lx, ly, LENS) => {
       overlayCtx.clearRect(0, 0, vw, vh);
@@ -1577,6 +1588,7 @@ export default function HeroStory({ footerRef }) {
       stickyEl.removeEventListener('mousemove', onMouseMove);
       stickyEl.removeEventListener('mouseleave', onMouseLeave);
       stickyEl.removeEventListener('click', onClick);
+      window.removeEventListener('riya-pixel-burst', onPixelBurst);
 
       if (gl && glState) {
         for (let i = 0; i < 2; i++) {
@@ -1617,7 +1629,9 @@ export default function HeroStory({ footerRef }) {
           aria-hidden="true"
         />
 
-        {/* Act 1 Whisper-Quiet Bottom Scroll Cue */}
+        {/* Act 1 Pixel Bird Mini-Game (left) + Scroll Cue (right) */}
+        <PixelBirdGame />
+
         <div className="rd-scroll-cue" ref={scrollCueRef}>
           <span>(scroll ↓)</span>
         </div>
