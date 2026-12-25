@@ -1,0 +1,292 @@
+/* ============================================================================
+   VOLUMETRIC 3D Z-CORRIDOR GALLERY — TRUE SOLID MATTE EXTRUDED MONOLITHS
+   Imported by src/components/WorkSection.jsx.
+   Scoped under #work-section so specificity cleanly beats redesign.css
+   regardless of Vite CSS bundle import order.
+   ============================================================================ */
+
+#work-section.rd-work-section--volumetric {
+  padding-bottom: 0;
+}
+
+#work-section .vol-stage {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - var(--nav-height) - 134px);
+  min-height: 540px;
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3D Perspective Root — ZERO flattening properties on any ancestor of .vol-face */
+#work-section .vol-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1400px;
+  perspective-origin: 46% 50%;
+  transform-style: preserve-3d;
+}
+
+/* CRITICAL: Override redesign.css `will-change: transform, opacity` -> `will-change: transform`
+   so Chromium NEVER flattens transform-style: preserve-3d on active slabs. */
+#work-section .vol-slab-anchor {
+  position: absolute;
+  left: 46%;
+  top: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+#work-section .vol-slab-hit {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-decoration: none;
+  color: inherit;
+  transform-style: preserve-3d;
+  outline: none;
+}
+
+#work-section .vol-slab-hit--upcoming {
+  cursor: pointer;
+}
+
+/* Sculptural 58px Matte Extruded 3D Monolith Prism */
+#work-section .vol-box {
+  --slab-w: 368px;
+  --slab-h: 256px;
+  --slab-d: 58px;
+  position: relative;
+  width: var(--slab-w);
+  height: var(--slab-h);
+  transform-style: preserve-3d;
+  transition: transform 0.38s var(--ease-out);
+}
+
+#work-section .vol-box.is-hovered {
+  transform: translateZ(30px);
+}
+
+#work-section .vol-face {
+  position: absolute;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Front Artwork Face (+D/2) */
+#work-section .vol-face--front {
+  width: var(--slab-w);
+  height: var(--slab-h);
+  left: 0;
+  top: 0;
+  transform: translateZ(calc(var(--slab-d) / 2));
+  background: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.2);
+  overflow: hidden;
+  box-shadow: 0 28px 54px -28px rgba(20, 20, 19, 0.24);
+  transition: border-color 0.25s ease;
+}
+
+#work-section .vol-box.is-hovered .vol-face--front,
+#work-section .vol-box.is-active .vol-face--front {
+  border-color: rgba(20, 20, 19, 0.36);
+}
+
+/* Solid Back Face (-D/2) — completes the enclosed 3D prism */
+#work-section .vol-face--back {
+  width: var(--slab-w);
+  height: var(--slab-h);
+  left: 0;
+  top: 0;
+  transform: translateZ(calc(var(--slab-d) / -2)) rotateY(180deg);
+  background: var(--slab-bottom, var(--slab-side-dark));
+  border: 1px solid rgba(20, 20, 19, 0.18);
+}
+
+/* Thick Matte Left Extrusion Face */
+#work-section .vol-face--left {
+  width: var(--slab-d);
+  height: var(--slab-h);
+  left: calc(var(--slab-d) / -2);
+  top: 0;
+  transform: rotateY(-90deg);
+  background: linear-gradient(
+    180deg,
+    var(--slab-side-light) 0%,
+    var(--slab-side-dark) 100%
+  );
+  border: 1px solid rgba(20, 20, 19, 0.18);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Thick Matte Right Extrusion Face */
+#work-section .vol-face--right {
+  width: var(--slab-d);
+  height: var(--slab-h);
+  right: calc(var(--slab-d) / -2);
+  top: 0;
+  transform: rotateY(90deg);
+  background: linear-gradient(
+    180deg,
+    var(--slab-side-light) 0%,
+    var(--slab-side-dark) 100%
+  );
+  border: 1px solid rgba(20, 20, 19, 0.18);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Matte Top Bevel Face (lit highlight) */
+#work-section .vol-face--top {
+  width: var(--slab-w);
+  height: var(--slab-d);
+  left: 0;
+  top: calc(var(--slab-d) / -2);
+  transform: rotateX(90deg);
+  background: linear-gradient(
+    180deg,
+    var(--slab-top) 0%,
+    var(--slab-side-light) 100%
+  );
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* Matte Bottom Underside Face (deeper tonal shade) */
+#work-section .vol-face--bottom {
+  width: var(--slab-w);
+  height: var(--slab-d);
+  left: 0;
+  bottom: calc(var(--slab-d) / -2);
+  transform: rotateX(-90deg);
+  background: linear-gradient(
+    180deg,
+    var(--slab-side-dark) 0%,
+    var(--slab-bottom, var(--slab-side-dark)) 100%
+  );
+  border: 1px solid rgba(20, 20, 19, 0.2);
+}
+
+/* Right-Edge Vertical Thumbnail Rail (Frameless Viki Volumetric Signature) */
+#work-section .vol-thumb-rail {
+  position: absolute;
+  right: clamp(18px, 2.4vw, 34px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+#work-section .vol-thumb-btn {
+  position: relative;
+  width: 136px;
+  height: 80px;
+  padding: 0;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  border-radius: 0;
+  background: #ffffff;
+  overflow: hidden;
+  opacity: 0.42;
+  filter: saturate(0.7) contrast(0.96);
+  transition:
+    opacity 0.28s var(--ease-viki),
+    filter 0.28s ease,
+    border-color 0.24s ease,
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s ease;
+}
+
+#work-section .vol-thumb-btn:hover,
+#work-section .vol-thumb-btn:focus-visible {
+  opacity: 0.88;
+  filter: none;
+  border-color: rgba(20, 20, 19, 0.42);
+  transform: translateX(-4px) translateY(-1px);
+  outline: none;
+}
+
+#work-section .vol-thumb-btn.is-current {
+  opacity: 1;
+  filter: none;
+  border: 1.5px solid var(--rd-ink);
+  transform: translateX(-2px);
+  box-shadow: 0 12px 26px -14px rgba(20, 20, 19, 0.38);
+}
+
+#work-section .vol-thumb-visual {
+  width: 100%;
+  height: 100%;
+}
+
+#work-section .vol-thumb-num {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  padding: 1px 5px;
+  font-family: var(--font-code);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  background: rgba(253, 251, 247, 0.9);
+  color: var(--rd-ink);
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease;
+}
+
+#work-section .vol-thumb-btn.is-current .vol-thumb-num {
+  background: var(--rd-ink);
+  color: #faf5ed;
+}
+
+/* Mobile Fallback — stack cleanly without 3D faces */
+@media (max-width: 767px) {
+  #work-section .vol-stage {
+    height: auto;
+    min-height: auto;
+    padding: 8px 22px 24px;
+    overflow: visible;
+  }
+
+  #work-section .vol-scene {
+    perspective: none;
+    transform-style: flat;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #work-section .vol-slab-anchor {
+    position: static;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  #work-section .vol-box {
+    --slab-w: 100%;
+    --slab-h: 230px;
+    transform: none !important;
+  }
+
+  #work-section .vol-face--front {
+    transform: none;
+  }
+
+  #work-section .vol-face--back,
+  #work-section .vol-face--left,
+  #work-section .vol-face--right,
+  #work-section .vol-face--top,
+  #work-section .vol-face--bottom,
+  #work-section .vol-thumb-rail,
+  #work-section .vol-scroll-hint {
+    display: none;
+  }
+}

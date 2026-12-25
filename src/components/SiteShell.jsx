@@ -27,8 +27,8 @@ const MENU_ITEMS = [
     glyphStyle: { background: '#fce588', borderRadius: '20px 20px 0 0' },
   },
   {
-    to: '/practice',
-    label: 'Practice',
+    to: '/process',
+    label: 'Process',
     num: '03',
     glyphStyle: { background: '#e8e1d5' },
   },
@@ -42,7 +42,7 @@ const MENU_ITEMS = [
 
 function getActiveNav(pathname) {
   if (pathname === '/work' || pathname.startsWith('/work/')) return '/work';
-  if (pathname === '/practice') return '/practice';
+  if (pathname === '/process' || pathname === '/practice') return '/process';
   if (pathname === '/about') return '/about';
   return '/';
 }
@@ -72,6 +72,7 @@ export default function SiteShell({ children }) {
   const isCaseStudyRoute = normalizedPath.startsWith('/work/');
   const isSectionRoute =
     normalizedPath === '/work' ||
+    normalizedPath === '/process' ||
     normalizedPath === '/practice' ||
     normalizedPath === '/about';
   const isHome = !isSectionRoute && !isCaseStudyRoute;
@@ -93,13 +94,14 @@ export default function SiteShell({ children }) {
   const [isCatchingStar, setIsCatchingStar] = useState(false);
   const [isScrolledPastHero, setIsScrolledPastHero] = useState(!isHome);
 
-  // Live Delhi NCR — IST clock
+  // Live Delhi NCR — IST clock (Home only)
   useEffect(() => {
+    if (!isHome) return undefined;
     const tick = () => setIstTime(formatIST());
     tick();
     const id = window.setInterval(tick, 15000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [isHome]);
 
   // Preserve CaseStudyRating star-catch celebration on top-left spark
   useEffect(() => {
@@ -116,29 +118,29 @@ export default function SiteShell({ children }) {
     };
   }, []);
 
-  // Global Viki 11x11px square difference cursor over `.viki-raw-link` elements
+  // Global Viki 11x11px square difference cursor over `.viki-raw-link` and `[data-cta-cursor]` elements
+  const activeCursorLinkRef = useRef(null);
+
   useEffect(() => {
     const cursorEl = diffCursorRef.current;
     if (!cursorEl) return undefined;
 
-    let activeLink = null;
-
     const onMove = (e) => {
-      const link = e.target?.closest?.('.viki-raw-link');
+      const link = e.target?.closest?.('.viki-raw-link, [data-cta-cursor]');
       if (link) {
-        if (activeLink !== link) {
-          activeLink = link;
+        if (activeCursorLinkRef.current !== link) {
+          activeCursorLinkRef.current = link;
           cursorEl.classList.add('is-active');
         }
         cursorEl.style.transform = `translate3d(${e.clientX - 5.5}px, ${e.clientY - 5.5}px, 0)`;
-      } else if (activeLink) {
-        activeLink = null;
+      } else if (activeCursorLinkRef.current) {
+        activeCursorLinkRef.current = null;
         cursorEl.classList.remove('is-active');
       }
     };
 
     const onLeave = () => {
-      activeLink = null;
+      activeCursorLinkRef.current = null;
       cursorEl.classList.remove('is-active');
     };
 
@@ -149,6 +151,12 @@ export default function SiteShell({ children }) {
       document.removeEventListener('mouseleave', onLeave);
     };
   }, []);
+
+  // Reset difference cursor on route navigation or menu toggle so it never sticks
+  useEffect(() => {
+    activeCursorLinkRef.current = null;
+    diffCursorRef.current?.classList.remove('is-active');
+  }, [normalizedPath, isShown]);
 
   // Sync topbar fade choreography during the 340vh hero scroll, and keep visible elsewhere
   useEffect(() => {
@@ -361,6 +369,7 @@ export default function SiteShell({ children }) {
           <button
             type="button"
             className="keny-menu-btn rd-panel-close"
+            data-cta-cursor=""
             onClick={() => closeMenu()}
           >
             <span className="keny-menu-slot">
@@ -411,7 +420,7 @@ export default function SiteShell({ children }) {
             </div>
             <div className="rd-panel-meta">
               <span className="rd-panel-meta-k">Currently</span>
-              <span className="rd-panel-meta-v">IIT Roorkee · Final Sem</span>
+              <span className="rd-panel-meta-v">IIT Roorkee · B.Tech Final Sem</span>
             </div>
           </div>
         </aside>
@@ -435,31 +444,22 @@ export default function SiteShell({ children }) {
             id="topbar"
           >
             <div className="rd-topbar-inner">
-              <Link
+              <VikiLink
                 to="/"
-                className="rd-topbar-mark"
-                aria-label="Riya Nigam — Back to top"
+                id="navbar-brand-star"
+                label="RIYA NIGAM"
+                srLabel="Riya Nigam — Back to top"
+                className={`rd-topbar-mark ${isCatchingStar ? 'is-catching' : ''}`}
                 onClick={handleBrandClick}
-              >
-                <span className="rd-topbar-mark-mono">rn</span>
-                <span
-                  id="navbar-brand-star"
-                  className={`rd-topbar-spark-wrap ${isCatchingStar ? 'is-catching' : ''}`}
-                  aria-hidden="true"
-                >
-                  <svg className="rd-topbar-mark-spark" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M12 2 C12.9 7.8 16.2 11.1 22 12 C16.2 12.9 12.9 16.2 12 22 C11.1 16.2 7.8 12.9 2 12 C7.8 11.1 11.1 7.8 12 2 Z"
-                      fill="#C85A3A"
-                    />
-                    <circle cx="12" cy="12" r="2.2" fill="#FCE588" />
-                  </svg>
-                </span>
-              </Link>
+              />
 
-              <div className="rd-topbar-clock">
-                Delhi NCR <span>— {istTime} IST</span>
-              </div>
+              {isHome ? (
+                <div className="rd-topbar-clock">
+                  Delhi NCR <span>— {istTime} IST</span>
+                </div>
+              ) : (
+                <div aria-hidden="true" />
+              )}
 
               <nav className="rd-nav-links" aria-label="Main navigation">
                 <VikiLink
@@ -473,6 +473,7 @@ export default function SiteShell({ children }) {
                 <button
                   type="button"
                   className="keny-menu-btn"
+                  data-cta-cursor=""
                   aria-expanded={isShown}
                   aria-controls="menuPanel"
                   onClick={openMenu}

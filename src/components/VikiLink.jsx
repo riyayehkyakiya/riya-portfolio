@@ -18,6 +18,7 @@ export default function VikiLink({
   target,
   rel,
   type = 'button',
+  ...rest
 }) {
   const { display, trigger, style } = useVikiScramble(label);
   const classes = `viki-raw-link ${dark ? 'viki-raw-link--dark' : ''} ${className}`.trim();
@@ -36,9 +37,11 @@ export default function VikiLink({
       <Link
         to={to}
         className={classes}
+        data-cta-cursor=""
         onMouseEnter={trigger}
         onFocus={trigger}
         onClick={onClick}
+        {...rest}
       >
         {inner}
       </Link>
@@ -52,9 +55,11 @@ export default function VikiLink({
         target={target}
         rel={rel}
         className={classes}
+        data-cta-cursor=""
         onMouseEnter={trigger}
         onFocus={trigger}
         onClick={onClick}
+        {...rest}
       >
         {inner}
       </a>
@@ -65,9 +70,11 @@ export default function VikiLink({
     <button
       type={type}
       className={classes}
+      data-cta-cursor=""
       onMouseEnter={trigger}
       onFocus={trigger}
       onClick={onClick}
+      {...rest}
     >
       {inner}
     </button>

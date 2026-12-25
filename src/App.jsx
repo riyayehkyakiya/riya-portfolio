@@ -4,7 +4,7 @@ import SmoothScroll from './components/SmoothScroll';
 import SiteShell from './components/SiteShell';
 import Footer from './components/Footer';
 import WorkSection from './components/WorkSection';
-import PracticeSection from './components/PracticeSection';
+import ProcessSection from './components/ProcessSection';
 import AboutSection from './components/AboutSection';
 import HomePage from './pages/HomePage';
 import CaseStudyPage from './pages/CaseStudyPage';
@@ -46,10 +46,18 @@ export default function App() {
               }
             />
             <Route
+              path="/process"
+              element={
+                <SectionPage>
+                  <ProcessSection />
+                </SectionPage>
+              }
+            />
+            <Route
               path="/practice"
               element={
                 <SectionPage>
-                  <PracticeSection />
+                  <ProcessSection />
                 </SectionPage>
               }
             />
