@@ -13,6 +13,7 @@ function clamp(v, min, max) {
 function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registerCard, side }) {
   return (
     <div className={`ab-garland-track ab-garland-track--${side}`}>
+      <span className="ab-garland-dome" aria-hidden="true" />
       <div ref={spineRef} className="ab-garland-spine" aria-label={label}>
         {items.map((photo, idx) => {
           const globalIdx = offset + idx;
@@ -246,6 +247,11 @@ export default function AboutSection() {
 
       {/* 2-Column Architectural Closing Band: How I Landed Here | Say Hi About */}
       <div id="say-hi" className="ab-closing">
+        <div className="ab-closing-divider" aria-hidden="true">
+          <span className="ab-closing-divider-rule" />
+          <span className="ab-closing-divider-mark" />
+          <span className="ab-closing-divider-rule" />
+        </div>
         <div className="ab-closing-grid">
           <div className="ab-closing-col ab-closing-col--left">
             <h2 className="ab-closing-heading">
@@ -259,7 +265,7 @@ export default function AboutSection() {
           <div className="ab-closing-col ab-closing-col--right">
             <h2 className="ab-closing-heading">say hi about:</h2>
             <p className="ab-closing-text">
-              pm, ai-pm, product analytics, or a good playlist.
+              pm, ai-pm, product analytics, graphic/ui/ux design, or a good playlist.
             </p>
             <div className="ab-close-actions">
               <VikiLink

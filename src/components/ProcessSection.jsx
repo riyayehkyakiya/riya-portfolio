@@ -111,8 +111,7 @@ export default function ProcessSection() {
         <div className="pr-header">
           <PixelHeading id="process-heading" text="process" align="left" />
           <p className="pr-intro">
-            start with the user signal, size the opportunity with data, test small and fast,
-            iterate with honesty.
+            how i approach product problems, make decisions, and the skills i bring to each stage.
           </p>
         </div>
 

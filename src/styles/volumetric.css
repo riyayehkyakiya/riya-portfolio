@@ -65,6 +65,15 @@
   cursor: grabbing !important;
 }
 
+#work-section.is-modal-open {
+  background: transparent;
+}
+
+#work-section.is-modal-open .wg-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
 :where(#work-section button) {
   font: inherit;
   color: inherit;
@@ -198,29 +207,127 @@
   to { opacity: 1; }
 }
 
-/* ── Floating Cursor Pill ─────────────────────────────────────────────── */
+/* ── Price-Tag Floating Cursor CTA ────────────────────────────────────── */
 .wg-cursor-pill {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 45;
-  transform: translate(-50%, 16px);
-  background: var(--wg-ink);
+  transform: translate(14px, -50%);
+  background: var(--wg-terra);
   color: #FDFBF7;
   font-family: var(--wg-mono);
-  font-size: max(11px, calc(10 * var(--u)));
-  letter-spacing: 0.14em;
+  font-size: max(11px, calc(10.5 * var(--u)));
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: max(6px, calc(7 * var(--u))) max(12px, calc(13 * var(--u)));
-  border-radius: 99px;
+  padding: max(7px, calc(7 * var(--u))) max(14px, calc(15 * var(--u))) max(7px, calc(7 * var(--u))) 26px;
+  clip-path: polygon(14px 0%, 100% 0%, 100% 100%, 14px 100%, 0% 50%);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.12s ease;
   white-space: nowrap;
+  filter: drop-shadow(0 6px 14px rgba(20, 20, 19, 0.18));
+}
+
+.wg-cursor-pill::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FDFBF7;
+  transform: translateY(-50%);
 }
 
 .wg-cursor-pill.is-visible {
   opacity: 1;
+}
+
+/* ── Floating Hover Tag Card (Role / Domain / Impact) ─────────────────── */
+.wg-hover-card {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 44;
+  width: min(300px, calc(100vw - 32px));
+  transform: translate(-50%, -100%);
+  background: rgba(253, 251, 247, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--wg-ink-15);
+  box-shadow: 0 10px 28px rgba(20, 20, 19, 0.1);
+  padding: 12px 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.wg-hover-card.is-visible {
+  opacity: 1;
+}
+
+.wg-hc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.wg-hc-pill {
+  font-family: var(--wg-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid var(--wg-ink-15);
+  color: var(--wg-ink-60);
+  background: var(--wg-page);
+}
+
+.wg-hc-pill-basis {
+  border-color: rgba(200, 90, 58, 0.35);
+  color: var(--wg-terra);
+  background: rgba(200, 90, 58, 0.06);
+}
+
+.wg-hc-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wg-hc-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-family: var(--wg-mono);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.wg-hc-row dt {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wg-ink-60);
+}
+
+.wg-hc-row dd {
+  margin: 0;
+  color: var(--wg-ink);
+}
+
+.wg-hc-impact strong {
+  color: var(--wg-terra);
+  font-weight: 700;
+}
+
+.wg-hc-impact span {
+  color: var(--wg-ink-60);
 }
 
 /* ── Cover Flyer (300ms Web Animations API) ───────────────────────────── */
@@ -238,8 +345,9 @@
 .wg-overlay {
   position: fixed;
   inset: 0;
-  z-index: 150;
-  background: var(--wg-page);
+  z-index: 30;
+  background: transparent;
+  padding-top: var(--nav-height);
   overflow-y: auto;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -251,17 +359,11 @@
   opacity: 1;
 }
 
-.wg-ov-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+.wg-ov-back-row {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px clamp(24px, 3.5vw, 48px);
-  background: rgba(253, 251, 247, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--wg-ink-15);
+  margin-bottom: -16px;
 }
 
 .wg-ov-back {
@@ -283,16 +385,16 @@
 .wg-ov-wrap {
   max-width: 1320px;
   margin: 0 auto;
-  padding: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 56px) 0;
+  padding: clamp(24px, 3vw, 40px) clamp(24px, 4vw, 56px) 0;
   display: grid;
   grid-template-columns: minmax(280px, 42%) minmax(0, 58%);
-  gap: clamp(36px, 5vw, 72px);
+  gap: clamp(32px, 4.5vw, 64px);
   align-items: start;
 }
 
 .wg-ov-left {
   position: sticky;
-  top: 92px;
+  top: calc(var(--nav-height, 76px) + 24px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -474,10 +576,10 @@
   min-height: 50px;
   background: var(--wg-ink);
   color: #FDFBF7 !important;
-  font-family: var(--wg-sans);
+  font-family: var(--wg-mono);
   font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -655,8 +757,9 @@
 .wg-list-view {
   position: fixed;
   inset: 0;
-  z-index: 145;
-  background: var(--wg-page);
+  z-index: 30;
+  background: transparent;
+  padding-top: var(--nav-height);
   overflow-y: auto;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -671,7 +774,7 @@
 .wg-list-inner {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 108px clamp(24px, 4vw, 56px) 84px;
+  padding: clamp(28px, 3.5vw, 48px) clamp(24px, 4vw, 56px) 84px;
 }
 
 .wg-list-head {

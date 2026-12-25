@@ -415,7 +415,7 @@ export default function SiteShell({ children }) {
             </div>
             <div className="rd-panel-meta">
               <span className="rd-panel-meta-k">Open to</span>
-              <span className="rd-panel-meta-v">PM · AI-PM · Analytics</span>
+              <span className="rd-panel-meta-v">PM · AI-PM · Analytics · Design</span>
             </div>
             <div className="rd-panel-meta">
               <span className="rd-panel-meta-k">Say hello</span>

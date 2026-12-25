@@ -370,23 +370,23 @@ function drawPlaqueCanvas(canvas, project) {
   ctx.clearRect(0, 0, 640, 260);
   ctx.textBaseline = 'alphabetic';
 
+  const title = titleCase(project.title);
+  const maxW = 580;
+  let fontSize = 72;
   ctx.fillStyle = '#141413';
-  ctx.font = '700 50px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif';
-  ctx.fillText(titleCase(project.title), 30, 82);
-
-  ctx.fillStyle = '#C85A3A';
-  ctx.font = 'italic 400 32px "Space Mono", monospace';
-  ctx.fillText(project.cardRole, 30, 144);
-
-  ctx.fillStyle = 'rgba(20, 20, 19, 0.68)';
-  ctx.font = '400 25px "Space Mono", monospace';
-  const metaText = `${project.orderLabel} · ${project.duration.toUpperCase()} · ${project.basis.toUpperCase()}`;
-  ctx.fillText(metaText, 30, 204);
+  ctx.font = `700 ${fontSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
+  const measured = ctx.measureText(title).width;
+  if (measured > maxW) {
+    fontSize = Math.floor((fontSize * maxW) / measured);
+    ctx.font = `700 ${fontSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
+  }
+  ctx.fillText(title, 30, 86);
 }
 
 /* Verified lens summaries & callouts per project slug (strictly aligned with portfolioData) */
 const PROJECT_LENSES = {
   'aura-spotify': {
+    domain: 'AI-PM · Music · Personalization',
     highlights: [
       { value: '4-Phase', label: '40-Min Adaptive Audio Arc' },
       { value: '15–20%', label: 'Target Early Skip Drop' },
@@ -408,6 +408,7 @@ const PROJECT_LENSES = {
       'Full 0→1 AI PRD, 4-phase 40-minute emotional arc architecture, golden eval rubric (≥ 4.2/5 relevance bar), latency guardrail spec (< 1.8s P95), and live interactive prototype.',
   },
   'pixelpay-growth': {
+    domain: 'Fintech · Growth · Monetization',
     highlights: [
       { value: '+6 pp', label: 'Target D7 Retention Lift' },
       { value: '₹149/mo', label: 'PixelPay Pro Packaging' },
@@ -429,6 +430,7 @@ const PROJECT_LENSES = {
       'End-to-end activation-to-paid funnel teardown, RICE-scored experiment backlog (E1 Guided First Transfer, E2 Value-Moment Paywall, E3 Tiered Cashback Bundles), and retention-safe pricing specs.',
   },
   'mkt-leakage': {
+    domain: 'E-Commerce · SQL · Analytics',
     highlights: [
       { value: '99,441', label: 'Orders Audited (R$0.00 Variance)' },
       { value: 'R$70.1K/yr', label: 'Base Line A GMV Protected' },
@@ -458,10 +460,12 @@ export default function WorkSection() {
   const canvasRef = useRef(null);
   const veilRef = useRef(null);
   const pillRef = useRef(null);
+  const hoverCardRef = useRef(null);
   const ovCoverBoxRef = useRef(null);
   const overlayScrollRef = useRef(null);
 
   const [entered, setEntered] = useState(false);
+  const [hoveredIdx, setHoveredIdx] = useState(null);
   const [overlayIdx, setOverlayIdx] = useState(null);
   const [overlayVisible, setOverlayVisible] = useState(false);
   const [overlayDetailsShown, setOverlayDetailsShown] = useState(false);
@@ -491,6 +495,7 @@ export default function WorkSection() {
           ...p,
           displayTitle: titleCase(p.title),
           coverSrc: p.cardImage || auraDataUrl,
+          domain: extra.domain || p.basis || '',
           highlights: extra.highlights || p.highlights || [],
           lenses: extra.lenses || { Overview: p.introParagraph },
           callout: extra.callout || { label: 'KEY INSIGHT', text: p.introParagraph },
@@ -506,6 +511,11 @@ export default function WorkSection() {
       overlayOpen: overlayIdx !== null,
       listOpen,
     };
+    if (overlayIdx !== null || listOpen) {
+      pillRef.current?.classList.remove('is-visible');
+      hoverCardRef.current?.classList.remove('is-visible');
+      setHoveredIdx(null);
+    }
     const lenis = window.__lenis;
     if (!lenis) return;
     if (overlayIdx !== null || listOpen) {
@@ -837,7 +847,7 @@ export default function WorkSection() {
       exhibitPlanes.push(plane);
 
       const plaque = new THREE.Mesh(plaqueGeo, plaqueMaterials[projectIndex]);
-      plaque.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
+      plaque.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.24, 0.02);
       group.add(plaque);
 
       scene.add(group);
@@ -887,12 +897,35 @@ export default function WorkSection() {
     let glide = null;
     let openingAnim = null;
 
-    const hidePill = () => pillEl?.classList.remove('is-visible');
+    let lastHoveredIdx = null;
+    const hidePill = () => {
+      pillEl?.classList.remove('is-visible');
+      hoverCardRef.current?.classList.remove('is-visible');
+      if (lastHoveredIdx !== null) {
+        lastHoveredIdx = null;
+        setHoveredIdx(null);
+      }
+    };
     const showPillAt = (x, y) => {
       if (!pillEl) return;
       pillEl.style.left = `${x}px`;
       pillEl.style.top = `${y}px`;
       pillEl.classList.add('is-visible');
+    };
+    const showHoverCardFor = (mesh) => {
+      const idx = mesh.userData.projectIndex;
+      if (lastHoveredIdx !== idx) {
+        lastHoveredIdx = idx;
+        setHoveredIdx(idx);
+      }
+      const cardEl = hoverCardRef.current;
+      if (!cardEl) return;
+      const rect = projectExhibitScreenRect(mesh);
+      const cx = Math.min(Math.max(rect.left + rect.width / 2, 160), window.innerWidth - 160);
+      const cy = Math.min(Math.max(rect.top + rect.height - 14, 180), window.innerHeight - 28);
+      cardEl.style.left = `${cx}px`;
+      cardEl.style.top = `${cy}px`;
+      cardEl.classList.add('is-visible');
     };
 
     const startFocusGlide = (mesh) => {
@@ -1069,11 +1102,12 @@ export default function WorkSection() {
 
       const hit = pickExhibit(e.clientX, e.clientY);
       stageEl.classList.toggle('is-hovering', Boolean(hit));
-      if (hit) stageEl.setAttribute('data-cta-cursor', '');
-      else stageEl.removeAttribute('data-cta-cursor');
-      if (mode === 'focus' && hit && hit === focusedMesh) {
+      if (hit) {
+        stageEl.setAttribute('data-cta-cursor', '');
         showPillAt(e.clientX, e.clientY);
+        showHoverCardFor(hit);
       } else {
+        stageEl.removeAttribute('data-cta-cursor');
         hidePill();
       }
     };
@@ -1091,6 +1125,7 @@ export default function WorkSection() {
           if (mode === 'focus' && hit === focusedMesh) {
             lastViewedIdx = hit.userData.projectIndex;
             const fromRect = projectExhibitScreenRect(hit);
+            hidePill();
             openProjectOverlayRef.current(hit.userData.projectIndex, fromRect);
           } else {
             startFocusGlide(hit);
@@ -1286,10 +1321,16 @@ export default function WorkSection() {
   }, [projects]);
 
   const activeProject = overlayIdx !== null ? projects[overlayIdx] : null;
+  const hoveredProject = hoveredIdx !== null ? projects[hoveredIdx] : null;
   const hudHidden = overlayIdx !== null || listOpen;
 
   return (
-    <section id="work-section" ref={stageRef} aria-label="Selected Work 3D Gallery">
+    <section
+      id="work-section"
+      ref={stageRef}
+      className={hudHidden ? 'is-modal-open' : ''}
+      aria-label="Selected Work 3D Gallery"
+    >
       <canvas ref={canvasRef} className="wg-canvas" />
 
       <div ref={veilRef} className="wg-veil" aria-hidden="true" />
@@ -1311,9 +1352,40 @@ export default function WorkSection() {
         </div>
       </div>
 
-      {/* Floating Cursor Pill */}
+      {/* Price-Tag Floating Cursor CTA */}
       <div ref={pillRef} className="wg-cursor-pill" aria-hidden="true">
-        OPEN CASE STUDY
+        VIEW CASE STUDY ↗
+      </div>
+
+      {/* Floating Hover Tag Card anchored over hovered 3D exhibit */}
+      <div ref={hoverCardRef} className="wg-hover-card" aria-hidden="true">
+        {hoveredProject && (
+          <>
+            <div className="wg-hc-pills">
+              <span className="wg-hc-pill wg-hc-pill-basis">{hoveredProject.basis}</span>
+              <span className="wg-hc-pill">{hoveredProject.duration}</span>
+            </div>
+            <dl className="wg-hc-rows">
+              <div className="wg-hc-row">
+                <dt>Role</dt>
+                <dd>{hoveredProject.cardRole}</dd>
+              </div>
+              <div className="wg-hc-row">
+                <dt>Domain</dt>
+                <dd>{hoveredProject.domain}</dd>
+              </div>
+              {hoveredProject.highlights?.[0] && (
+                <div className="wg-hc-row">
+                  <dt>Impact</dt>
+                  <dd className="wg-hc-impact">
+                    <strong>{hoveredProject.highlights[0].value}</strong>{' '}
+                    <span>{hoveredProject.highlights[0].label}</span>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </>
+        )}
       </div>
 
       {/* Project Quick-View Overlay */}
@@ -1323,21 +1395,18 @@ export default function WorkSection() {
           className={`wg-overlay ${overlayVisible ? 'is-open' : ''}`}
           aria-label={`${activeProject.displayTitle} quick view`}
         >
-          <div className="wg-ov-topbar">
-            <button
-              type="button"
-              className="wg-ov-back"
-              data-cta-cursor
-              onClick={() => closeProjectOverlay(true)}
-            >
-              ← Back to Gallery
-            </button>
-            <span style={{ fontSize: '11px', letterSpacing: '0.12em', color: 'var(--wg-ink-60)' }}>
-              QUICK VIEW
-            </span>
-          </div>
-
           <div className="wg-ov-wrap">
+            <div className="wg-ov-back-row">
+              <button
+                type="button"
+                className="wg-ov-back"
+                data-cta-cursor
+                onClick={() => closeProjectOverlay(true)}
+              >
+                ← Back to Gallery
+              </button>
+            </div>
+
             <div className="wg-ov-left">
               <div
                 ref={ovCoverBoxRef}

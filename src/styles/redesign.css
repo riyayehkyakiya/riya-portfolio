@@ -218,11 +218,11 @@ body [role='radio'] {
 .rd-panel-link {
   display: inline-flex;
   align-items: baseline;
-  font-family: var(--font-sans);
-  font-size: clamp(42px, 4.4vw, 60px);
-  font-weight: 500;
+  font-family: var(--font-code);
+  font-size: clamp(34px, 3.6vw, 48px);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   color: rgba(250, 245, 237, 0.38);
   text-decoration: none;
   transition: color 0.25s ease;
@@ -317,6 +317,7 @@ body [role='radio'] {
 }
 
 .rd-panel-mail {
+  font-family: var(--font-sans);
   font-size: 13px;
   color: #faf5ed;
   text-decoration: underline;
@@ -326,9 +327,10 @@ body [role='radio'] {
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
-.rd-panel-mail:hover {
-  color: var(--rd-butter);
-  text-decoration-color: var(--rd-butter);
+.rd-panel-mail:hover,
+.rd-panel-mail:focus-visible {
+  color: var(--rd-accent);
+  text-decoration-color: var(--rd-accent);
 }
 
 /* ============================================================================
@@ -1581,8 +1583,8 @@ body [role='radio'] {
   border-top-color: rgba(20, 20, 19, 0.36);
 }
 
-.pr-col:not(.is-active):hover,
-.pr-col:not(.is-active):focus-within {
+.pr-col:hover,
+.pr-col:focus-within {
   border-top-color: var(--rd-accent);
 }
 
@@ -1621,8 +1623,8 @@ body [role='radio'] {
   color: var(--rd-ink);
 }
 
-.pr-col:not(.is-active):hover .pr-col-num,
-.pr-col:not(.is-active):focus-within .pr-col-num {
+.pr-col:hover .pr-col-num,
+.pr-col:focus-within .pr-col-num {
   color: var(--rd-accent);
 }
 
@@ -1870,11 +1872,30 @@ body [role='radio'] {
   padding: 0 clamp(22px, 4vw, 48px) 16px;
 }
 
+.ab-closing-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(28px, 3.6vw, 40px);
+}
+
+.ab-closing-divider-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--rd-line);
+}
+
+.ab-closing-divider-mark {
+  width: 7px;
+  height: 7px;
+  background: var(--rd-accent);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
 .ab-closing-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--rd-line);
-  padding-top: clamp(28px, 3.6vw, 40px);
 }
 
 .ab-closing-col {
@@ -1925,18 +1946,32 @@ body [role='radio'] {
   color: var(--rd-ink);
 }
 
-/* Flanking Beaded Vertical Photo Garlands (3 frames per side, starting cleanly below topbar text) */
+/* Flanking Beaded Vertical Photo Garlands (anchored from terracotta semi-circles at y = 0) */
 .ab-garland-track {
   position: relative;
   width: 100%;
   max-width: 264px;
-  margin-top: -12px;
+  margin-top: calc(var(--nav-height) * -1);
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+.ab-garland-dome {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 72px;
+  height: 36px;
+  border-radius: 0 0 72px 72px;
+  background: var(--rd-accent);
+  flex-shrink: 0;
+}
+
 .ab-garland-spine {
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin-top: 0;
   display: flex;
@@ -1962,13 +1997,7 @@ body [role='radio'] {
 }
 
 .ab-garland-thread--lead {
-  background: linear-gradient(
-    180deg,
-    rgba(20, 20, 19, 0) 0%,
-    rgba(20, 20, 19, 0.35) 28%,
-    var(--rd-ink) 55%,
-    var(--rd-ink) 100%
-  );
+  background: var(--rd-ink);
 }
 
 .ab-garland-track--left .ab-garland-thread--lead {
@@ -2190,6 +2219,10 @@ body [role='radio'] {
   .ab-garland-track {
     max-width: 340px;
     margin-top: 0;
+  }
+
+  .ab-garland-dome {
+    display: none;
   }
 
   .ab-garland-spine {
