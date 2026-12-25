@@ -128,38 +128,6 @@
   pointer-events: auto;
 }
 
-/* Left Navigation Arrows */
-.wg-arrows {
-  position: absolute;
-  left: clamp(20px, 3vw, 48px);
-  top: calc(255 * var(--u));
-  display: flex;
-  flex-direction: column;
-  gap: calc(10 * var(--u));
-}
-
-.wg-arrow-btn {
-  width: max(38px, calc(48 * var(--u)));
-  height: max(38px, calc(48 * var(--u)));
-  border-radius: 50%;
-  border: 1.5px solid var(--wg-ink);
-  background: rgba(250, 246, 239, 0.48);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.25s ease, color 0.25s ease;
-}
-
-.wg-arrow-btn svg {
-  width: max(16px, calc(19 * var(--u)));
-  height: max(16px, calc(19 * var(--u)));
-}
-
-.wg-arrow-btn:hover {
-  background: var(--wg-ink);
-  color: var(--wg-wall);
-}
-
 /* Bottom-Left Caption Block (sits cleanly above our pinned Footer) */
 .wg-caption {
   position: absolute;
@@ -782,13 +750,6 @@
 }
 
 /* ── Desktop / Mac / Laptop Responsive Tuning ─────────────────────────── */
-/* Compact laptops (e.g. 1280x720, 1280x800, 1366x768) */
-@media (max-width: 1366px), (max-height: 780px) {
-  #work-section .wg-arrows {
-    top: calc(215 * var(--u));
-  }
-}
-
 /* Desktop-width portrait / narrow split-screen windows */
 @media (max-width: 1080px) {
   #work-section .wg-headline-row {

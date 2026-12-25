@@ -715,7 +715,7 @@ body [role='radio'] {
   font-family: var(--font-italic);
   font-style: italic;
   font-weight: 400;
-  font-size: 1.18em;
+  font-size: 1em;
   color: var(--rd-accent);
   margin-left: 2px;
 }
@@ -797,7 +797,7 @@ body [role='radio'] {
 .rd-right-lead .try-to {
   font-family: var(--font-italic);
   font-style: italic;
-  font-size: 1.12em;
+  font-size: 1em;
   color: var(--rd-ink-soft);
   padding: 0 2px;
 }
@@ -1566,8 +1566,9 @@ body [role='radio'] {
 }
 
 .pr-col {
-  flex: 0.78 1 0%;
-  min-width: 0;
+  flex: 0.85 1 0%;
+  min-width: 112px;
+  overflow: visible;
   display: flex;
   border-top: 1px solid rgba(20, 20, 19, 0.16);
   transition:
@@ -1576,7 +1577,7 @@ body [role='radio'] {
 }
 
 .pr-col.is-active {
-  flex: 3.15 1 0%;
+  flex: 2.9 1 0%;
   border-top-color: rgba(20, 20, 19, 0.36);
 }
 
@@ -1596,7 +1597,7 @@ body [role='radio'] {
   display: flex;
   align-items: flex-start;
   gap: clamp(22px, 2.8vw, 44px);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .pr-col-trigger:focus-visible {
@@ -1606,7 +1607,7 @@ body [role='radio'] {
 .pr-col-num {
   display: block;
   font-family: var(--font-sans);
-  font-size: clamp(118px, 13.5vw, 205px);
+  font-size: clamp(104px, 11.8vw, 185px);
   font-weight: 500;
   line-height: 0.82;
   letter-spacing: -0.055em;
@@ -1856,41 +1857,66 @@ body [role='radio'] {
 
 .ab-copy p {
   margin: 0;
-  font-family: var(--font-about);
-  font-size: 15px;
-  line-height: 1.68;
-  color: var(--rd-ink-muted);
-}
-
-.ab-say-hi {
-  max-width: 520px;
-  margin: clamp(56px, 7vh, 88px) auto 0;
-  padding: 36px 24px 12px;
-  border-top: 1px solid var(--rd-line);
-  text-align: center;
-}
-
-.ab-say-hi-heading {
-  margin: 0 0 6px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: #4a4844;
+}
+
+/* 2-Column Architectural Closing Band: How I Landed Here | Say Hi About */
+.ab-closing {
+  max-width: 920px;
+  margin: clamp(64px, 8vh, 96px) auto 0;
+  padding: 0 clamp(22px, 4vw, 48px) 16px;
+}
+
+.ab-closing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--rd-line);
+  padding-top: clamp(28px, 3.6vw, 40px);
+}
+
+.ab-closing-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.ab-closing-col--left {
+  padding-right: clamp(24px, 3.5vw, 48px);
+}
+
+.ab-closing-col--right {
+  padding-left: clamp(24px, 3.5vw, 48px);
+  border-left: 1px solid var(--rd-line);
+}
+
+.ab-closing-heading {
+  margin: 0 0 10px;
+  font-family: var(--font-sans);
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  color: var(--rd-ink);
+  color: var(--rd-accent);
 }
 
-.ab-say-hi-line {
-  margin: 0 0 12px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--rd-ink-muted);
+.ab-closing-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.62;
+  color: #4a4844;
+  max-width: 38ch;
 }
 
 .ab-close-actions {
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 18px;
 }
 
@@ -1899,12 +1925,12 @@ body [role='radio'] {
   color: var(--rd-ink);
 }
 
-/* Flanking Beaded Vertical Photo Garlands (3 frames per side, starting from page top) */
+/* Flanking Beaded Vertical Photo Garlands (3 frames per side, starting cleanly below topbar text) */
 .ab-garland-track {
   position: relative;
   width: 100%;
   max-width: 264px;
-  margin-top: calc(var(--nav-height) * -1);
+  margin-top: -12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1938,18 +1964,19 @@ body [role='radio'] {
 .ab-garland-thread--lead {
   background: linear-gradient(
     180deg,
-    rgba(20, 20, 19, 0.14) 0%,
-    var(--rd-ink) 38%,
+    rgba(20, 20, 19, 0) 0%,
+    rgba(20, 20, 19, 0.35) 28%,
+    var(--rd-ink) 55%,
     var(--rd-ink) 100%
   );
 }
 
 .ab-garland-track--left .ab-garland-thread--lead {
-  height: 120px;
+  height: 64px;
 }
 
 .ab-garland-track--right .ab-garland-thread--lead {
-  height: 160px;
+  height: 104px;
 }
 
 .ab-garland-thread::after {
@@ -2272,6 +2299,22 @@ body [role='radio'] {
 
   .ab-garland-card {
     transform: none;
+  }
+
+  .ab-closing-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .ab-closing-col--left {
+    padding-right: 0;
+  }
+
+  .ab-closing-col--right {
+    padding-left: 0;
+    padding-top: 28px;
+    border-left: none;
+    border-top: 1px solid var(--rd-line);
   }
 
   .vol-stage {

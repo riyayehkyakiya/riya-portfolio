@@ -69,10 +69,23 @@ vec3 evalOuterWall(float t) {
   vec3 c1 = vec3(0.9804, 0.9608, 0.9216); // #FAF5EB
   vec3 c2 = vec3(0.9608, 0.9216, 0.8627); // #F5EBDC
   vec3 c3 = vec3(0.9216, 0.8627, 0.7843); // #EBDCC8
-  if (t < 0.20) return mix(c0, c1, t / 0.20);
-  if (t < 0.60) return c1;
-  if (t < 0.86) return mix(c1, c2, (t - 0.60) / 0.26);
-  return mix(c2, c3, clamp((t - 0.86) / 0.14, 0.0, 1.0));
+  vec3 col;
+  if (t < 0.20) col = mix(c0, c1, t / 0.20);
+  else if (t < 0.60) col = c1;
+  else if (t < 0.86) col = mix(c1, c2, (t - 0.60) / 0.26);
+  else col = mix(c2, c3, clamp((t - 0.86) / 0.14, 0.0, 1.0));
+
+  // Ceiling cornice / cove shadow (t near 0.0)
+  float coveAo = 1.0 - smoothstep(0.0, 0.13, t);
+  float corniceLine = 1.0 - smoothstep(0.0, 0.022, t);
+  col = mix(col, vec3(0.8157, 0.7451, 0.6471), coveAo * 0.24 + corniceLine * 0.20);
+
+  // Floor-wall contact AO & subtle baseboard shadow (t near 1.0)
+  float baseAo = smoothstep(0.84, 1.0, t);
+  float baseboard = smoothstep(0.965, 0.996, t);
+  col = mix(col, vec3(0.7529, 0.6667, 0.5608), baseAo * 0.34);
+  col = mix(col, vec3(0.5569, 0.4784, 0.3922), baseboard * 0.36);
+  return col;
 }
 
 vec3 evalInnerWall(float t) {
@@ -80,20 +93,65 @@ vec3 evalInnerWall(float t) {
   vec3 c1 = vec3(1.0000, 0.9922, 0.9725); // #FFFDF8
   vec3 c2 = vec3(0.9843, 0.9569, 0.9059); // #FBF4E7
   vec3 c3 = vec3(0.9294, 0.8784, 0.8000); // #EDE0CC
-  if (t < 0.30) return mix(c0, c1, t / 0.30);
-  if (t < 0.80) return mix(c1, c2, (t - 0.30) / 0.50);
-  return mix(c2, c3, clamp((t - 0.80) / 0.20, 0.0, 1.0));
+  vec3 col;
+  if (t < 0.30) col = mix(c0, c1, t / 0.30);
+  else if (t < 0.80) col = mix(c1, c2, (t - 0.30) / 0.50);
+  else col = mix(c2, c3, clamp((t - 0.80) / 0.20, 0.0, 1.0));
+
+  // Ceiling cornice / cove shadow (t near 0.0)
+  float coveAo = 1.0 - smoothstep(0.0, 0.13, t);
+  float corniceLine = 1.0 - smoothstep(0.0, 0.022, t);
+  col = mix(col, vec3(0.8235, 0.7569, 0.6627), coveAo * 0.22 + corniceLine * 0.18);
+
+  // Floor-wall contact AO & subtle baseboard shadow (t near 1.0)
+  float baseAo = smoothstep(0.84, 1.0, t);
+  float baseboard = smoothstep(0.965, 0.996, t);
+  col = mix(col, vec3(0.7608, 0.6745, 0.5686), baseAo * 0.32);
+  col = mix(col, vec3(0.5647, 0.4863, 0.4000), baseboard * 0.34);
+  return col;
 }
 
-vec3 evalFloor(float rt) {
-  vec3 c0 = vec3(0.9020, 0.8235, 0.7098); // #E6D2B5
-  vec3 c1 = vec3(0.9373, 0.8784, 0.7882); // #EFE0C9
-  vec3 c2 = vec3(0.9216, 0.8627, 0.7843); // #EBDCC8
-  if (rt < 0.55) return mix(c0, c1, rt / 0.55);
-  return mix(c1, c2, clamp((rt - 0.55) / 0.45, 0.0, 1.0));
+vec3 evalFloor(float rt, float angle, float fogFactor) {
+  // Architectural walkway: lighter travertine side aprons, richer warm-sand center path
+  vec3 apron = vec3(0.9294, 0.8745, 0.7961);      // #EDDFCB
+  vec3 pathOuter = vec3(0.8941, 0.8157, 0.7059);  // #E4D0B4
+  vec3 pathCenter = vec3(0.8667, 0.7765, 0.6549); // #DDC6A7
+
+  float inPath = smoothstep(0.075, 0.115, rt) * (1.0 - smoothstep(0.885, 0.925, rt));
+  float centerWeight = 1.0 - clamp(abs(rt - 0.5) * 2.3, 0.0, 1.0);
+  vec3 pathCol = mix(pathOuter, pathCenter, centerWeight * 0.65);
+  vec3 col = mix(apron, pathCol, inPath);
+
+  float detailFade = pow(1.0 - fogFactor, 1.35);
+
+  // Subtle inlaid architectural border lines near inner & outer edges (rt ~ 0.08 & 0.92)
+  float innerBorder = 1.0 - smoothstep(0.0, 0.0085, abs(rt - 0.082));
+  float outerBorder = 1.0 - smoothstep(0.0, 0.0085, abs(rt - 0.918));
+  float borderMask = clamp(innerBorder + outerBorder, 0.0, 1.0);
+  // Warm terracotta-bronze inlay harmonized with #C85A3A & #141413
+  vec3 inlayCol = vec3(0.6706, 0.4745, 0.3529);
+  col = mix(col, inlayCol, borderMask * 0.42 * detailFade);
+
+  // Very subtle radial expansion-joint / perspective cadence lines (72 bays around ring)
+  float jointPhase = fract((angle + 3.14159265) * (72.0 / 6.2831853));
+  float jointDist = min(jointPhase, 1.0 - jointPhase);
+  float jointLine = 1.0 - smoothstep(0.0, 0.020, jointDist);
+  float jointSpan = smoothstep(0.03, 0.085, rt) * (1.0 - smoothstep(0.915, 0.97, rt));
+  col = mix(col, vec3(0.7137, 0.6196, 0.5059), jointLine * jointSpan * 0.26 * detailFade);
+
+  // Floor-wall contact ambient occlusion along inner (rt ~ 0) & outer (rt ~ 1) edges
+  float innerAo = 1.0 - smoothstep(0.0, 0.14, rt);
+  float outerAo = smoothstep(0.86, 1.0, rt);
+  float edgeAo = clamp(innerAo + outerAo, 0.0, 1.0);
+  float edgeCrease = clamp((1.0 - smoothstep(0.0, 0.026, rt)) + smoothstep(0.974, 1.0, rt), 0.0, 1.0);
+  col = mix(col, vec3(0.7255, 0.6353, 0.5255), edgeAo * 0.36);
+  col = mix(col, vec3(0.5176, 0.4431, 0.3608), edgeCrease * 0.40);
+
+  return col;
 }
 
 void main() {
+  float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
   vec3 surfaceCol;
   if (uSurfaceType < 0.5) {
     surfaceCol = evalOuterWall(clamp(1.0 - vUv.y, 0.0, 1.0));
@@ -101,12 +159,14 @@ void main() {
     surfaceCol = evalInnerWall(clamp(1.0 - vUv.y, 0.0, 1.0));
   } else if (uSurfaceType < 2.5) {
     float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
-    surfaceCol = evalFloor(rt);
+    float angle = atan(vWorldPos.z, vWorldPos.x);
+    surfaceCol = evalFloor(rt, angle, fogFactor);
   } else {
-    surfaceCol = vec3(0.9765, 0.9490, 0.8980); // #F9F2E5
+    float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
+    float ceilEdge = clamp((1.0 - smoothstep(0.0, 0.12, rt)) + smoothstep(0.88, 1.0, rt), 0.0, 1.0);
+    surfaceCol = mix(vec3(0.9765, 0.9490, 0.8980), vec3(0.9176, 0.8667, 0.7882), ceilEdge * 0.25);
   }
 
-  float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
   vec3 col = mix(surfaceCol, vec3(0.9804, 0.9647, 0.9373), fogFactor); // #FAF6EF
 
   vec2 safeViewport = max(uViewport, vec2(1.0));
@@ -1236,31 +1296,6 @@ export default function WorkSection() {
 
       {/* Gallery HUD */}
       <div className={`wg-gui ${entered ? 'is-entered' : ''} ${hudHidden ? 'is-hidden' : ''}`}>
-        <div className="wg-arrows wg-reveal-ctrl" style={{ animationDelay: '610ms' }}>
-          <button
-            type="button"
-            className="wg-arrow-btn"
-            data-cta-cursor
-            aria-label="Previous project"
-            onClick={() => galleryApiRef.current?.stepSlot(-1)}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="wg-arrow-btn"
-            data-cta-cursor
-            aria-label="Next project"
-            onClick={() => galleryApiRef.current?.stepSlot(1)}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-
         <div className="wg-caption">
           <div className="wg-headline-row wg-reveal-ctrl" style={{ animationDelay: '380ms' }}>
             <PixelHeading id="work-heading" text="work" align="left" className="wg-pixel-heading" />

@@ -128,6 +128,7 @@ export default function ProcessSection() {
                 key={stage.id}
                 role="listitem"
                 className={`pr-col ${isActive ? 'is-active' : ''}`}
+                onMouseEnter={() => setActiveIndex(index)}
               >
                 <button
                   type="button"

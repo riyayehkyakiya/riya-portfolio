@@ -244,19 +244,32 @@ export default function AboutSection() {
         </div>
       </div>
 
-      {/* Centered Closing Say Hi Band below the Triptych */}
-      <div id="say-hi" className="ab-say-hi">
-        <h2 className="ab-say-hi-heading">say hi about:</h2>
-        <p className="ab-say-hi-line">
-          pm, ai-pm, product analytics, or a good playlist.
-        </p>
-        <div className="ab-close-actions">
-          <VikiLink
-            label={`${site.email.toUpperCase()} ↗`}
-            srLabel={`Email Riya at ${site.email}`}
-            href={`mailto:${site.email}`}
-            className="ab-email-link"
-          />
+      {/* 2-Column Architectural Closing Band: How I Landed Here | Say Hi About */}
+      <div id="say-hi" className="ab-closing">
+        <div className="ab-closing-grid">
+          <div className="ab-closing-col ab-closing-col--left">
+            <h2 className="ab-closing-heading">
+              {aboutSection.highlights?.[0]?.heading || 'how i landed here'}
+            </h2>
+            <p className="ab-closing-text">
+              {aboutSection.highlights?.[0]?.text}
+            </p>
+          </div>
+
+          <div className="ab-closing-col ab-closing-col--right">
+            <h2 className="ab-closing-heading">say hi about:</h2>
+            <p className="ab-closing-text">
+              pm, ai-pm, product analytics, or a good playlist.
+            </p>
+            <div className="ab-close-actions">
+              <VikiLink
+                label={`${site.email.toUpperCase()} ↗`}
+                srLabel={`Email Riya at ${site.email}`}
+                href={`mailto:${site.email}`}
+                className="ab-email-link"
+              />
+            </div>
+          </div>
         </div>
       </div>
 

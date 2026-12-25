@@ -767,7 +767,7 @@ export default function HeroStory({ footerRef }) {
 
       const maxWidthRatio = vw < 640 ? 0.9 : 0.82;
       let sansSize = Math.round(clamp(vw * 0.052, 24, 72));
-      let serifSize = Math.round(sansSize * 1.12);
+      let serifSize = Math.round(sansSize * 0.98);
 
       const measureLines = (sSize, eSize) => {
         oCtx.font = `700 ${sSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
@@ -783,7 +783,7 @@ export default function HeroStory({ footerRef }) {
       const widest = Math.max(m.l1W, m.l2W);
       if (widest > maxAllowedW) {
         sansSize = Math.max(20, Math.floor(sansSize * (maxAllowedW / widest)));
-        serifSize = Math.round(sansSize * 1.12);
+        serifSize = Math.round(sansSize * 0.98);
         m = measureLines(sansSize, serifSize);
       }
 
@@ -846,7 +846,7 @@ export default function HeroStory({ footerRef }) {
 
       const maxWidthRatio = vw < 640 ? 0.86 : 0.72;
       let sansSize = Math.round(clamp(vw * 0.054, 24, 72));
-      let serifSize = Math.round(sansSize * 1.14);
+      let serifSize = Math.round(sansSize * 0.98);
 
       const measureLine = (sSize, eSize) => {
         oCtx.font = `700 ${sSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
@@ -860,7 +860,7 @@ export default function HeroStory({ footerRef }) {
       const maxAllowedW = vw * maxWidthRatio;
       if (m.totalW > maxAllowedW) {
         sansSize = Math.max(22, Math.floor(sansSize * (maxAllowedW / m.totalW)));
-        serifSize = Math.round(sansSize * 1.14);
+        serifSize = Math.round(sansSize * 0.98);
         m = measureLine(sansSize, serifSize);
       }
 
