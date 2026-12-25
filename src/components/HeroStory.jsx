@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-const GRID = 2;
-const PIX = 1.35;
+const GRID = 1.5;
+const PIX = 0.95;
+const SAMPLE_SCALE = 2;
+const SAMPLE_STEP = Math.round(GRID * SAMPLE_SCALE);
 const BAYER4 = [
   [0 / 16, 8 / 16, 2 / 16, 10 / 16],
   [12 / 16, 4 / 16, 14 / 16, 6 / 16],
@@ -29,8 +31,8 @@ function seededRand(i) {
 /**
  * Port of public/work-prototypes/hero-scroll-story.html:
  * - 340vh sticky micro-pixel scroll choreography over the shared AmbientPixelCanvas
- * - Act 1: Crisp non-pixelated intro ("hi, welcome to my portfolio as a") + ultra-fine
- *   1.35px micro-pixel "Product thinker" with cursor ripple scatter & click shockwave
+ * - Act 1: Ultra-fine 0.95px micro-pixel two-line headline ("Where product rigor / meets a designer’s eye.")
+ *   with smooth fluid cursor flow & click shockwave
  * - Act 2: Pixels arc smoothly into Riya's borderless floating portrait + [ RIYA · 01 ]
  *   B&W clarity viewfinder lens + left handwritten "that's me!" + right 5-line bio block
  */
@@ -39,7 +41,6 @@ export default function HeroStory() {
   const stickyRef = useRef(null);
   const canvasRef = useRef(null);
   const scrollCueRef = useRef(null);
-  const welcomeRef = useRef(null);
   const leftNoteRef = useRef(null);
   const rightStoryRef = useRef(null);
   const mobileStoryRef = useRef(null);
@@ -61,8 +62,8 @@ export default function HeroStory() {
 
     const portraitRect = { x: 0, y: 0, w: 340, h: 404 };
     const bwCanvas = document.createElement('canvas');
-    bwCanvas.width = 340;
-    bwCanvas.height = 404;
+    bwCanvas.width = 340 * SAMPLE_SCALE;
+    bwCanvas.height = 404 * SAMPLE_SCALE;
     const bwCtx = bwCanvas.getContext('2d');
 
     const portraitImg = new Image();
@@ -76,10 +77,13 @@ export default function HeroStory() {
     let smoothP = prefersReduced ? 1 : 0;
 
     const pointer = {
-      x: -999,
-      y: -999,
-      vx: 0,
-      vy: 0,
+      targetX: -999,
+      targetY: -999,
+      sx: -999,
+      sy: -999,
+      svx: 0,
+      svy: 0,
+      presence: 0,
       active: false,
       inPortrait: false,
       lensX: 0,
@@ -122,82 +126,83 @@ export default function HeroStory() {
     };
 
     const sampleTextSystem = () => {
+      const ow = Math.round(vw * SAMPLE_SCALE);
+      const oh = Math.round(vh * SAMPLE_SCALE);
       const off = document.createElement('canvas');
-      off.width = vw;
-      off.height = vh;
+      off.width = ow;
+      off.height = oh;
       const oCtx = off.getContext('2d');
-      oCtx.clearRect(0, 0, vw, vh);
+      oCtx.clearRect(0, 0, ow, oh);
+      oCtx.scale(SAMPLE_SCALE, SAMPLE_SCALE);
 
-      const prodSize = Math.round(clamp(vw * 0.094, 42, 128));
-      const thinkSize = Math.round(prodSize * 1.12);
-      const wordGap = Math.round(prodSize * 0.22);
+      const line1 = 'Where product rigor';
+      const line2Prefix = 'meets a ';
+      const line2Accent = 'designer\u2019s eye.';
 
-      oCtx.textBaseline = 'alphabetic';
-      oCtx.font = `700 ${prodSize}px "Hanken Grotesk", system-ui, sans-serif`;
-      const prodW = oCtx.measureText('Product').width;
+      const maxWidthRatio = vw < 640 ? 0.9 : 0.84;
+      let sansSize = Math.round(clamp(vw * 0.068, 26, 98));
+      let serifSize = Math.round(sansSize * 1.12);
 
-      oCtx.font = `italic 400 ${thinkSize}px "EB Garamond", Georgia, serif`;
-      const thinkW = oCtx.measureText('thinker').width;
+      const measureLines = (sSize, eSize) => {
+        oCtx.font = `700 ${sSize}px "Hanken Grotesk", system-ui, sans-serif`;
+        const l1W = oCtx.measureText(line1).width;
+        const preW = oCtx.measureText(line2Prefix).width;
+        oCtx.font = `italic 400 ${eSize}px "EB Garamond", Georgia, serif`;
+        const accW = oCtx.measureText(line2Accent).width;
+        return { l1W, preW, accW, l2W: preW + accW };
+      };
 
-      const isNarrowStack = vw < 540;
-      let exactMinY = vh;
-      const baseY = Math.round(vh * 0.56);
-
-      if (isNarrowStack) {
-        const line1Y = Math.round(vh * 0.49);
-        const line2Y = Math.round(line1Y + prodSize * 1.04);
-
-        oCtx.fillStyle = '#141413';
-        oCtx.font = `700 ${prodSize}px "Hanken Grotesk", system-ui, sans-serif`;
-        oCtx.fillText('Product', Math.round((vw - prodW) / 2), line1Y);
-
-        oCtx.fillStyle = '#C85A3A';
-        oCtx.font = `italic 400 ${thinkSize}px "EB Garamond", Georgia, serif`;
-        oCtx.fillText('thinker', Math.round((vw - thinkW) / 2), line2Y);
-        exactMinY = line1Y - prodSize * 0.72;
-      } else {
-        const totalW = prodW + wordGap + thinkW;
-        const startX = Math.round((vw - totalW) / 2);
-
-        oCtx.fillStyle = '#141413';
-        oCtx.font = `700 ${prodSize}px "Hanken Grotesk", system-ui, sans-serif`;
-        oCtx.fillText('Product', startX, baseY);
-
-        oCtx.fillStyle = '#C85A3A';
-        oCtx.font = `italic 400 ${thinkSize}px "EB Garamond", Georgia, serif`;
-        oCtx.fillText('thinker', startX + prodW + wordGap, baseY);
-
-        const scan = oCtx.getImageData(0, 0, vw, vh).data;
-        for (let y = Math.max(0, baseY - prodSize - 16); y < Math.min(vh, baseY + 12); y += 2) {
-          for (let x = Math.max(0, startX - 16); x < Math.min(vw, startX + 70); x += 2) {
-            if (scan[(y * vw + x) * 4 + 3] > 90) {
-              if (y < exactMinY) exactMinY = y;
-            }
-          }
-        }
-        if (exactMinY >= vh) exactMinY = baseY - prodSize * 0.72;
+      let m = measureLines(sansSize, serifSize);
+      const maxAllowedW = vw * maxWidthRatio;
+      const widest = Math.max(m.l1W, m.l2W);
+      if (widest > maxAllowedW) {
+        sansSize = Math.max(20, Math.floor(sansSize * (maxAllowedW / widest)));
+        serifSize = Math.round(sansSize * 1.12);
+        m = measureLines(sansSize, serifSize);
       }
 
-      const scan = oCtx.getImageData(0, 0, vw, vh).data;
+      const lineGap = Math.round(sansSize * 1.18);
+      const centerY = vh * 0.49;
+      const line1Y = Math.round(centerY - lineGap * 0.5 + sansSize * 0.28);
+      const line2Y = Math.round(line1Y + lineGap);
+
+      oCtx.textBaseline = 'alphabetic';
+
+      // Line 1: "Where product rigor"
+      oCtx.fillStyle = '#141413';
+      oCtx.font = `700 ${sansSize}px "Hanken Grotesk", system-ui, sans-serif`;
+      oCtx.fillText(line1, Math.round((vw - m.l1W) / 2), line1Y);
+
+      // Line 2: "meets a " + "designer’s eye."
+      const line2StartX = Math.round((vw - m.l2W) / 2);
+      oCtx.fillStyle = '#141413';
+      oCtx.font = `700 ${sansSize}px "Hanken Grotesk", system-ui, sans-serif`;
+      oCtx.fillText(line2Prefix, line2StartX, line2Y);
+
+      oCtx.fillStyle = '#C85A3A';
+      oCtx.font = `italic 400 ${serifSize}px "EB Garamond", Georgia, serif`;
+      oCtx.fillText(line2Accent, line2StartX + m.preW, line2Y);
+
+      const scanYMin = Math.max(SAMPLE_STEP, Math.floor((line1Y - serifSize * 1.25) * SAMPLE_SCALE));
+      const scanYMax = Math.min(oh - SAMPLE_STEP, Math.ceil((line2Y + serifSize * 0.65) * SAMPLE_SCALE));
+      const scanH = Math.max(1, scanYMax - scanYMin);
+      const scan = oCtx.getImageData(0, scanYMin, ow, scanH).data;
       const mainPts = [];
-      for (let y = 1; y < vh - 1; y += GRID) {
-        for (let x = 1; x < vw - 1; x += GRID) {
-          const idx = (y * vw + x) * 4;
+
+      for (let gy = scanYMin; gy < scanYMax; gy += SAMPLE_STEP) {
+        const rowOffset = (gy - scanYMin) * ow;
+        for (let gx = SAMPLE_STEP; gx < ow - SAMPLE_STEP; gx += SAMPLE_STEP) {
+          const idx = (rowOffset + gx) * 4;
           const a = scan[idx + 3];
-          if (a > 64) {
-            const isTerra = scan[idx] > 120;
+          if (a > 72) {
+            const isTerra = scan[idx] > 110;
             mainPts.push({
-              x,
-              y,
+              x: gx / SAMPLE_SCALE,
+              y: gy / SAMPLE_SCALE,
               cIdx: isTerra ? 4 : 0,
             });
           }
         }
-      }
-
-      if (welcomeRef.current) {
-        const welcomeTop = Math.round(exactMinY - Math.max(64, prodSize * 0.72));
-        welcomeRef.current.style.top = `${Math.max(88, welcomeTop)}px`;
       }
 
       return mainPts;
@@ -206,29 +211,31 @@ export default function HeroStory() {
     const samplePortraitPoints = () => {
       const pw = portraitRect.w;
       const ph = portraitRect.h;
-      bwCanvas.width = pw;
-      bwCanvas.height = ph;
+      const spw = Math.round(pw * SAMPLE_SCALE);
+      const sph = Math.round(ph * SAMPLE_SCALE);
+      bwCanvas.width = spw;
+      bwCanvas.height = sph;
 
       const off = document.createElement('canvas');
-      off.width = pw;
-      off.height = ph;
+      off.width = spw;
+      off.height = sph;
       const oCtx = off.getContext('2d');
 
       const scale = Math.min(
-        (pw * 0.96) / portraitImg.naturalWidth,
-        (ph * 0.96) / portraitImg.naturalHeight
+        (spw * 0.96) / portraitImg.naturalWidth,
+        (sph * 0.96) / portraitImg.naturalHeight
       );
       const dw = portraitImg.naturalWidth * scale;
       const dh = portraitImg.naturalHeight * scale;
-      const dx = (pw - dw) / 2;
-      const dy = ph - dh + 2;
+      const dx = (spw - dw) / 2;
+      const dy = sph - dh + 2 * SAMPLE_SCALE;
       oCtx.drawImage(portraitImg, dx, dy, dw, dh);
 
-      const imgData = oCtx.getImageData(0, 0, pw, ph);
+      const imgData = oCtx.getImageData(0, 0, spw, sph);
       const data = imgData.data;
 
       // Crisp transparent-background B&W clarity cutout for [ RIYA · 01 ] viewfinder lens
-      const bwData = oCtx.createImageData(pw, ph);
+      const bwData = oCtx.createImageData(spw, sph);
       for (let i = 0; i < data.length; i += 4) {
         const a = data[i + 3];
         if (a < 24) {
@@ -245,11 +252,11 @@ export default function HeroStory() {
       bwCtx.putImageData(bwData, 0, 0);
 
       const pts = [];
-      for (let y = 1; y < ph - 1; y += GRID) {
-        const by = Math.floor(y / GRID) & 3;
-        for (let x = 1; x < pw - 1; x += GRID) {
-          const bx = Math.floor(x / GRID) & 3;
-          const idx = (y * pw + x) * 4;
+      for (let gy = SAMPLE_STEP; gy < sph - SAMPLE_STEP; gy += SAMPLE_STEP) {
+        const by = Math.floor(gy / SAMPLE_STEP) & 3;
+        for (let gx = SAMPLE_STEP; gx < spw - SAMPLE_STEP; gx += SAMPLE_STEP) {
+          const bx = Math.floor(gx / SAMPLE_STEP) & 3;
+          const idx = (gy * spw + gx) * 4;
           const a = data[idx + 3];
           if (a > 48) {
             const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
@@ -263,8 +270,8 @@ export default function HeroStory() {
               else if (darkness > 0.25) cIdx = 2;
               else cIdx = 3;
               pts.push({
-                x: portraitRect.x + x,
-                y: portraitRect.y + y,
+                x: portraitRect.x + gx / SAMPLE_SCALE,
+                y: portraitRect.y + gy / SAMPLE_SCALE,
                 cIdx,
               });
             }
@@ -384,10 +391,14 @@ export default function HeroStory() {
       const rect = stickyEl.getBoundingClientRect();
       const nx = e.clientX - rect.left;
       const ny = e.clientY - rect.top;
-      pointer.vx = pointer.active ? nx - pointer.x : 0;
-      pointer.vy = pointer.active ? ny - pointer.y : 0;
-      pointer.x = nx;
-      pointer.y = ny;
+      if (!pointer.active) {
+        pointer.sx = nx;
+        pointer.sy = ny;
+        pointer.svx = 0;
+        pointer.svy = 0;
+      }
+      pointer.targetX = nx;
+      pointer.targetY = ny;
       pointer.active = true;
 
       pointer.inPortrait =
@@ -409,16 +420,21 @@ export default function HeroStory() {
       const cy = e.clientY - rect.top;
       if (smoothP >= 0.35) return;
 
+      const clickRadius = 120;
+      const clickRadSq = clickRadius * clickRadius;
       for (let i = 0; i < particles.length; i++) {
         const pt = particles[i];
         const dx = pt._x - cx;
         const dy = pt._y - cy;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 105 && dist > 0.1) {
-          const imp = (1 - dist / 105) * 11;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < clickRadSq && distSq > 0.04) {
+          const dist = Math.sqrt(distSq);
+          const u = dist / clickRadius;
+          const env = Math.exp(-2.8 * u * u) * (1 - u * u);
+          const imp = env * 7.6;
           pt.vx += (dx / dist) * imp;
           pt.vy += (dy / dist) * imp;
-          pt.hot = 1;
+          pt.hot = Math.min(1, pt.hot + env * 0.95);
         }
       }
     };
@@ -489,12 +505,6 @@ export default function HeroStory() {
         scrollCueRef.current.style.opacity = cueAlpha.toFixed(3);
       }
 
-      if (welcomeRef.current) {
-        const welcomeAlpha = 1 - smoothstep(0.06, 0.18, p);
-        welcomeRef.current.style.opacity = welcomeAlpha.toFixed(3);
-        welcomeRef.current.style.transform = `translate(-50%, ${(-((1 - welcomeAlpha) * 14)).toFixed(2)}px)`;
-      }
-
       const act2AT = smoothstep(0.48, 0.58, p);
       if (leftNoteRef.current) {
         leftNoteRef.current.style.opacity = act2AT.toFixed(3);
@@ -515,8 +525,12 @@ export default function HeroStory() {
     };
 
     const buckets = PALETTE.map(() => []);
+    let lastTs = 0;
 
     const render = (ts) => {
+      const dt = lastTs ? clamp((ts - lastTs) / 16.667, 0.25, 2.0) : 1;
+      lastTs = ts;
+
       const diff = rawP - smoothP;
       if (Math.abs(diff) < 0.0006) smoothP = rawP;
       else smoothP += diff * (Math.abs(diff) > 0.12 ? 0.36 : 0.22);
@@ -526,16 +540,47 @@ export default function HeroStory() {
       // Clear transparent so the shared AmbientPixelCanvas flows directly underneath
       ctx.clearRect(0, 0, vw, vh);
 
+      // Smoothly interpolate pointer position, velocity vector, and active presence
+      const presenceLerp = 1 - Math.pow(1 - (pointer.active ? 0.22 : 0.14), dt);
+      pointer.presence += ((pointer.active ? 1 : 0) - pointer.presence) * presenceLerp;
+
+      if (pointer.active) {
+        const prevSx = pointer.sx;
+        const prevSy = pointer.sy;
+        const posLerp = 1 - Math.pow(1 - 0.24, dt);
+        pointer.sx += (pointer.targetX - pointer.sx) * posLerp;
+        pointer.sy += (pointer.targetY - pointer.sy) * posLerp;
+
+        const instVx = clamp((pointer.sx - prevSx) / dt, -24, 24);
+        const instVy = clamp((pointer.sy - prevSy) / dt, -24, 24);
+        const velLerp = 1 - Math.pow(1 - 0.26, dt);
+        pointer.svx += (instVx - pointer.svx) * velLerp;
+        pointer.svy += (instVy - pointer.svy) * velLerp;
+      } else {
+        const velDecay = Math.pow(0.84, dt);
+        pointer.svx *= velDecay;
+        pointer.svy *= velDecay;
+      }
+
       const morphGlobal = clamp((smoothP - 0.16) / 0.34, 0, 1);
-      const canRipple = !prefersReduced && pointer.active && smoothP < 0.38;
-      const rippleRadius = 54;
+      const canRipple = !prefersReduced && pointer.presence > 0.01 && smoothP < 0.38;
+      const rippleRadius = 76;
       const rippleRadSq = rippleRadius * rippleRadius;
+      const pointerSpeed = Math.min(Math.hypot(pointer.svx, pointer.svy), 20);
+      const swirlScale = (0.18 + pointerSpeed * 0.045) * pointer.presence;
+      const radialScale = 1.45 * pointer.presence;
+      const wakeScale = 0.21 * pointer.presence;
+
+      const springK = 0.052 * dt;
+      const damp = Math.pow(0.84, dt);
+      const hotDecay = Math.pow(0.92, dt);
 
       const showLens = smoothP >= 0.48 && pointer.inPortrait;
-      pointer.lensAlpha += ((showLens ? 1 : 0) - pointer.lensAlpha) * 0.22;
+      pointer.lensAlpha += ((showLens ? 1 : 0) - pointer.lensAlpha) * (1 - Math.pow(1 - 0.22, dt));
       if (pointer.inPortrait) {
-        pointer.lensX += (pointer.x - pointer.lensX) * 0.24;
-        pointer.lensY += (pointer.y - pointer.lensY) * 0.24;
+        const lensLerp = 1 - Math.pow(1 - 0.24, dt);
+        pointer.lensX += (pointer.targetX - pointer.lensX) * lensLerp;
+        pointer.lensY += (pointer.targetY - pointer.lensY) * lensLerp;
       }
 
       const LENS = 134;
@@ -562,31 +607,42 @@ export default function HeroStory() {
         let by = inv * inv * pt.ay + 2 * inv * localT * pt.cy + localT * localT * pt.by;
 
         if (!prefersReduced && morphGlobal < 0.18) {
-          const breath = (1 - morphGlobal * 5.5) * 0.35;
-          bx += Math.sin(ts * 0.0018 + pt.phase) * breath;
-          by += Math.cos(ts * 0.0015 + pt.phase) * breath;
+          const breath = (1 - morphGlobal * 5.5) * 0.28;
+          bx += Math.sin(ts * 0.0017 + pt.phase) * breath;
+          by += Math.cos(ts * 0.0014 + pt.phase) * breath;
         }
 
         if (canRipple) {
-          const dx = bx + pt.ox - pointer.x;
-          const dy = by + pt.oy - pointer.y;
+          const dx = bx + pt.ox - pointer.sx;
+          const dy = by + pt.oy - pointer.sy;
           const distSq = dx * dx + dy * dy;
-          if (distSq < rippleRadSq && distSq > 0.01) {
+          if (distSq < rippleRadSq && distSq > 0.04) {
             const dist = Math.sqrt(distSq);
-            const f = 1 - dist / rippleRadius;
-            pt.vx += (dx / dist) * f * 3.2 + pointer.vx * 0.08 * f;
-            pt.vy += (dy / dist) * f * 3.2 + pointer.vy * 0.08 * f;
-            pt.hot = Math.min(1, pt.hot + 0.42);
+            const u = dist / rippleRadius;
+            // Smooth Gaussian-tapered falloff (C1-continuous, zero harsh cutoff)
+            const falloff = Math.exp(-3.4 * u * u) * (1 - u * u);
+            const invDist = 1 / dist;
+            const nx = dx * invDist;
+            const ny = dy * invDist;
+            // Laminar fluid swirl perpendicular to radial vector driven by pointer curl
+            const curl = (nx * pointer.svy - ny * pointer.svx) / (pointerSpeed + 1.5);
+            const swirlF = falloff * swirlScale * curl;
+            const radialF = falloff * radialScale;
+            const wakeF = falloff * wakeScale;
+
+            pt.vx += (nx * radialF - ny * swirlF + pointer.svx * wakeF) * dt;
+            pt.vy += (ny * radialF + nx * swirlF + pointer.svy * wakeF) * dt;
+            pt.hot = Math.min(1, pt.hot + falloff * 0.34 * pointer.presence * dt);
           }
         }
 
-        pt.vx += -pt.ox * 0.12;
-        pt.vy += -pt.oy * 0.12;
-        pt.vx *= 0.82;
-        pt.vy *= 0.82;
-        pt.ox += pt.vx;
-        pt.oy += pt.vy;
-        pt.hot *= 0.91;
+        pt.vx += -pt.ox * springK;
+        pt.vy += -pt.oy * springK;
+        pt.vx *= damp;
+        pt.vy *= damp;
+        pt.ox += pt.vx * dt;
+        pt.oy += pt.vy * dt;
+        pt.hot *= hotDecay;
 
         const drawX = bx + pt.ox;
         const drawY = by + pt.oy;
@@ -627,9 +683,6 @@ export default function HeroStory() {
 
       drawViewfinderLens(pointer.lensAlpha);
 
-      pointer.vx *= 0.6;
-      pointer.vy *= 0.6;
-
       rafId = requestAnimationFrame(render);
     };
 
@@ -654,15 +707,10 @@ export default function HeroStory() {
       ref={trackRef}
       aria-label="Interactive pixel hero story"
     >
-      <h1 className="sr-only">RIYA NIGAM — Product thinker</h1>
+      <h1 className="sr-only">RIYA NIGAM — Where product rigor meets a designer&rsquo;s eye.</h1>
 
       <div className="rd-hero-sticky" id="heroSticky" ref={stickyRef}>
         <canvas ref={canvasRef} className="rd-story-canvas" />
-
-        {/* Act 1 Non-Pixelated Centered Welcome Intro */}
-        <p className="rd-hero-welcome" ref={welcomeRef}>
-          hi, welcome to my portfolio <span className="as-a">as a</span>
-        </p>
 
         {/* Act 1 Whisper-Quiet Bottom Scroll Cue */}
         <div className="rd-scroll-cue" ref={scrollCueRef}>

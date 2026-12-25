@@ -16,13 +16,13 @@ const WORK_PROJECTS = [
     impact: '4-phase 40-min recovery arc · < 1.8s P95 latency target',
     href: '/work/aura-spotify',
     upcoming: false,
-    // 3D Volumetric Z-corridor placement (Top-Left foreground)
+    // 3D Volumetric Z-corridor placement (Top-Left foreground — LEFT outer 3D edge visible)
     vol: {
-      x: -285,
-      y: -126,
+      x: -328,
+      y: -132,
       z: 0,
-      ry: -24,
-      rx: -8,
+      ry: 32,
+      rx: 0,
       sideLight: '#d8bea4',
       sideDark: '#b49273',
       topColor: '#ebd9c6',
@@ -40,13 +40,13 @@ const WORK_PROJECTS = [
     impact: '+6 pp D7 retention lift · ₹149/mo Pro · RICE 10,800',
     href: '/work/pixelpay-growth',
     upcoming: false,
-    // Bottom-Right mid-foreground
+    // Bottom-Right mid-foreground — RIGHT outer 3D edge visible
     vol: {
-      x: 285,
+      x: 328,
       y: 126,
-      z: -240,
-      ry: 24,
-      rx: 8,
+      z: -300,
+      ry: -32,
+      rx: 0,
       sideLight: '#c2cfba',
       sideDark: '#99ab8e',
       topColor: '#dde6d6',
@@ -64,13 +64,13 @@ const WORK_PROJECTS = [
     impact: 'R$70.1K/yr Line A GMV protected · Late 6.79% → 5.66%',
     href: '/work/mkt-leakage',
     upcoming: false,
-    // Bottom-Left mid-depth
+    // Bottom-Left mid-depth — LEFT outer 3D edge visible
     vol: {
-      x: -285,
-      y: 126,
-      z: -480,
-      ry: -24,
-      rx: 8,
+      x: -328,
+      y: 134,
+      z: -600,
+      ry: 32,
+      rx: 0,
       sideLight: '#d9cbb3',
       sideDark: '#b5a282',
       topColor: '#ece2cf',
@@ -88,13 +88,13 @@ const WORK_PROJECTS = [
     impact: 'Hypothesis tree & cohort teardown underway',
     href: null,
     upcoming: true,
-    // Top-Right deeper corridor
+    // Top-Right deeper corridor — RIGHT outer 3D edge visible
     vol: {
-      x: 285,
-      y: -126,
-      z: -720,
-      ry: 24,
-      rx: -8,
+      x: 328,
+      y: -134,
+      z: -900,
+      ry: -32,
+      rx: 0,
       sideLight: '#d8d0c1',
       sideDark: '#b3a998',
       topColor: '#eae4d8',
@@ -184,7 +184,7 @@ function VolumetricGallery() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const maxZ = 720;
+  const maxZ = 900;
 
   const focusProject = (idx) => {
     setActiveIdx(idx);
@@ -205,9 +205,9 @@ function VolumetricGallery() {
 
     const onWheel = (e) => {
       // Allow vertical scrolling on narrow/mobile fallback layout
-      if (window.innerWidth <= 960) return;
+      if (window.innerWidth <= 767) return;
       e.preventDefault();
-      targetZRef.current = Math.max(-60, Math.min(maxZ + 60, targetZRef.current + e.deltaY * 0.65));
+      targetZRef.current = Math.max(-60, Math.min(maxZ + 60, targetZRef.current + e.deltaY * 0.72));
     };
 
     const onMouseMove = (e) => {
@@ -262,19 +262,19 @@ function VolumetricGallery() {
         if (!el) return;
 
         // Fade out gently only if a slab has flown well past the camera plane
+        // Never set inline opacity: 1 so Chromium never flattens preserve-3d
         let opacity = 1;
-        if (relZ > 190) {
-          opacity = Math.max(0, 1 - (relZ - 190) / 180);
-        } else if (relZ < -950) {
-          opacity = Math.max(0.2, 1 - (-950 - relZ) / 600);
+        if (relZ > 220) {
+          opacity = Math.max(0, 1 - (relZ - 220) / 190);
+        } else if (relZ < -1150) {
+          opacity = Math.max(0.28, 1 - (-1150 - relZ) / 600);
         }
 
-        const tx = p.vol.x - px * 22;
-        const ty = p.vol.y - py * 14;
-        const ry = p.vol.ry + px * 4.5;
-        const rx = p.vol.rx - py * 3;
+        const tx = p.vol.x - px * 18;
+        const ty = p.vol.y - py * 10;
+        const ry = p.vol.ry + px * 2.5;
 
-        el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${relZ.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+        el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${relZ.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
         el.style.opacity = opacity < 0.99 ? opacity.toFixed(3) : '';
         el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
         el.style.zIndex = String(Math.round(1000 + relZ));
@@ -396,116 +396,22 @@ function VolumetricGallery() {
 }
 
 /**
- * WorkSection — Viki Studio Volumetric 3D Gallery (default) + Open 2×2 Viewfinder Grid toggle.
+ * WorkSection — Viki Studio Volumetric 3D Z-Corridor Gallery (sole Work view).
  */
 export default function WorkSection() {
-  const [viewMode, setViewMode] = useState('volumetric');
-
   return (
     <section
       id="work-section"
       aria-labelledby="work-heading"
-      className={`rd-work-section ${viewMode === 'volumetric' ? 'rd-work-section--volumetric' : ''}`}
+      className="rd-work-section rd-work-section--volumetric"
     >
-      <div className="rd-page-head rd-page-head--with-tools">
+      <div className="rd-page-head vol-page-head">
         <h1 id="work-heading" className="rd-page-title">
           work
         </h1>
-
-        {/* Clean Viki Mono Mode Switcher */}
-        <div className="wk-mode-toggle" role="tablist" aria-label="Work layout view">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'volumetric'}
-            className={`wk-mode-btn ${viewMode === 'volumetric' ? 'is-active' : ''}`}
-            data-cta-cursor=""
-            onClick={() => setViewMode('volumetric')}
-          >
-            VOLUMETRIC
-          </button>
-          <span className="wk-mode-sep" aria-hidden="true">
-            |
-          </span>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'grid'}
-            className={`wk-mode-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
-            data-cta-cursor=""
-            onClick={() => setViewMode('grid')}
-          >
-            GRID
-          </button>
-        </div>
       </div>
 
-      {viewMode === 'volumetric' ? (
-        <VolumetricGallery />
-      ) : (
-        <div className="wk-quad-grid">
-          {WORK_PROJECTS.map((p) => {
-            const inner = (
-              <div className="wk-quad-inner">
-                <span className="wk-tick wk-tick--tl" aria-hidden="true" />
-                <span className="wk-tick wk-tick--tr" aria-hidden="true" />
-                <span className="wk-tick wk-tick--bl" aria-hidden="true" />
-                <span className="wk-tick wk-tick--br" aria-hidden="true" />
-
-                <div className="wk-quad-bar">
-                  <span className="wk-quad-index">
-                    [ {p.num} · {p.basis} · {p.timeline} ]
-                  </span>
-                  <span className="wk-quad-action">{p.upcoming ? 'SOON' : 'OPEN ↗'}</span>
-                </div>
-
-                <h2 className="wk-quad-title">{p.title}</h2>
-                <span className="wk-quad-rule" aria-hidden="true" />
-
-                <dl className="wk-quad-specs">
-                  <div className="wk-quad-spec-row">
-                    <dt>role</dt>
-                    <dd>{p.role}</dd>
-                  </div>
-                  <div className="wk-quad-spec-row">
-                    <dt>domain</dt>
-                    <dd>{p.domain}</dd>
-                  </div>
-                  <div className="wk-quad-spec-row wk-quad-spec-row--impact">
-                    <dt>impact</dt>
-                    <dd>{p.impact}</dd>
-                  </div>
-                </dl>
-              </div>
-            );
-
-            if (p.upcoming || !p.href) {
-              return (
-                <div
-                  key={p.id}
-                  tabIndex={0}
-                  className="wk-quad wk-quad--upcoming"
-                  aria-label={`${p.title} — coming soon`}
-                >
-                  {inner}
-                </div>
-              );
-            }
-
-            return (
-              <Link
-                key={p.id}
-                to={p.href}
-                className="wk-quad"
-                data-cta-cursor=""
-                aria-label={`Open ${p.title} case study`}
-              >
-                {inner}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      <VolumetricGallery />
     </section>
   );
 }

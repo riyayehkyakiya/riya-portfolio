@@ -3,76 +3,83 @@ import { portfolioData } from '../data/portfolio';
 
 const PROCESS_BEATS = [
   {
-    id: 'signal',
+    id: 'discover',
     num: '01',
-    label: 'signal',
-    title: 'Start with user signal',
-    summary: 'Track skips, drop-off timing, and manual workarounds before picking a solution.',
-    proof: 'Aura skip cadence · PixelPay D3–D7 drop-off',
+    label: 'discover',
+    title: 'Find the real friction',
+    summary:
+      'Pull apart funnels, cohorts, and user conversations to separate what people say from where they actually stall.',
+    proof: 'aura skip patterns · pixelpay d3–d7 drop-off · olist sla leakage',
     skills: [
       'User Discovery',
       'Funnel & Cohort Analysis',
       'Amplitude / Mixpanel',
-      'Figma',
-      'Miro',
       'Google Analytics',
+      'Miro',
+      'SQL',
     ],
   },
   {
-    id: 'sizing',
+    id: 'frame',
     num: '02',
-    label: 'sizing',
-    title: 'Size upside before building',
-    summary: 'Model clean schemas and deduplicated impact with honest denominators first.',
-    proof: 'Olist 99,441-order Star Schema · PixelPay 10,800 RICE',
+    label: 'frame',
+    title: 'Frame and size the bet',
+    summary:
+      'Quantify upside with honest denominators, map trade-offs, and cut scope down to the highest-leverage bet.',
+    proof: 'star schema sizing · rice scoring · prd & scope trade-offs',
     skills: [
+      'Product Strategy',
+      'RICE Prioritization',
+      'Monetization & Pricing',
+      'PRD & Roadmapping',
+      'Data Modeling',
       'SQL',
       'Python (Pandas / NumPy)',
-      'Data Modeling',
       'Power BI',
       'Excel / Sheets',
-      'RICE Prioritization',
-      'Product Strategy',
     ],
   },
   {
-    id: 'test',
+    id: 'design',
     num: '03',
-    label: 'test',
-    title: 'Test small and fast',
-    summary: 'Match the experiment unit to the mechanism before committing engineering scope.',
-    proof: 'Aura live prototype · Olist 6-week unit-matched tests',
+    label: 'design',
+    title: 'Prototype the interaction',
+    summary:
+      'Move from rough flows to Figma screens or working code prototypes early so the UX holds up before engineering builds.',
+    proof: 'figma flows · live aura prototype · prompt & ui iteration',
+    skills: [
+      'Figma',
+      'Miro',
+      'LLM Prototyping',
+      'Prompt Engineering',
+      'APIs & JSON',
+      'HTML / CSS / JS',
+      'Notion',
+    ],
+  },
+  {
+    id: 'validate',
+    num: '04',
+    label: 'validate',
+    title: 'Ship with clear guardrails',
+    summary:
+      'Run unit-matched experiments with pre-committed success bars, eval rubrics, and stop-loss rules so bad bets stop early.',
+    proof: 'unit-matched a/b tests · ≥ 4.2/5 eval bar · 7-day stop-loss',
     skills: [
       'A/B Experimentation',
       'Statistical Testing',
-      'LLM Prototyping',
-      'Prompt Engineering',
-      'Monetization & Pricing',
-      'APIs & JSON',
-      'HTML / CSS / JS',
-    ],
-  },
-  {
-    id: 'guardrails',
-    num: '04',
-    label: 'guardrails',
-    title: 'Set guardrails up front',
-    summary: 'Lock stop-loss thresholds and eval bars before launch so misses stop early.',
-    proof: '7-day stop-loss guardrails · ≥ 4.2/5 Aura eval bar',
-    skills: [
       'AI Product & Evals',
       'KPI & North Star Design',
-      'PRD & Roadmapping',
-      'Notion',
       'Jira & Linear',
+      'Notion',
     ],
   },
 ];
 
 /**
  * ProcessSection (Menu 03):
- * Viki-inspired mechanical minimal layout over the moving-pixel canvas:
- * 4 hairline operating beats + borderless typographic toolkit ledger (zero pill boxes).
+ * Minimal mechanical-editorial ledger over the moving-pixel canvas:
+ * Stationary `process` heading + 4 crisp hairline stages + borderless linked toolkit.
  */
 export default function ProcessSection() {
   const { skillsSection } = portfolioData;
@@ -93,14 +100,16 @@ export default function ProcessSection() {
       aria-labelledby="process-heading"
       className="rd-process-section"
     >
-      <div className="rd-page-head">
-        <h1 id="process-heading" className="rd-page-title">
-          process
-        </h1>
+      <div className="pr-page-head">
+        <div className="pr-page-head-inner">
+          <h1 id="process-heading" className="rd-page-title">
+            process
+          </h1>
+        </div>
       </div>
 
       <div className="pr-stage">
-        {/* Left: 4-Beat Mechanical Ledger */}
+        {/* Left: 4-Stage Editorial Ledger */}
         <div className="pr-loop-col">
           <ol
             className={`pr-loop-list ${activeId ? 'has-focus' : ''}`}
@@ -123,8 +132,8 @@ export default function ProcessSection() {
                     onBlur={() => setHoveredBeat(null)}
                     onClick={() => toggleLock(beat.id)}
                   >
-                    <span className="pr-loop-tag">
-                      [ {beat.num} · {beat.label} ]
+                    <span className="pr-loop-num" aria-hidden="true">
+                      {beat.num}
                     </span>
                     <div className="pr-loop-main">
                       <span className="pr-loop-title">{beat.title}</span>
@@ -146,8 +155,8 @@ export default function ProcessSection() {
                 <span className="pr-toolkit-kicker">[ toolkit ]</span>
                 <span className="pr-toolkit-status">
                   {activeBeat
-                    ? `${activeBeat.num} ${activeBeat.label} · ${activeBeat.skills.length} linked`
-                    : 'hover or click a beat'}
+                    ? `${activeBeat.num} · ${activeBeat.label} · ${activeBeat.skills.length} linked`
+                    : 'hover or click a stage'}
                 </span>
               </div>
               {lockedBeat && (

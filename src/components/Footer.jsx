@@ -2,7 +2,7 @@ import { portfolioData } from '../data/portfolio';
 
 /**
  * Whisper-minimal Viki-style colophon footer:
- * Only keeps the © 2026 copyright line across non-hero pages.
+ * Keeps © 2026 copyright on the left and original fueled-by note on the right across every page.
  */
 export default function Footer() {
   const { site } = portfolioData;
@@ -13,6 +13,9 @@ export default function Footer() {
         <span className="rd-footer-meta">
           © {site.copyrightYear} {site.name}
         </span>
+        {site.footerNote && (
+          <span className="rd-footer-meta rd-footer-note">{site.footerNote}</span>
+        )}
       </div>
     </footer>
   );

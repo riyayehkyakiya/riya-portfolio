@@ -38,10 +38,6 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
                       loading={idx === 0 ? 'eager' : 'lazy'}
                     />
                   </div>
-                  <figcaption className="ab-photo-cap">
-                    <span className="ab-photo-tag">{photo.tag}</span>
-                    <span className="ab-photo-text">{photo.caption}</span>
-                  </figcaption>
                 </figure>
               </button>
             </div>
@@ -243,8 +239,9 @@ export default function AboutSection() {
           </div>
 
           <div id="say-hi" className="ab-say-hi">
+            <h2 className="ab-say-hi-heading">say hi about:</h2>
             <p className="ab-say-hi-line">
-              say hi — pm, ai-pm, analytics, or a good playlist.
+              pm, ai-pm, product analytics, or a good playlist.
             </p>
             <div className="ab-close-actions">
               <VikiLink
