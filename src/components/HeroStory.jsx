@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-const GL_GRID = 1.25;
-const C2D_GRID = 1.5;
+const GL_GRID = 1.0;
+const C2D_GRID = 1.25;
 const SAMPLE_SCALE = 2;
 const BAYER4 = [
   [0 / 16, 8 / 16, 2 / 16, 10 / 16],
@@ -453,9 +453,9 @@ function createTrailFBO(gl, width, height) {
 
 /**
  * 3-Act Living Micro-Pixel Hero Choreography:
- * - Outer track: 490vh sticky choreography (100vh when prefers-reduced-motion: reduce)
- * - Act 1 (~0%–22%): "Where product rigor / meets a designer’s eye."
- * - Act 2 (~34%–54%): Fluid swirl scatter -> "hi, im riya"
+ * - Outer track: 330vh sticky choreography (100vh when prefers-reduced-motion: reduce)
+ * - Act 1 (~0%–8%): "Where product rigor / meets a designer’s eye."
+ * - Act 2 (~28%–44%): Fluid swirl scatter -> "hi, im riya"
  * - Act 3 (~68%–100%): Fluid swirl scatter -> Riya's portrait + "that's me!" + 5-line bio + [ RIYA · 01 ] B&W viewfinder lens
  * - Engine: Pure WebGL2 with 2-FBO 0.25x ping-pong fluid bleed trail (curl advection, 4-neighbor dilation,
  *   stochastic hash decay, velocity-scaled capsule splats, ambient Bezier ghost flow) + automatic Canvas 2D fallback.
@@ -478,7 +478,7 @@ export default function HeroStory() {
     if (!trackEl || !stickyEl || !glCanvas || !overlayCanvas) return undefined;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    trackEl.style.height = prefersReduced ? '100vh' : '490vh';
+    trackEl.style.height = prefersReduced ? '100vh' : '330vh';
 
     const overlayCtx = overlayCanvas.getContext('2d');
     if (!overlayCtx) return undefined;
@@ -762,8 +762,8 @@ export default function HeroStory() {
       const line2Prefix = 'meets a ';
       const line2Accent = 'designer\u2019s eye.';
 
-      const maxWidthRatio = vw < 640 ? 0.9 : 0.84;
-      let sansSize = Math.round(clamp(vw * 0.068, 26, 98));
+      const maxWidthRatio = vw < 640 ? 0.9 : 0.82;
+      let sansSize = Math.round(clamp(vw * 0.052, 24, 72));
       let serifSize = Math.round(sansSize * 1.12);
 
       const measureLines = (sSize, eSize) => {
@@ -784,7 +784,7 @@ export default function HeroStory() {
         m = measureLines(sansSize, serifSize);
       }
 
-      const lineGap = Math.round(sansSize * 1.18);
+      const lineGap = Math.round(sansSize * 1.2);
       const centerY = vh * 0.49;
       const line1Y = Math.round(centerY - lineGap * 0.5 + sansSize * 0.28);
       const line2Y = Math.round(line1Y + lineGap);
@@ -814,7 +814,7 @@ export default function HeroStory() {
         const rowOffset = (gy - scanYMin) * ow;
         for (let gx = sampleStep; gx < ow - sampleStep; gx += sampleStep) {
           const idx = (rowOffset + gx) * 4;
-          if (scan[idx + 3] > 68) {
+          if (scan[idx + 3] > 44) {
             const isTerra = scan[idx] > 110;
             pts.push({
               x: gx / SAMPLE_SCALE,
@@ -841,9 +841,9 @@ export default function HeroStory() {
       const prefix = 'hi, im ';
       const accent = 'riya';
 
-      const maxWidthRatio = vw < 640 ? 0.88 : 0.78;
-      let sansSize = Math.round(clamp(vw * 0.095, 34, 132));
-      let serifSize = Math.round(sansSize * 1.16);
+      const maxWidthRatio = vw < 640 ? 0.86 : 0.72;
+      let sansSize = Math.round(clamp(vw * 0.054, 24, 72));
+      let serifSize = Math.round(sansSize * 1.14);
 
       const measureLine = (sSize, eSize) => {
         oCtx.font = `700 ${sSize}px "Hanken Grotesk", system-ui, sans-serif`;
@@ -856,8 +856,8 @@ export default function HeroStory() {
       let m = measureLine(sansSize, serifSize);
       const maxAllowedW = vw * maxWidthRatio;
       if (m.totalW > maxAllowedW) {
-        sansSize = Math.max(26, Math.floor(sansSize * (maxAllowedW / m.totalW)));
-        serifSize = Math.round(sansSize * 1.16);
+        sansSize = Math.max(22, Math.floor(sansSize * (maxAllowedW / m.totalW)));
+        serifSize = Math.round(sansSize * 1.14);
         m = measureLine(sansSize, serifSize);
       }
 
@@ -883,7 +883,7 @@ export default function HeroStory() {
         const rowOffset = (gy - scanYMin) * ow;
         for (let gx = sampleStep; gx < ow - sampleStep; gx += sampleStep) {
           const idx = (rowOffset + gx) * 4;
-          if (scan[idx + 3] > 68) {
+          if (scan[idx + 3] > 44) {
             const isTerra = scan[idx] > 110;
             pts.push({
               x: gx / SAMPLE_SCALE,
@@ -1256,7 +1256,7 @@ export default function HeroStory() {
 
     const updateDOMChoreography = (p) => {
       if (scrollCueRef.current) {
-        const cueAlpha = 1 - smoothstep(0.02, 0.12, p);
+        const cueAlpha = 1 - smoothstep(0.01, 0.08, p);
         scrollCueRef.current.style.opacity = cueAlpha.toFixed(3);
       }
 
@@ -1351,9 +1351,9 @@ export default function HeroStory() {
       }
 
       // 3-Act Morph Progress:
-      // Act 1: 0.00 - 0.22 | Morph 1->2: 0.22 - 0.36 | Act 2: 0.36 - 0.54 | Morph 2->3: 0.54 - 0.68 | Act 3: 0.68 - 1.00
-      const morph12 = clamp((smoothP - 0.22) / 0.14, 0, 1);
-      const morph23 = clamp((smoothP - 0.54) / 0.14, 0, 1);
+      // Act 1: 0.00 - 0.08 | Morph 1->2: 0.08 - 0.28 | Act 2: 0.28 - 0.44 | Morph 2->3: 0.44 - 0.68 | Act 3: 0.68 - 1.00
+      const morph12 = clamp((smoothP - 0.08) / 0.2, 0, 1);
+      const morph23 = clamp((smoothP - 0.44) / 0.24, 0, 1);
 
       const showLens = smoothP >= 0.66 && pointer.inPortrait;
       pointer.lensAlpha += ((showLens ? 1 : 0) - pointer.lensAlpha) * (1 - Math.pow(1 - 0.22, dt));
@@ -1446,7 +1446,7 @@ export default function HeroStory() {
           gl.uniform1i(pl.uTrailTex, 0);
           gl.uniform2f(pl.uResolution, vw, vh);
           gl.uniform1f(pl.uDpr, dpr);
-          gl.uniform1f(pl.uPointSize, 1.12);
+          gl.uniform1f(pl.uPointSize, 1.24);
           gl.uniform1f(pl.uTime, timeSec);
           gl.uniform1f(pl.uMorph12, morph12);
           gl.uniform1f(pl.uMorph23, morph23);
@@ -1473,7 +1473,7 @@ export default function HeroStory() {
         const damp = Math.pow(0.84, dt);
         const hotDecay = Math.pow(0.92, dt);
         const maskLens = pointer.lensAlpha > 0.5;
-        const pixSize = 1.05;
+        const pixSize = 1.28;
 
         for (let b = 0; b < buckets.length; b++) buckets[b].length = 0;
 
