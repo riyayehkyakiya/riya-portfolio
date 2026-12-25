@@ -2,25 +2,149 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
 import { portfolioData } from '../data/portfolio';
+import PixelHeading from './PixelHeading';
 import '../styles/volumetric.css';
 
-const BAYER4 = [
-  [0 / 16, 8 / 16, 2 / 16, 10 / 16],
-  [12 / 16, 4 / 16, 14 / 16, 6 / 16],
-  [3 / 16, 11 / 16, 1 / 16, 9 / 16],
-  [15 / 16, 7 / 16, 13 / 16, 5 / 16],
-];
+/* ============================================================================
+   0. GLSL ES1 ROOM SHADER — Gradients + Linear Fog + Screen-Space 1x1 Pixels
+   (Strictly behind exhibits; matches AmbientPixelCanvas Bayer 4x4 wave)
+   ============================================================================ */
+const ROOM_VERT = `
+varying vec2 vUv;
+varying vec3 vWorldPos;
+varying float vFogDepth;
+
+void main() {
+  vUv = uv;
+  vec4 worldPos = modelMatrix * vec4(position, 1.0);
+  vWorldPos = worldPos.xyz;
+  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+  vFogDepth = -mvPos.z;
+  gl_Position = projectionMatrix * mvPos;
+}
+`;
+
+const ROOM_FRAG = `
+precision highp float;
+
+varying vec2 vUv;
+varying vec3 vWorldPos;
+varying float vFogDepth;
+
+uniform float uSurfaceType;
+uniform float uTime;
+uniform float uDpr;
+uniform vec2 uViewport;
+uniform vec2 uPointer;
+uniform float uWalkPhase;
+
+float bayer4(vec2 cell) {
+  float x = floor(mod(cell.x, 4.0));
+  float y = floor(mod(cell.y, 4.0));
+  if (y < 0.5) {
+    if (x < 0.5) return 0.0 / 16.0;
+    else if (x < 1.5) return 8.0 / 16.0;
+    else if (x < 2.5) return 2.0 / 16.0;
+    else return 10.0 / 16.0;
+  } else if (y < 1.5) {
+    if (x < 0.5) return 12.0 / 16.0;
+    else if (x < 1.5) return 4.0 / 16.0;
+    else if (x < 2.5) return 14.0 / 16.0;
+    else return 6.0 / 16.0;
+  } else if (y < 2.5) {
+    if (x < 0.5) return 3.0 / 16.0;
+    else if (x < 1.5) return 11.0 / 16.0;
+    else if (x < 2.5) return 1.0 / 16.0;
+    else return 9.0 / 16.0;
+  } else {
+    if (x < 0.5) return 15.0 / 16.0;
+    else if (x < 1.5) return 7.0 / 16.0;
+    else if (x < 2.5) return 13.0 / 16.0;
+    else return 5.0 / 16.0;
+  }
+}
+
+vec3 evalOuterWall(float t) {
+  vec3 c0 = vec3(0.9490, 0.9098, 0.8471); // #F2E8D8
+  vec3 c1 = vec3(0.9804, 0.9608, 0.9216); // #FAF5EB
+  vec3 c2 = vec3(0.9608, 0.9216, 0.8627); // #F5EBDC
+  vec3 c3 = vec3(0.9216, 0.8627, 0.7843); // #EBDCC8
+  if (t < 0.20) return mix(c0, c1, t / 0.20);
+  if (t < 0.60) return c1;
+  if (t < 0.86) return mix(c1, c2, (t - 0.60) / 0.26);
+  return mix(c2, c3, clamp((t - 0.86) / 0.14, 0.0, 1.0));
+}
+
+vec3 evalInnerWall(float t) {
+  vec3 c0 = vec3(0.9569, 0.9216, 0.8667); // #F4EBDD
+  vec3 c1 = vec3(1.0000, 0.9922, 0.9725); // #FFFDF8
+  vec3 c2 = vec3(0.9843, 0.9569, 0.9059); // #FBF4E7
+  vec3 c3 = vec3(0.9294, 0.8784, 0.8000); // #EDE0CC
+  if (t < 0.30) return mix(c0, c1, t / 0.30);
+  if (t < 0.80) return mix(c1, c2, (t - 0.30) / 0.50);
+  return mix(c2, c3, clamp((t - 0.80) / 0.20, 0.0, 1.0));
+}
+
+vec3 evalFloor(float rt) {
+  vec3 c0 = vec3(0.9020, 0.8235, 0.7098); // #E6D2B5
+  vec3 c1 = vec3(0.9373, 0.8784, 0.7882); // #EFE0C9
+  vec3 c2 = vec3(0.9216, 0.8627, 0.7843); // #EBDCC8
+  if (rt < 0.55) return mix(c0, c1, rt / 0.55);
+  return mix(c1, c2, clamp((rt - 0.55) / 0.45, 0.0, 1.0));
+}
+
+void main() {
+  vec3 surfaceCol;
+  if (uSurfaceType < 0.5) {
+    surfaceCol = evalOuterWall(clamp(1.0 - vUv.y, 0.0, 1.0));
+  } else if (uSurfaceType < 1.5) {
+    surfaceCol = evalInnerWall(clamp(1.0 - vUv.y, 0.0, 1.0));
+  } else if (uSurfaceType < 2.5) {
+    float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
+    surfaceCol = evalFloor(rt);
+  } else {
+    surfaceCol = vec3(0.9765, 0.9490, 0.8980); // #F9F2E5
+  }
+
+  float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
+  vec3 col = mix(surfaceCol, vec3(0.9804, 0.9647, 0.9373), fogFactor); // #FAF6EF
+
+  vec2 safeViewport = max(uViewport, vec2(1.0));
+  vec2 cssPos = vec2(gl_FragCoord.x, safeViewport.y * uDpr - gl_FragCoord.y) / max(uDpr, 1.0);
+  vec2 inCell = mod(cssPos, 7.0);
+  if (inCell.x < 1.0 && inCell.y < 1.0) {
+    vec2 cellIdx = floor(cssPos / 7.0);
+    vec2 n = (cellIdx * 7.0) / safeViewport;
+    float waveT = uTime * 0.48 + uWalkPhase * 0.55;
+    float c1 = 0.54 + 0.18 * sin(n.x * 3.1 - waveT + uPointer.x * 1.4) + (n.x - 0.5) * 0.22;
+    float c2 = 0.48 + 0.15 * cos(n.y * 2.9 + waveT * 0.8 + uPointer.y * 1.4) - (n.y - 0.5) * 0.36;
+    float d1 = n.y - c1;
+    float band1 = d1 * d1 < 0.062 ? exp(-(d1 * d1) / 0.019) : 0.0;
+    float d2 = n.x - c2;
+    float band2 = d2 * d2 < 0.052 ? exp(-(d2 * d2) / 0.016) * 0.72 : 0.0;
+    float intensity = band1 + band2 * 0.64;
+    if (intensity >= 0.14 && intensity > bayer4(cellIdx) * 0.94) {
+      float depthFade = mix(1.0, 0.35, fogFactor);
+      if (intensity > 0.78) {
+        col = mix(col, vec3(0.7843, 0.3529, 0.2275), 0.17 * depthFade); // #C85A3A
+      } else {
+        col = mix(col, vec3(0.6510, 0.6118, 0.5490), 0.28 * depthFade); // stone
+      }
+    }
+  }
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
 
 /* ============================================================================
    1. PROCEDURAL SPOTIFY AURA COVER (1134 x 1526, 567 : 763 portrait aspect)
    ============================================================================ */
-function createAuraCoverCanvas() {
-  const w = 1134;
-  const h = 1526;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
+function drawAuraCoverCanvas(c) {
+  const w = c.width;
+  const h = c.height;
   const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
 
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0, '#FFFDF8');
@@ -34,11 +158,11 @@ function createAuraCoverCanvas() {
   ctx.strokeRect(42, 42, w - 84, h - 84);
 
   ctx.fillStyle = '#C85A3A';
-  ctx.font = '600 24px "IBM Plex Mono", monospace';
+  ctx.font = '700 24px "Space Mono", monospace';
   ctx.fillText('AURA SESSION', 76, 108);
 
   ctx.fillStyle = 'rgba(20, 20, 19, 0.58)';
-  ctx.font = '400 22px "IBM Plex Mono", monospace';
+  ctx.font = '400 22px "Space Mono", monospace';
   ctx.textAlign = 'right';
   ctx.fillText('Deep Focus Recovery Arc', w - 76, 108);
   ctx.textAlign = 'left';
@@ -79,7 +203,7 @@ function createAuraCoverCanvas() {
   ctx.setLineDash([]);
 
   ctx.fillStyle = '#141413';
-  ctx.font = '600 22px "IBM Plex Mono", monospace';
+  ctx.font = '700 22px "Space Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('✳  PHASE 2 OF 4 · ACTIVATE · Kerala · Bonobo', cx, h * 0.675);
 
@@ -127,7 +251,7 @@ function createAuraCoverCanvas() {
   ctx.stroke();
 
   const phases = ['01 SETTLE', '02 ACTIVATE', '03 DEEP FLOW', '04 LAND'];
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
+  ctx.font = '400 18px "Space Mono", monospace';
   phases.forEach((phase, idx) => {
     const px = curveLeft + (idx / 3) * (curveRight - curveLeft);
     ctx.fillStyle = idx === 1 ? '#C85A3A' : 'rgba(20, 20, 19, 0.52)';
@@ -137,154 +261,18 @@ function createAuraCoverCanvas() {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(20, 20, 19, 0.48)';
-  ctx.font = '400 18px "IBM Plex Mono", monospace';
+  ctx.font = '400 18px "Space Mono", monospace';
   ctx.fillText('01 · AI-PM CONCEPT', 76, h - 76);
   ctx.textAlign = 'right';
   ctx.fillText('40-MIN ADAPTIVE ARC', w - 76, h - 76);
-
-  return c;
 }
 
-function createWallHalftoneTexture(stops, repeatX, maxAniso, phaseOffset = 0) {
-  const w = 512;
-  const h = 256;
-  const base = document.createElement('canvas');
-  base.width = w;
-  base.height = h;
-  const baseCtx = base.getContext('2d');
-  const g = baseCtx.createLinearGradient(0, 0, 0, h);
-  stops.forEach(([pos, col]) => g.addColorStop(pos, col));
-  baseCtx.fillStyle = g;
-  baseCtx.fillRect(0, 0, w, h);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.repeat.set(repeatX, 1);
-  tex.anisotropy = Math.min(4, maxAniso || 1);
-
-  const cell = 8;
-  const cols = w / cell;
-  const rows = h / cell;
-  const curve1X = new Float32Array(cols);
-  const curve2Y = new Float32Array(rows);
-
-  const update = (timeSec) => {
-    ctx.drawImage(base, 0, 0);
-    const t = timeSec * 0.42 + phaseOffset;
-
-    for (let gx = 0; gx < cols; gx++) {
-      const nx = gx / cols;
-      curve1X[gx] =
-        0.52 + 0.19 * Math.sin(nx * Math.PI * 2 - t) + 0.08 * Math.cos(nx * Math.PI * 4 + t * 0.6);
-    }
-    for (let gy = 0; gy < rows; gy++) {
-      const ny = gy / rows;
-      curve2Y[gy] = 0.5 + 0.22 * Math.cos(ny * 2.8 + t * 0.75);
-    }
-
-    const stoneXY = [];
-    const terraXY = [];
-
-    for (let gy = 0; gy < rows; gy++) {
-      const ny = gy / rows;
-      const c2 = curve2Y[gy];
-      const bRow = BAYER4[gy & 3];
-      for (let gx = 0; gx < cols; gx++) {
-        const nx = gx / cols;
-        const d1 = ny - curve1X[gx];
-        const band1 = d1 * d1 < 0.068 ? Math.exp(-(d1 * d1) / 0.022) : 0;
-        let d2 = nx - c2;
-        if (d2 > 0.5) d2 -= 1;
-        if (d2 < -0.5) d2 += 1;
-        const band2 = d2 * d2 < 0.055 ? Math.exp(-(d2 * d2) / 0.018) * 0.68 : 0;
-        const intensity = band1 + band2 * 0.62;
-        if (intensity < 0.15) continue;
-        if (intensity > bRow[gx & 3] * 0.94) {
-          if (intensity > 0.76) {
-            terraXY.push(gx * cell, gy * cell);
-          } else {
-            stoneXY.push(gx * cell, gy * cell);
-          }
-        }
-      }
-    }
-
-    ctx.fillStyle = 'rgba(166, 156, 140, 0.24)';
-    for (let i = 0; i < stoneXY.length; i += 2) {
-      ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1.8, 1.8);
-    }
-
-    ctx.fillStyle = 'rgba(200, 90, 58, 0.15)';
-    for (let i = 0; i < terraXY.length; i += 2) {
-      ctx.fillRect(terraXY[i], terraXY[i + 1], 1.8, 1.8);
-    }
-
-    tex.needsUpdate = true;
-  };
-
-  update(0);
-  return { tex, update };
-}
-
-function makeFloorTexture() {
+function createAuraCoverCanvas() {
   const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext('2d');
-  const rIn = (512 * 12.2) / 18;
-  const g = ctx.createRadialGradient(512, 512, rIn, 512, 512, 512);
-  g.addColorStop(0, '#E6D2B5');
-  g.addColorStop(0.55, '#EFE0C9');
-  g.addColorStop(1, '#EBDCC8');
-  ctx.fillStyle = '#E6D2B5';
-  ctx.fillRect(0, 0, 1024, 1024);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  const cell = 8;
-  const stoneXY = [];
-  const terraXY = [];
-  for (let gy = 0; gy < 1024 / cell; gy++) {
-    const py = gy * cell + 4;
-    const dy = py - 512;
-    const bRow = BAYER4[gy & 3];
-    for (let gx = 0; gx < 1024 / cell; gx++) {
-      const px = gx * cell + 4;
-      const dx = px - 512;
-      const dist = Math.hypot(dx, dy);
-      if (dist < rIn - 6 || dist > 510) continue;
-      const radialNorm = (dist - rIn) / (512 - rIn);
-      const angle = Math.atan2(dy, dx);
-      const wave = 0.5 + 0.24 * Math.sin(angle * 6 + radialNorm * 3.2);
-      const d = radialNorm - wave;
-      const intensity = d * d < 0.08 ? Math.exp(-(d * d) / 0.024) * 0.92 : 0;
-      if (intensity < 0.16) continue;
-      if (intensity > bRow[gx & 3] * 0.95) {
-        if (intensity > 0.78) terraXY.push(px, py);
-        else stoneXY.push(px, py);
-      }
-    }
-  }
-
-  ctx.fillStyle = 'rgba(166, 156, 140, 0.22)';
-  for (let i = 0; i < stoneXY.length; i += 2) {
-    ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1.8, 1.8);
-  }
-  ctx.fillStyle = 'rgba(200, 90, 58, 0.13)';
-  for (let i = 0; i < terraXY.length; i += 2) {
-    ctx.fillRect(terraXY[i], terraXY[i + 1], 1.8, 1.8);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  c.width = 1134;
+  c.height = 1526;
+  drawAuraCoverCanvas(c);
+  return c;
 }
 
 function makeRadialMaskTexture(rgb, alpha, stopPct) {
@@ -320,15 +308,15 @@ function drawPlaqueCanvas(canvas, project) {
   ctx.textBaseline = 'alphabetic';
 
   ctx.fillStyle = '#141413';
-  ctx.font = '600 50px "Hanken Grotesk", system-ui, sans-serif';
+  ctx.font = '700 50px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif';
   ctx.fillText(titleCase(project.title), 30, 82);
 
   ctx.fillStyle = '#C85A3A';
-  ctx.font = 'italic 400 32px "IBM Plex Mono", monospace';
+  ctx.font = 'italic 400 32px "Space Mono", monospace';
   ctx.fillText(project.cardRole, 30, 144);
 
   ctx.fillStyle = 'rgba(20, 20, 19, 0.68)';
-  ctx.font = '400 25px "IBM Plex Mono", monospace';
+  ctx.font = '400 25px "Space Mono", monospace';
   const metaText = `${project.orderLabel} · ${project.duration.toUpperCase()} · ${project.basis.toUpperCase()}`;
   ctx.fillText(metaText, 30, 204);
 }
@@ -596,10 +584,22 @@ export default function WorkSection() {
 
     const camera = new THREE.PerspectiveCamera(56, 16 / 9, 0.05, 100);
 
+    const sharedUniforms = {
+      uTime: { value: 0 },
+      uDpr: { value: renderer.getPixelRatio() },
+      uViewport: { value: new THREE.Vector2(stageEl.clientWidth || window.innerWidth, stageEl.clientHeight || window.innerHeight) },
+      uPointer: { value: new THREE.Vector2(0, 0) },
+      uWalkPhase: { value: 0 },
+    };
+
     const resize = () => {
       const w = stageEl.clientWidth || window.innerWidth;
       const h = stageEl.clientHeight || window.innerHeight;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h, false);
+      sharedUniforms.uDpr.value = renderer.getPixelRatio();
+      sharedUniforms.uViewport.value.set(w, h);
       camera.fov = w >= h ? 56 : 70;
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
@@ -611,53 +611,43 @@ export default function WorkSection() {
     const H = 6.2;
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    const outerWallHalftone = createWallHalftoneTexture(
-      [
-        [0, '#F2E8D8'],
-        [0.2, '#FAF5EB'],
-        [0.6, '#FAF5EB'],
-        [0.86, '#F5EBDC'],
-        [1, '#EBDCC8'],
-      ],
-      9,
-      maxAniso,
-      0
-    );
-    const innerWallHalftone = createWallHalftoneTexture(
-      [
-        [0, '#F4EBDD'],
-        [0.3, '#FFFDF8'],
-        [0.8, '#FBF4E7'],
-        [1, '#EDE0CC'],
-      ],
-      6,
-      maxAniso,
-      1.7
-    );
-    const outerTex = outerWallHalftone.tex;
-    const innerTex = innerWallHalftone.tex;
-    const floorTex = makeFloorTexture();
+    const createRoomMaterial = (surfaceType, side) =>
+      new THREE.ShaderMaterial({
+        vertexShader: ROOM_VERT,
+        fragmentShader: ROOM_FRAG,
+        uniforms: {
+          uSurfaceType: { value: surfaceType },
+          uTime: sharedUniforms.uTime,
+          uDpr: sharedUniforms.uDpr,
+          uViewport: sharedUniforms.uViewport,
+          uPointer: sharedUniforms.uPointer,
+          uWalkPhase: sharedUniforms.uWalkPhase,
+        },
+        side,
+        fog: false,
+        toneMapped: false,
+      });
 
     const outerWallGeo = new THREE.CylinderGeometry(R, R, H, 160, 1, true);
-    const outerWallMat = new THREE.MeshBasicMaterial({ map: outerTex, side: THREE.BackSide });
+    const outerWallMat = createRoomMaterial(0.0, THREE.BackSide);
     const outerWall = new THREE.Mesh(outerWallGeo, outerWallMat);
     outerWall.position.y = H / 2;
     scene.add(outerWall);
 
     const innerWallGeo = new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true);
-    const innerWallMat = new THREE.MeshBasicMaterial({ map: innerTex, side: THREE.FrontSide });
+    const innerWallMat = createRoomMaterial(1.0, THREE.FrontSide);
     const innerWall = new THREE.Mesh(innerWallGeo, innerWallMat);
     innerWall.position.y = H / 2;
     scene.add(innerWall);
 
     const floorGeo = new THREE.CircleGeometry(R, 160);
-    const floorMat = new THREE.MeshBasicMaterial({ map: floorTex });
+    const floorMat = createRoomMaterial(2.0, THREE.FrontSide);
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
     const ceilingGeo = new THREE.CircleGeometry(R, 160);
-    const ceilingMat = new THREE.MeshBasicMaterial({ color: '#F9F2E5', side: THREE.BackSide });
+    const ceilingMat = createRoomMaterial(3.0, THREE.BackSide);
     const ceiling = new THREE.Mesh(ceilingGeo, ceilingMat);
     ceiling.rotation.x = -Math.PI / 2;
     ceiling.position.y = H;
@@ -972,7 +962,7 @@ export default function WorkSection() {
     const onPointerDown = (e) => {
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) return;
-      if (e.target.closest('.wg-gui button, .wg-gui a')) return;
+      if (e.target.closest('.wg-gui button, .wg-gui a, .wg-caption')) return;
       pointerDown = true;
       pointerMoved = false;
       startX = e.clientX;
@@ -982,8 +972,14 @@ export default function WorkSection() {
     };
 
     const onPointerMove = (e) => {
+      const rect = stageEl.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+      sharedUniforms.uPointer.value.set(nx, ny);
+
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) {
+        stageEl.removeAttribute('data-cta-cursor');
         hidePill();
         return;
       }
@@ -993,6 +989,7 @@ export default function WorkSection() {
         if (!pointerMoved && Math.hypot(dx, dy) > 6) {
           pointerMoved = true;
           stageEl.classList.add('is-dragging');
+          stageEl.removeAttribute('data-cta-cursor');
           if (mode === 'focus' || mode === 'glide-to-focus') {
             stepBackToWalk();
             angleAtDown = targetTh;
@@ -1001,6 +998,7 @@ export default function WorkSection() {
         if (pointerMoved) {
           const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
           targetTh = angleAtDown + delta * 0.0022;
+          stageEl.removeAttribute('data-cta-cursor');
           hidePill();
           return;
         }
@@ -1008,6 +1006,8 @@ export default function WorkSection() {
 
       const hit = pickExhibit(e.clientX, e.clientY);
       stageEl.classList.toggle('is-hovering', Boolean(hit));
+      if (hit) stageEl.setAttribute('data-cta-cursor', '');
+      else stageEl.removeAttribute('data-cta-cursor');
       if (mode === 'focus' && hit && hit === focusedMesh) {
         showPillAt(e.clientX, e.clientY);
       } else {
@@ -1040,6 +1040,8 @@ export default function WorkSection() {
 
     const onPointerLeave = () => {
       stageEl.classList.remove('is-hovering');
+      stageEl.removeAttribute('data-cta-cursor');
+      sharedUniforms.uPointer.value.set(0, 0);
       hidePill();
     };
 
@@ -1124,6 +1126,8 @@ export default function WorkSection() {
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (disposed) return;
+        drawAuraCoverCanvas(auraCanvas);
+        auraTex.needsUpdate = true;
         plaqueEntries.forEach((entry) => {
           drawPlaqueCanvas(entry.canvas, entry.project);
           entry.tex.needsUpdate = true;
@@ -1134,7 +1138,6 @@ export default function WorkSection() {
     // Animation Loop
     let rafId = 0;
     let lastTime = performance.now();
-    let lastPixelUpdate = 0;
     const animate = (now) => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
@@ -1142,15 +1145,9 @@ export default function WorkSection() {
       lastTime = now;
 
       if (!reducedMotionMq.matches && !uiStateRef.current.overlayOpen && !uiStateRef.current.listOpen) {
-        if (now - lastPixelUpdate >= 66) {
-          lastPixelUpdate = now;
-          const timeSec = now * 0.001;
-          outerWallHalftone.update(timeSec);
-          innerWallHalftone.update(timeSec);
-        }
-        outerTex.offset.x = (now * 0.000008) % 1;
-        innerTex.offset.x = -(now * 0.000006) % 1;
+        sharedUniforms.uTime.value = now * 0.001;
       }
+      sharedUniforms.uWalkPhase.value = currentPose.th;
 
       if (mode === 'opening' && openingAnim) {
         const t = Math.min(1, (now - openingAnim.start) / openingAnim.duration);
@@ -1202,6 +1199,7 @@ export default function WorkSection() {
       disposed = true;
       clearTimeout(failsafe);
       cancelAnimationFrame(rafId);
+      stageEl.removeAttribute('data-cta-cursor');
       stageEl.removeEventListener('pointerdown', onPointerDown);
       stageEl.removeEventListener('pointermove', onPointerMove);
       stageEl.removeEventListener('pointerup', onPointerUp);
@@ -1217,7 +1215,7 @@ export default function WorkSection() {
       [outerWallMat, innerWallMat, floorMat, ceilingMat, haloMat, shadowMat, frameMat, ...projectMaterials, ...plaqueMaterials].forEach(
         (m) => m.dispose()
       );
-      [outerTex, innerTex, floorTex, haloTex, shadowTex, auraTex, ...coverTextures.filter((t) => t && t !== auraTex), ...plaqueEntries.map((e) => e.tex)].forEach(
+      [haloTex, shadowTex, auraTex, ...coverTextures.filter((t) => t && t !== auraTex), ...plaqueEntries.map((e) => e.tex)].forEach(
         (t) => t.dispose()
       );
       renderer.dispose();
@@ -1261,28 +1259,16 @@ export default function WorkSection() {
         </div>
 
         <div className="wg-caption">
-          <span className="wg-mask">
-            <span className="wg-kicker wg-reveal-line" style={{ animationDelay: '370ms' }}>
-              YOU ARE WALKING PAST
-            </span>
-          </span>
-          <div className="wg-headline-row">
-            <span className="wg-mask">
-              <h1 className="wg-headline wg-reveal-line" style={{ animationDelay: '430ms' }}>
-                SELECTED WORK
-              </h1>
-            </span>
-            <span className="wg-mask">
-              <button
-                type="button"
-                className="wg-view-all wg-reveal-line"
-                style={{ animationDelay: '490ms' }}
-                data-cta-cursor
-                onClick={openListView}
-              >
-                VIEW ALL PROJECTS →
-              </button>
-            </span>
+          <div className="wg-headline-row wg-reveal-ctrl" style={{ animationDelay: '380ms' }}>
+            <PixelHeading id="work-heading" text="work" align="left" className="wg-pixel-heading" />
+            <button
+              type="button"
+              className="wg-view-all"
+              data-cta-cursor=""
+              onClick={openListView}
+            >
+              VIEW ALL PROJECTS →
+            </button>
           </div>
         </div>
       </div>

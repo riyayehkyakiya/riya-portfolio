@@ -1,48 +1,3 @@
-/* UWT Grotesk (Unwritten Type Foundry) — activates immediately if installed locally.
-   To self-host licensed webfont files later, drop them in public/fonts/ and add
-   url('/fonts/UWTGrotesk-*.woff2') format('woff2') inside each src list below.
-   When not installed locally, falls back cleanly to Hanken Grotesk (same designer,
-   Alfredo Marco Pradil — closest free neo-grotesk twin). */
-@font-face {
-  font-family: 'UWT Grotesk';
-  src: local('UWT Grotesk Regular'), local('UWT Grotesk'), local('UWTGrotesk-Regular');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'UWT Grotesk';
-  src: local('UWT Grotesk Italic'), local('UWTGrotesk-Italic');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'UWT Grotesk';
-  src: local('UWT Grotesk Medium'), local('UWTGrotesk-Medium');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'UWT Grotesk';
-  src: local('UWT Grotesk SemiBold'), local('UWT Grotesk Semibold'), local('UWTGrotesk-SemiBold');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'UWT Grotesk';
-  src: local('UWT Grotesk Bold'), local('UWTGrotesk-Bold');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   /* Core Palette — White + Black Wireframe + Terracotta + Warm Sand + Pastel Yellow */
   --bg: #ffffff;
@@ -59,11 +14,11 @@
   --yellow: #fce588;
   --yellow-soft: #fdf2bd;
 
-  /* Typography */
-  --font-serif: 'UWT Grotesk', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-sans: 'UWT Grotesk', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: var(--font-sans);
-  --font-code: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typography — Warm Humanist Studio */
+  --font-serif: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-hand: 'Caveat', cursive;
 
   /* Layout */
@@ -96,8 +51,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  /* Hand-drawn pastel-yellow & terracotta zine arrow cursor */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26' fill='none'%3E%3Cpath d='M5 3.5 L20.5 12.2 L12.8 14.4 L9.2 21.8 Z' fill='%23FCE588'/%3E%3Cpath d='M3.5 2.5 C7.8 5.2 14.5 9.1 19.5 11.8 C16.2 12.8 13.8 13.4 11.8 14 C10.6 16.5 9.2 19.2 7.8 21.8 C6.4 16.2 4.8 8.8 3.5 2.5 Z' stroke='%23C85A3A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  cursor: auto;
 }
 
 code,
@@ -110,16 +64,6 @@ samp {
 
 :not(pre) > code {
   font-size: 0.88em;
-}
-
-a,
-button,
-summary,
-[role='button'],
-[role='tab'],
-[role='radio'] {
-  /* Mini hand-drawn doodle star cursor on hover over every interactive element */
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M17.5 3.5 L20.6 11.8 L29.5 12.2 L22.4 17.5 L25.2 26.2 L17.3 21 L9.8 26 L12.4 17.5 L6 12.2 L14.6 11.6 Z' fill='%23FCE588'/%3E%3Cpath d='M16 4.5 C17.2 7.2 18.4 10.6 19.4 12.6 C22.2 12.5 25.8 12.6 28.2 13 C26 15.1 23.4 17.2 21.4 18.6 C22.3 21.6 23.2 24.9 23.7 27.2 C21.4 25.7 18.6 23.3 16.7 21.6 C14.3 23.6 11.9 25.7 9.8 27.1 C10.4 24.1 11.4 20.9 12.2 18.6 C9.9 17.1 7.1 15.4 5.1 14.1 C7.9 13.4 11.2 13.1 13.8 12.9 C14.6 10.2 15.4 7.1 16 4.5' stroke='%23C85A3A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 13 13, pointer !important;
 }
 
 ::selection {

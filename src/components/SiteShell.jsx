@@ -14,10 +14,10 @@ function smoothstep(edge0, edge1, x) {
 }
 
 const MENU_ITEMS = [
-  { to: '/', label: 'Home', num: '01' },
-  { to: '/work', label: 'Work', num: '02' },
-  { to: '/process', label: 'Process', num: '03' },
-  { to: '/about', label: 'About', num: '04' },
+  { to: '/', label: 'Home' },
+  { to: '/work', label: 'Work' },
+  { to: '/process', label: 'Process' },
+  { to: '/about', label: 'About' },
 ];
 
 function getActiveNav(pathname) {
@@ -98,37 +98,46 @@ export default function SiteShell({ children }) {
     };
   }, []);
 
-  // Global Viki 11x11px square difference cursor over `.viki-raw-link` and `[data-cta-cursor]` elements
+  // Global 11x11px square difference cursor over interactive CTAs (normal cursor everywhere else)
   const activeCursorLinkRef = useRef(null);
 
   useEffect(() => {
     const cursorEl = diffCursorRef.current;
     if (!cursorEl) return undefined;
 
-    const onMove = (e) => {
-      const link = e.target?.closest?.('.viki-raw-link, [data-cta-cursor]');
-      if (link) {
-        if (activeCursorLinkRef.current !== link) {
-          activeCursorLinkRef.current = link;
-          cursorEl.classList.add('is-active');
-        }
-        cursorEl.style.transform = `translate3d(${e.clientX - 5.5}px, ${e.clientY - 5.5}px, 0)`;
-      } else if (activeCursorLinkRef.current) {
-        activeCursorLinkRef.current = null;
-        cursorEl.classList.remove('is-active');
-      }
-    };
+    const finePointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const CTA_SELECTOR =
+      '.viki-raw-link, [data-cta-cursor], a[href], button:not(:disabled):not([data-no-cta-cursor]), [role="button"]:not([data-no-cta-cursor])';
 
-    const onLeave = () => {
+    const deactivate = () => {
       activeCursorLinkRef.current = null;
       cursorEl.classList.remove('is-active');
     };
 
-    document.addEventListener('mousemove', onMove, { passive: true });
-    document.addEventListener('mouseleave', onLeave);
+    const onMove = (e) => {
+      if (!finePointerMq.matches || e.pointerType === 'touch') {
+        deactivate();
+        return;
+      }
+      const cta = e.target?.closest?.(CTA_SELECTOR);
+      if (cta && !cta.hasAttribute('data-no-cta-cursor')) {
+        if (activeCursorLinkRef.current !== cta) {
+          activeCursorLinkRef.current = cta;
+          cursorEl.classList.add('is-active');
+        }
+        cursorEl.style.transform = `translate3d(${e.clientX - 5.5}px, ${e.clientY - 5.5}px, 0)`;
+      } else if (activeCursorLinkRef.current) {
+        deactivate();
+      }
+    };
+
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', deactivate);
+    document.addEventListener('mouseleave', deactivate);
     return () => {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', deactivate);
+      document.removeEventListener('mouseleave', deactivate);
     };
   }, []);
 
@@ -394,7 +403,6 @@ export default function SiteShell({ children }) {
                     </svg>
                   </span>
                   <span>{item.label}</span>
-                  <span className="rd-panel-num">{item.num}</span>
                 </Link>
               </li>
             ))}
@@ -427,6 +435,7 @@ export default function SiteShell({ children }) {
           <button
             type="button"
             className="rd-shell-scrim"
+            data-no-cta-cursor=""
             aria-label="Close menu"
             onClick={() => closeMenu()}
           />

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { portfolioData } from '../data/portfolio';
+import PixelHeading from './PixelHeading';
 
 const PROCESS_STAGES = [
   {
@@ -67,9 +68,9 @@ const PROCESS_STAGES = [
 
 /**
  * ProcessSection (Menu 03):
- * Single-screen desktop architectural split — manifesto on the left,
- * Evrone-inspired 4-stage horizontal expanding columns with minimalist
- * skill tags on the right.
+ * Single-screen Evrone-inspired layout — movable pixel heading + manifesto above,
+ * full-width 4-column rail of oversized numerals with click-to-expand stage details
+ * and minimalist Space Mono skill tags below.
  */
 export default function ProcessSection() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -90,8 +91,6 @@ export default function ProcessSection() {
     );
   }, []);
 
-  const activeStage = stages[activeIndex] || stages[0];
-
   const handleKeyDown = (event, index) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
@@ -109,86 +108,62 @@ export default function ProcessSection() {
       className="rd-process-section"
     >
       <div className="pr-stage">
-        {/* Left Architectural Column (~33%) */}
-        <div className="pr-left">
-          <h1 id="process-heading" className="rd-page-title pr-title">
-            process
-          </h1>
-
-          <div className="pr-manifesto-block">
-            <p className="pr-subhead">
-              <span className="pr-px-dot" aria-hidden="true" />
-              how i work
-            </p>
-
-            <p className="pr-lead-line">
-              start with the user signal, size the opportunity with data, test small and fast,
-              iterate with honesty.
-            </p>
-          </div>
-
-          <div className="pr-stage-meta" aria-live="polite">
-            <span className="pr-stage-counter">
-              {activeStage.code} <span className="pr-stage-slash">/</span> 0{stages.length}
-            </span>
-            <span className="pr-stage-hint">hover or select a stage</span>
-          </div>
+        <div className="pr-header">
+          <PixelHeading id="process-heading" text="process" align="left" />
+          <p className="pr-intro">
+            start with the user signal, size the opportunity with data, test small and fast,
+            iterate with honesty.
+          </p>
         </div>
 
-        {/* Right Architectural Column (~66%) — Evrone 4-Stage Expanding Columns */}
-        <div className="pr-right">
-          <div
-            className="pr-evrone-rail"
-            role="list"
-            aria-label="Four-stage product problem-solving process"
-          >
-            {stages.map((stage, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <div
-                  key={stage.id}
-                  role="listitem"
-                  className={`pr-col ${isActive ? 'is-active' : ''}`}
-                  onMouseEnter={() => setActiveIndex(index)}
+        <div
+          className="pr-evrone-rail"
+          role="list"
+          aria-label="Four-stage product problem-solving process"
+        >
+          {stages.map((stage, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <div
+                key={stage.id}
+                role="listitem"
+                className={`pr-col ${isActive ? 'is-active' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="pr-col-trigger"
+                  data-cta-cursor=""
+                  aria-expanded={isActive}
+                  aria-controls={`pr-panel-${stage.id}`}
+                  onClick={() => setActiveIndex(index)}
+                  onFocus={() => setActiveIndex(index)}
+                  onKeyDown={(event) => handleKeyDown(event, index)}
                 >
-                  <button
-                    type="button"
-                    className="pr-col-trigger"
-                    aria-expanded={isActive}
-                    aria-controls={`pr-panel-${stage.id}`}
-                    onClick={() => setActiveIndex(index)}
-                    onFocus={() => setActiveIndex(index)}
-                    onKeyDown={(event) => handleKeyDown(event, index)}
-                  >
-                    <span className="pr-col-num" aria-hidden="true">
-                      {stage.num}
-                    </span>
+                  <span className="pr-col-num" aria-hidden="true">
+                    {stage.num}
+                  </span>
 
-                    <span
-                      id={`pr-panel-${stage.id}`}
-                      className="pr-col-body"
-                    >
-                      <span className="pr-col-body-inner">
-                        <span className="pr-col-title">{stage.line}</span>
-                        <span className="pr-col-detail">{stage.detail}</span>
-                        <span
-                          className="pr-col-skills"
-                          role="list"
-                          aria-label={`Skills used in ${stage.line}`}
-                        >
-                          {stage.skills.map((skill) => (
-                            <span key={skill} role="listitem" className="pr-skill-tag">
-                              {skill}
-                            </span>
-                          ))}
-                        </span>
+                  <span id={`pr-panel-${stage.id}`} className="pr-col-body">
+                    <span className="pr-col-body-inner">
+                      <span className="pr-col-title">{stage.line}</span>
+                      <span className="pr-col-detail">{stage.detail}</span>
+                      <span
+                        className="pr-col-skills"
+                        role="list"
+                        aria-label={`Skills used in ${stage.line}`}
+                      >
+                        {stage.skills.map((skill) => (
+                          <span key={skill} role="listitem" className="pr-skill-tag">
+                            {skill}
+                          </span>
+                        ))}
                       </span>
                     </span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

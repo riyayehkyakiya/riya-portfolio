@@ -55,8 +55,8 @@ export default function AmbientPixelCanvas({ subtle = false }) {
     window.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('mouseleave', onLeave, { passive: true });
 
-    const stoneColor = subtle ? 'rgba(166, 156, 140, 0.16)' : 'rgba(166, 156, 140, 0.27)';
-    const terraColor = subtle ? 'rgba(200, 90, 58, 0.10)' : 'rgba(200, 90, 58, 0.16)';
+    const stoneColor = subtle ? 'rgba(166, 156, 140, 0.18)' : 'rgba(166, 156, 140, 0.28)';
+    const terraColor = subtle ? 'rgba(200, 90, 58, 0.11)' : 'rgba(200, 90, 58, 0.17)';
 
     const drawFrame = (ts) => {
       const targetScroll = window.scrollY / Math.max(1, vh);
@@ -65,9 +65,9 @@ export default function AmbientPixelCanvas({ subtle = false }) {
       ctx.fillStyle = '#FDFBF7';
       ctx.fillRect(0, 0, vw, vh);
 
-      // Gentle time + scroll phase so moving pixels respond fluidly across Hero, Work, Practice & About
-      const t = ts * 0.00042 + smoothScrollNorm * 0.9;
-      const cell = vw < 640 ? 10 : 8;
+      // Gentle time + scroll phase so moving pixels respond fluidly across Hero, Work, Process & About
+      const t = ts * 0.00048 + smoothScrollNorm * 0.85;
+      const cell = vw < 640 ? 8 : 7;
       const cols = Math.ceil(vw / cell);
       const rows = Math.ceil(vh / cell);
       const mx = pointer.active ? pointer.x / Math.max(1, vw) - 0.5 : 0;
@@ -111,12 +111,12 @@ export default function AmbientPixelCanvas({ subtle = false }) {
 
       ctx.fillStyle = stoneColor;
       for (let i = 0; i < stoneXY.length; i += 2) {
-        ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1.4, 1.4);
+        ctx.fillRect(Math.round(stoneXY[i]), Math.round(stoneXY[i + 1]), 1, 1);
       }
 
       ctx.fillStyle = terraColor;
       for (let i = 0; i < terraXY.length; i += 2) {
-        ctx.fillRect(terraXY[i], terraXY[i + 1], 1.4, 1.4);
+        ctx.fillRect(Math.round(terraXY[i]), Math.round(terraXY[i + 1]), 1, 1);
       }
 
       if (!prefersReduced) {

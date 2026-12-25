@@ -42,9 +42,9 @@
   --wg-sand: #F6EFE5;
   --wg-page: #FDFBF7;
 
-  --wg-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
-  --wg-serif: 'EB Garamond', Georgia, serif;
-  --wg-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --wg-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --wg-serif: 'Sentient', Georgia, serif;
+  --wg-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --u: clamp(0.68px, min(calc(100vw / 1440), calc(100vh / 900)), 1.32px);
   --w: clamp(0.8px, calc(100vw / 1440), 1.24px);
@@ -57,16 +57,12 @@
   background: var(--wg-wall);
   color: var(--wg-ink);
   touch-action: none;
-  cursor: grab;
+  cursor: auto;
   user-select: none;
 }
 
 #work-section.is-dragging {
-  cursor: grabbing;
-}
-
-#work-section.is-hovering {
-  cursor: pointer;
+  cursor: grabbing !important;
 }
 
 #work-section button {
@@ -171,39 +167,20 @@
   bottom: clamp(46px, calc(54 * var(--u)), 74px);
 }
 
-.wg-kicker {
-  font-family: var(--wg-mono);
-  font-size: max(11px, calc(11 * var(--u)));
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  width: max-content;
-  margin: 0 0 calc(9 * var(--u)) calc(2 * var(--u));
-  color: var(--wg-ink-60);
-}
-
 .wg-headline-row {
   display: flex;
   align-items: flex-end;
-  gap: clamp(18px, calc(28 * var(--u)), 42px);
+  gap: clamp(20px, 2.2vw, 34px);
 }
 
-.wg-headline {
-  margin: 0;
-  font-family: var(--wg-sans);
-  font-weight: 700;
-  font-size: clamp(54px, calc(102 * var(--u)), 130px);
-  line-height: 0.94;
-  padding-bottom: 4px;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  text-transform: uppercase;
-  color: var(--wg-ink);
+.wg-pixel-heading {
+  flex: 0 0 auto;
 }
 
 .wg-view-all {
   min-height: 24px;
-  margin-bottom: calc(10 * var(--u));
-  padding-bottom: calc(2 * var(--u));
+  margin-bottom: 6px;
+  padding-bottom: 2px;
   border-bottom: 1px solid var(--wg-ink);
   font-family: var(--wg-mono);
   font-size: max(11px, calc(11 * var(--u)));
@@ -259,7 +236,7 @@
   left: 0;
   top: 0;
   z-index: 45;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, 16px);
   background: var(--wg-ink);
   color: #FDFBF7;
   font-family: var(--wg-mono);
@@ -809,10 +786,6 @@
 @media (max-width: 1366px), (max-height: 780px) {
   #work-section .wg-arrows {
     top: calc(215 * var(--u));
-  }
-
-  #work-section .wg-headline {
-    font-size: clamp(48px, calc(86 * var(--u)), 104px);
   }
 }
 

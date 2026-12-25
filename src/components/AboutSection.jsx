@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { portfolioData } from '../data/portfolio';
 import VikiLink from './VikiLink';
+import PixelHeading from './PixelHeading';
 
 const LEFT_TILTS = ['-1.5deg', '1.3deg', '-1.2deg'];
 const RIGHT_TILTS = ['1.4deg', '-1.4deg', '1.2deg'];
@@ -12,7 +13,6 @@ function clamp(v, min, max) {
 function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registerCard, side }) {
   return (
     <div className={`ab-garland-track ab-garland-track--${side}`}>
-      <span className="ab-garland-anchor" aria-hidden="true" />
       <div ref={spineRef} className="ab-garland-spine" aria-label={label}>
         {items.map((photo, idx) => {
           const globalIdx = offset + idx;
@@ -26,6 +26,7 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
                 ref={(el) => registerCard(globalIdx, el)}
                 type="button"
                 className="ab-garland-card"
+                data-cta-cursor=""
                 style={{ '--tilt': tilts[idx % tilts.length] }}
                 onClick={() => onSelect(globalIdx)}
                 aria-label={`View photo: ${photo.caption}`}
@@ -52,14 +53,14 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
 /**
  * AboutSection (Menu 04):
  * Balanced 3-column editorial composition over moving pixels:
- * - Left & right columns: beaded vertical garlands attached directly to the header hairline,
+ * - Left & right columns: beaded vertical garlands starting at the top edge of the page,
  *   with differential vertical scroll parallax and damped pendulum sway
- * - Center column (sticky on desktop): personal narrative + minimal say hi CTA
+ * - Center column (sticky on desktop): movable pixel heading + Sentient narrative
+ * - Centered closing "say hi about:" band below the triptych
  */
 export default function AboutSection() {
   const { aboutSection, site } = portfolioData;
   const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const leftSpineRef = useRef(null);
   const rightSpineRef = useRef(null);
@@ -198,16 +199,6 @@ export default function AboutSection() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedPhotoIdx, photos.length]);
 
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(site.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2000);
-    } catch {
-      window.location.href = `mailto:${site.email}`;
-    }
-  };
-
   return (
     <section id="about-section" aria-labelledby="about-heading" className="rd-about-section">
       <div className="ab-triptych">
@@ -225,41 +216,16 @@ export default function AboutSection() {
           />
         </div>
 
-        {/* Center Editorial Column with Opaque-Masked Sticky `about` Header */}
+        {/* Center Editorial Column (sticky on desktop, transparent over ambient pixels) */}
         <div className="ab-col-center">
           <div className="ab-page-head">
-            <h1 id="about-heading" className="rd-page-title">
-              about
-            </h1>
+            <PixelHeading id="about-heading" text="about" align="center" />
           </div>
 
           <div className="ab-copy">
             {aboutSection.paragraphs.map((text, idx) => (
               <p key={idx}>{text}</p>
             ))}
-          </div>
-
-          <div id="say-hi" className="ab-say-hi">
-            <h2 className="ab-say-hi-heading">say hi about:</h2>
-            <p className="ab-say-hi-line">
-              pm, ai-pm, product analytics, or a good playlist.
-            </p>
-            <div className="ab-close-actions">
-              <VikiLink
-                label={`${site.email.toUpperCase()} ↗`}
-                srLabel={`Email Riya at ${site.email}`}
-                href={`mailto:${site.email}`}
-                className="ab-email-link"
-              />
-              <button
-                type="button"
-                className="ab-copy-btn"
-                data-cta-cursor=""
-                onClick={copyEmail}
-              >
-                {copiedEmail ? 'COPIED ✓' : 'COPY'}
-              </button>
-            </div>
           </div>
         </div>
 
@@ -278,6 +244,22 @@ export default function AboutSection() {
         </div>
       </div>
 
+      {/* Centered Closing Say Hi Band below the Triptych */}
+      <div id="say-hi" className="ab-say-hi">
+        <h2 className="ab-say-hi-heading">say hi about:</h2>
+        <p className="ab-say-hi-line">
+          pm, ai-pm, product analytics, or a good playlist.
+        </p>
+        <div className="ab-close-actions">
+          <VikiLink
+            label={`${site.email.toUpperCase()} ↗`}
+            srLabel={`Email Riya at ${site.email}`}
+            href={`mailto:${site.email}`}
+            className="ab-email-link"
+          />
+        </div>
+      </div>
+
       {/* Minimal Photo Lightbox */}
       {activePhoto && (
         <div
@@ -285,6 +267,7 @@ export default function AboutSection() {
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.caption}
+          data-no-cta-cursor=""
           onClick={() => setSelectedPhotoIdx(null)}
         >
           <div className="ab-lightbox-sheet" onClick={(e) => e.stopPropagation()}>
@@ -308,6 +291,7 @@ export default function AboutSection() {
               <div className="ab-lightbox-nav">
                 <button
                   type="button"
+                  data-cta-cursor=""
                   onClick={() =>
                     setSelectedPhotoIdx((selectedPhotoIdx - 1 + photos.length) % photos.length)
                   }
@@ -316,6 +300,7 @@ export default function AboutSection() {
                 </button>
                 <button
                   type="button"
+                  data-cta-cursor=""
                   onClick={() => setSelectedPhotoIdx((selectedPhotoIdx + 1) % photos.length)}
                 >
                   next →

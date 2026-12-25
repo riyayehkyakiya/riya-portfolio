@@ -770,10 +770,10 @@ export default function HeroStory({ footerRef }) {
       let serifSize = Math.round(sansSize * 1.12);
 
       const measureLines = (sSize, eSize) => {
-        oCtx.font = `700 ${sSize}px "Hanken Grotesk", system-ui, sans-serif`;
+        oCtx.font = `700 ${sSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
         const l1W = oCtx.measureText(line1).width;
         const preW = oCtx.measureText(line2Prefix).width;
-        oCtx.font = `italic 400 ${eSize}px "EB Garamond", Georgia, serif`;
+        oCtx.font = `italic 400 ${eSize}px "Sentient", Georgia, serif`;
         const accW = oCtx.measureText(line2Accent).width;
         return { l1W, preW, accW, l2W: preW + accW };
       };
@@ -795,16 +795,16 @@ export default function HeroStory({ footerRef }) {
       oCtx.textBaseline = 'alphabetic';
 
       oCtx.fillStyle = '#141413';
-      oCtx.font = `700 ${sansSize}px "Hanken Grotesk", system-ui, sans-serif`;
+      oCtx.font = `700 ${sansSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
       oCtx.fillText(line1, Math.round((vw - m.l1W) / 2), line1Y);
 
       const line2StartX = Math.round((vw - m.l2W) / 2);
       oCtx.fillStyle = '#141413';
-      oCtx.font = `700 ${sansSize}px "Hanken Grotesk", system-ui, sans-serif`;
+      oCtx.font = `700 ${sansSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
       oCtx.fillText(line2Prefix, line2StartX, line2Y);
 
       oCtx.fillStyle = '#C85A3A';
-      oCtx.font = `italic 400 ${serifSize}px "EB Garamond", Georgia, serif`;
+      oCtx.font = `italic 400 ${serifSize}px "Sentient", Georgia, serif`;
       oCtx.fillText(line2Accent, line2StartX + m.preW, line2Y);
 
       const scanYMin = Math.max(sampleStep, Math.floor((line1Y - serifSize * 1.25) * SAMPLE_SCALE));
@@ -830,7 +830,7 @@ export default function HeroStory({ footerRef }) {
       return pts;
     };
 
-    // Act 2: "hi, im riya" (crisp charcoal Hanken Grotesk + terracotta italic EB Garamond)
+    // Act 2: "hi, im riya" (crisp charcoal Cabinet Grotesk + terracotta italic Sentient)
     const sampleAct2Points = () => {
       const ow = Math.round(vw * SAMPLE_SCALE);
       const oh = Math.round(vh * SAMPLE_SCALE);
@@ -849,9 +849,9 @@ export default function HeroStory({ footerRef }) {
       let serifSize = Math.round(sansSize * 1.14);
 
       const measureLine = (sSize, eSize) => {
-        oCtx.font = `700 ${sSize}px "Hanken Grotesk", system-ui, sans-serif`;
+        oCtx.font = `700 ${sSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
         const preW = oCtx.measureText(prefix).width;
-        oCtx.font = `italic 400 ${eSize}px "EB Garamond", Georgia, serif`;
+        oCtx.font = `italic 400 ${eSize}px "Sentient", Georgia, serif`;
         const accW = oCtx.measureText(accent).width;
         return { preW, accW, totalW: preW + accW };
       };
@@ -869,11 +869,11 @@ export default function HeroStory({ footerRef }) {
 
       oCtx.textBaseline = 'alphabetic';
       oCtx.fillStyle = '#141413';
-      oCtx.font = `700 ${sansSize}px "Hanken Grotesk", system-ui, sans-serif`;
+      oCtx.font = `700 ${sansSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
       oCtx.fillText(prefix, startX, baselineY);
 
       oCtx.fillStyle = '#C85A3A';
-      oCtx.font = `italic 400 ${serifSize}px "EB Garamond", Georgia, serif`;
+      oCtx.font = `italic 400 ${serifSize}px "Sentient", Georgia, serif`;
       oCtx.fillText(accent, startX + m.preW, baselineY);
 
       const scanYMin = Math.max(sampleStep, Math.floor((baselineY - serifSize * 1.2) * SAMPLE_SCALE));
@@ -1251,7 +1251,7 @@ export default function HeroStory({ footerRef }) {
       overlayCtx.fillStyle = '#141413';
       overlayCtx.fillRect(lx, ly - 17, 78, 17);
       overlayCtx.fillStyle = '#FAF5ED';
-      overlayCtx.font = '500 9px "IBM Plex Mono", monospace';
+      overlayCtx.font = '400 9px "Space Mono", monospace';
       overlayCtx.fillText('[ RIYA · 01 ]', lx + 6, ly - 5);
 
       overlayCtx.restore();
