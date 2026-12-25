@@ -436,18 +436,18 @@ export const portfolioData = {
         image: asset('/polaroid-pines.jpg'),
       },
       {
-        caption: 'overdressed for a tuesday',
-        tag: '05 · dress up',
-        tilt: '-1.8deg',
-        tapeColor: 'terracotta',
-        image: asset('/polaroid-dressup.jpg'),
-      },
-      {
         caption: 'naini lake (yes, i took this)',
-        tag: '06 · lake',
-        tilt: '1.5deg',
+        tag: '05 · lake',
+        tilt: '-1.8deg',
         tapeColor: 'sand',
         image: asset('/polaroid-naini.jpg'),
+      },
+      {
+        caption: 'overdressed for a tuesday',
+        tag: '06 · dress up',
+        tilt: '1.5deg',
+        tapeColor: 'terracotta',
+        image: asset('/polaroid-dressup.jpg'),
       },
     ],
     highlights: [
