@@ -33,12 +33,13 @@
 
 .sdeck-back-link,
 .sdeck-back-link:hover,
-.sdeck-back-link:focus-visible {
-  color: var(--rd-accent, #c85a3a);
+.sdeck-back-link:focus-visible,
+.sdeck-back-link .viki-raw-text {
+  color: var(--rd-accent, #c85a3a) !important;
 }
 
 .sdeck-back-link::after {
-  background: var(--rd-accent, #c85a3a);
+  background: var(--rd-accent, #c85a3a) !important;
 }
 
 .sdeck-read-time {
