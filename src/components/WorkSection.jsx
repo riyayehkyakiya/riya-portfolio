@@ -6,8 +6,8 @@ import PixelHeading from './PixelHeading';
 import '../styles/volumetric.css';
 
 /* ============================================================================
-   0. GLSL ES1 ROOM SHADER — Gradients + Linear Fog + Screen-Space 1x1 Pixels
-   (Strictly behind exhibits; matches AmbientPixelCanvas Bayer 4x4 wave)
+   0. GLSL ES1 ROOM SHADER — Gradients + Linear Fog + 3D Surface-Anchored Pixels
+   (Separate 3D fields for curved walls, floor, and ceiling; behind exhibits)
    ============================================================================ */
 const ROOM_VERT = `
 varying vec2 vUv;
@@ -148,43 +148,130 @@ vec3 evalFloor(float rt, float angle, float fogFactor) {
 
 void main() {
   float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
+  float angle = atan(vWorldPos.z, vWorldPos.x);
+  float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
   vec3 surfaceCol;
   if (uSurfaceType < 0.5) {
     surfaceCol = evalOuterWall(clamp(1.0 - vUv.y, 0.0, 1.0));
   } else if (uSurfaceType < 1.5) {
     surfaceCol = evalInnerWall(clamp(1.0 - vUv.y, 0.0, 1.0));
   } else if (uSurfaceType < 2.5) {
-    float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
-    float angle = atan(vWorldPos.z, vWorldPos.x);
     surfaceCol = evalFloor(rt, angle, fogFactor);
   } else {
-    float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
     float ceilEdge = clamp((1.0 - smoothstep(0.0, 0.12, rt)) + smoothstep(0.88, 1.0, rt), 0.0, 1.0);
     surfaceCol = mix(vec3(0.9922, 0.9843, 0.9686), vec3(0.9569, 0.9412, 0.9137), ceilEdge * 0.22);
   }
 
   vec3 col = mix(surfaceCol, vec3(0.9922, 0.9843, 0.9686), fogFactor); // #FDFBF7
 
-  vec2 safeViewport = max(uViewport, vec2(1.0));
-  vec2 cssPos = vec2(gl_FragCoord.x, safeViewport.y * uDpr - gl_FragCoord.y) / max(uDpr, 1.0);
-  vec2 inCell = mod(cssPos, 7.0);
-  if (inCell.x < 1.0 && inCell.y < 1.0) {
-    vec2 cellIdx = floor(cssPos / 7.0);
-    vec2 n = (cellIdx * 7.0) / safeViewport;
-    float waveT = uTime * 0.48 + uWalkPhase * 0.55;
-    float c1 = 0.54 + 0.18 * sin(n.x * 3.1 - waveT + uPointer.x * 1.4) + (n.x - 0.5) * 0.22;
-    float c2 = 0.48 + 0.15 * cos(n.y * 2.9 + waveT * 0.8 + uPointer.y * 1.4) - (n.y - 0.5) * 0.36;
-    float d1 = n.y - c1;
-    float band1 = d1 * d1 < 0.062 ? exp(-(d1 * d1) / 0.019) : 0.0;
-    float d2 = n.x - c2;
-    float band2 = d2 * d2 < 0.052 ? exp(-(d2 * d2) / 0.016) * 0.72 : 0.0;
-    float intensity = band1 + band2 * 0.64;
-    if (intensity >= 0.14 && intensity > bayer4(cellIdx) * 0.94) {
-      float depthFade = mix(1.0, 0.35, fogFactor);
-      if (intensity > 0.78) {
-        col = mix(col, vec3(0.7843, 0.3529, 0.2275), 0.17 * depthFade); // #C85A3A
-      } else {
-        col = mix(col, vec3(0.6510, 0.6118, 0.5490), 0.28 * depthFade); // stone
+  // 3D World-Space Surface-Anchored Moving Pixel Fields (Walls, Floor, Ceiling)
+  float depthFade = mix(1.0, 0.15, fogFactor);
+  vec3 stoneCol = vec3(0.6510, 0.6118, 0.5490); // #A69C8C
+  vec3 terraCol = vec3(0.7843, 0.3529, 0.2275); // #C85A3A
+
+  if (uSurfaceType < 1.5) {
+    // Curved Outer Wall (R = 18.0) & Inner Wall (R = 12.2)
+    float wallRadius = uSurfaceType < 0.5 ? 18.0 : 12.2;
+    float tileSize = uSurfaceType < 0.5 ? 0.074998 : 0.075152;
+    float wallDrift = uTime * 0.32 + uWalkPhase * 0.4;
+    vec2 wallCoord = vec2(angle * wallRadius - wallDrift, vWorldPos.y);
+    vec2 cellPos = wallCoord / tileSize;
+    vec2 cellIdx = floor(cellPos);
+    vec2 cellUv = fract(cellPos);
+
+    vec2 dSq = abs(cellUv - 0.5);
+    float sq = max(dSq.x, dSq.y);
+    float edge = clamp(0.035 + vFogDepth * 0.008, 0.035, 0.16);
+    float dotMask = 1.0 - smoothstep(0.13, 0.13 + edge, sq);
+
+    if (dotMask > 0.01) {
+      float hy = clamp(vWorldPos.y / 6.2, 0.0, 1.0);
+      float waveT = uTime * 0.32 + uWalkPhase * 0.4;
+      float c1 = 0.54 + 0.17 * sin(angle * 6.0 - waveT + uPointer.x * 1.1) + 0.07 * cos(angle * 10.0 + waveT * 0.5);
+      float c2 = 0.40 + 0.15 * cos(angle * 4.0 + waveT * 0.72 + uPointer.y * 0.9);
+      float d1 = hy - c1;
+      float d2 = hy - c2;
+      float band1 = exp(-(d1 * d1) / 0.022);
+      float band2 = exp(-(d2 * d2) / 0.018) * 0.68;
+      float vertTrim = smoothstep(0.04, 0.13, hy) * (1.0 - smoothstep(0.87, 0.96, hy));
+      float intensity = (band1 + band2 * 0.58) * vertTrim;
+
+      if (intensity >= 0.15 && intensity > bayer4(cellIdx) * 0.94) {
+        if (intensity > 0.80) {
+          col = mix(col, terraCol, 0.24 * depthFade * dotMask);
+        } else {
+          col = mix(col, stoneCol, 0.32 * depthFade * dotMask);
+        }
+      }
+    }
+  } else if (uSurfaceType < 2.5) {
+    // 3D Floor Plane (vWorldPos.xz) — flat perspective with slower walkway drift
+    float floorSpin = uTime * 0.014 + uWalkPhase * 0.10;
+    float cs = cos(floorSpin);
+    float sn = sin(floorSpin);
+    vec2 floorCoord = vec2(
+      vWorldPos.x * cs - vWorldPos.z * sn,
+      vWorldPos.x * sn + vWorldPos.z * cs
+    );
+    vec2 cellPos = floorCoord / 0.095;
+    vec2 cellIdx = floor(cellPos);
+    vec2 cellUv = fract(cellPos);
+
+    vec2 dSq = abs(cellUv - 0.5);
+    float sq = max(dSq.x, dSq.y);
+    float edge = clamp(0.04 + vFogDepth * 0.010, 0.04, 0.18);
+    float dotMask = 1.0 - smoothstep(0.14, 0.14 + edge, sq);
+
+    if (dotMask > 0.01) {
+      float waveT = uTime * 0.22 + uWalkPhase * 0.24;
+      float r1 = rt - (0.50 + 0.22 * sin(angle * 5.0 - waveT + uPointer.x * 0.7));
+      float r2 = rt - (0.46 + 0.18 * cos(angle * 8.0 + waveT * 0.65));
+      float band1 = exp(-(r1 * r1) / 0.042);
+      float band2 = exp(-(r2 * r2) / 0.030) * 0.62;
+      float edgeTrim = smoothstep(0.05, 0.16, rt) * (1.0 - smoothstep(0.84, 0.95, rt));
+      float intensity = (band1 + band2 * 0.54) * edgeTrim;
+
+      if (intensity >= 0.16 && intensity > bayer4(cellIdx) * 0.96) {
+        if (intensity > 0.82) {
+          col = mix(col, terraCol, 0.20 * depthFade * dotMask);
+        } else {
+          col = mix(col, stoneCol, 0.30 * depthFade * dotMask);
+        }
+      }
+    }
+  } else {
+    // 3D Ceiling Plane (vWorldPos.xz) — sparser, drifting in opposite/perpendicular direction
+    float ceilSpin = -uTime * 0.010 - uWalkPhase * 0.06;
+    float cs = cos(ceilSpin);
+    float sn = sin(ceilSpin);
+    vec2 ceilCoord = vec2(
+      vWorldPos.x * cs - vWorldPos.z * sn,
+      vWorldPos.x * sn + vWorldPos.z * cs
+    ) + vec2(-uTime * 0.08, uTime * 0.11);
+    vec2 cellPos = ceilCoord / 0.135;
+    vec2 cellIdx = floor(cellPos);
+    vec2 cellUv = fract(cellPos);
+
+    vec2 dSq = abs(cellUv - 0.5);
+    float sq = max(dSq.x, dSq.y);
+    float edge = clamp(0.04 + vFogDepth * 0.010, 0.04, 0.18);
+    float dotMask = 1.0 - smoothstep(0.125, 0.125 + edge, sq);
+
+    if (dotMask > 0.01) {
+      float waveT = uTime * 0.20 - uWalkPhase * 0.18;
+      float r1 = rt - (0.50 + 0.20 * cos(angle * 4.0 + waveT - uPointer.y * 0.6));
+      float r2 = rt - (0.52 + 0.16 * sin(angle * 7.0 - waveT * 0.58));
+      float band1 = exp(-(r1 * r1) / 0.036);
+      float band2 = exp(-(r2 * r2) / 0.026) * 0.52;
+      float edgeTrim = smoothstep(0.06, 0.18, rt) * (1.0 - smoothstep(0.82, 0.94, rt));
+      float intensity = (band1 + band2 * 0.45) * 0.84 * edgeTrim;
+
+      if (intensity >= 0.18 && intensity > bayer4(cellIdx) * 1.02) {
+        if (intensity > 0.78) {
+          col = mix(col, terraCol, 0.18 * depthFade * dotMask);
+        } else {
+          col = mix(col, stoneCol, 0.26 * depthFade * dotMask);
+        }
       }
     }
   }
@@ -983,6 +1070,28 @@ export default function WorkSection() {
       cardEl.classList.add('is-visible');
     };
 
+    const lastPointer = { x: 0, y: 0, active: false };
+
+    const syncFocusHoverAtPointer = () => {
+      if (mode !== 'focus' || !focusedMesh || !lastPointer.active) return;
+      const st = uiStateRef.current;
+      if (st.overlayOpen || st.listOpen) return;
+      const hit = pickExhibit(lastPointer.x, lastPointer.y);
+      const rect = projectExhibitScreenRect(focusedMesh);
+      const inRect =
+        lastPointer.x >= rect.left &&
+        lastPointer.x <= rect.left + rect.width &&
+        lastPointer.y >= rect.top &&
+        lastPointer.y <= rect.top + rect.height;
+      if (hit === focusedMesh || inRect) {
+        hoveredMesh = focusedMesh;
+        stageEl.classList.add('is-hovering');
+        stageEl.setAttribute('data-cta-cursor', '');
+        showHoverCardFor(focusedMesh);
+        showPillAt(lastPointer.x, lastPointer.y);
+      }
+    };
+
     const startFocusGlide = (mesh) => {
       const { angle, wall, projectIndex } = mesh.userData;
       lastViewedIdx = projectIndex;
@@ -994,6 +1103,9 @@ export default function WorkSection() {
         currentPose = { ...toPose };
         targetTh = toPose.th;
         mode = 'focus';
+        applyPose(currentPose);
+        camera.updateMatrixWorld(true);
+        syncFocusHoverAtPointer();
         return;
       }
 
@@ -1111,6 +1223,9 @@ export default function WorkSection() {
     let angleAtDown = 0;
 
     const onPointerDown = (e) => {
+      lastPointer.x = e.clientX;
+      lastPointer.y = e.clientY;
+      lastPointer.active = true;
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) return;
       if (e.target.closest('.wg-gui button, .wg-gui a, .wg-caption')) return;
@@ -1123,6 +1238,10 @@ export default function WorkSection() {
     };
 
     const onPointerMove = (e) => {
+      lastPointer.x = e.clientX;
+      lastPointer.y = e.clientY;
+      lastPointer.active = true;
+
       const rect = stageEl.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
       const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
@@ -1196,6 +1315,7 @@ export default function WorkSection() {
     };
 
     const onPointerLeave = () => {
+      lastPointer.active = false;
       hoveredMesh = null;
       stageEl.classList.remove('is-hovering');
       stageEl.removeAttribute('data-cta-cursor');
@@ -1314,6 +1434,7 @@ export default function WorkSection() {
       }
       sharedUniforms.uWalkPhase.value = currentPose.th;
 
+      let justReachedFocus = false;
       if (mode === 'opening' && openingAnim) {
         const t = Math.min(1, (now - openingAnim.start) / openingAnim.duration);
         const e = t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
@@ -1340,6 +1461,9 @@ export default function WorkSection() {
           mode = glide.nextMode;
           targetTh = currentPose.th;
           glide = null;
+          if (mode === 'focus') {
+            justReachedFocus = true;
+          }
         }
       } else if (mode === 'walk') {
         const walkTarget = getWalkPose(targetTh);
@@ -1356,6 +1480,10 @@ export default function WorkSection() {
       }
 
       applyPose(currentPose);
+      if (justReachedFocus) {
+        camera.updateMatrixWorld(true);
+        syncFocusHoverAtPointer();
+      }
       renderer.render(scene, camera);
     };
     rafId = requestAnimationFrame(animate);
@@ -1406,7 +1534,7 @@ export default function WorkSection() {
       <div className={`wg-gui ${entered ? 'is-entered' : ''} ${hudHidden ? 'is-hidden' : ''}`}>
         <div className="wg-caption">
           <div className="wg-headline-row wg-reveal-ctrl" style={{ animationDelay: '380ms' }}>
-            <PixelHeading id="work-heading" text="work" align="left" className="wg-pixel-heading" />
+            <PixelHeading id="work-heading" text="work gallery" align="left" className="wg-pixel-heading" />
             <button
               type="button"
               className="wg-view-all"
@@ -1674,46 +1802,36 @@ export default function WorkSection() {
         </section>
       )}
 
-      {/* List View */}
+      {/* List View (Editorial Typographic Index) */}
       {listOpen && (
         <section
           className={`wg-list-view ${listVisible ? 'is-open' : ''}`}
-          aria-label="Selected Work List"
+          aria-label="Selected Work Index"
         >
           <div className="wg-list-inner">
-            <div className="wg-list-head">
-              <h2 className="wg-list-heading">SELECTED WORK — ALL PROJECTS</h2>
+            <div className="wg-list-topbar">
               <button
                 type="button"
-                className="wg-ov-back"
-                data-cta-cursor
+                className="wg-list-back"
+                data-cta-cursor=""
                 onClick={() => closeListView(true)}
               >
-                ← Return to 3D Gallery
+                ← BACK TO GALLERY
               </button>
             </div>
-            <div className="wg-list-grid">
+            <div className="wg-list" role="list">
               {projects.map((p, idx) => (
                 <button
                   key={p.slug}
                   type="button"
-                  className="wg-list-card"
-                  data-cta-cursor
-                  onClick={(e) => {
-                    const matRect = e.currentTarget
-                      .querySelector('.wg-list-mat')
-                      ?.getBoundingClientRect();
-                    openProjectOverlay(idx, matRect || null);
-                  }}
+                  role="listitem"
+                  className="wg-list-row"
+                  data-cta-cursor=""
+                  onClick={() => openProjectOverlay(idx)}
                 >
-                  <div className="wg-list-mat">
-                    <img src={p.coverSrc} alt={p.displayTitle} />
-                  </div>
-                  <div className="wg-list-meta">
-                    {p.orderLabel} · {p.duration}
-                  </div>
-                  <div className="wg-list-title">{p.displayTitle}</div>
-                  <div className="wg-list-role">{p.cardRole}</div>
+                  <span className="wg-list-dot" aria-hidden="true" />
+                  <span className="wg-list-title">{p.displayTitle}</span>
+                  <span className="wg-list-tagline">{p.cardRole || p.bannerRole}</span>
                 </button>
               ))}
             </div>

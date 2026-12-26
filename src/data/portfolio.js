@@ -367,7 +367,9 @@ export const portfolioData = {
       cardVisualType: 'image',
       directCaseStudy: true,
       bannerRole: 'Product Teardown · Retention & Engagement Deck',
-      deckHeadline: 'Splitwise — Solving Post-Settlement Retention',
+      readTime: '~4 min read',
+      pmFocus: 'Retention & Habit Loops',
+      deckHeadline: 'Splitwise: Solving Post-Settlement Retention',
       deckSubtitle:
         'An 8-slide product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger—and how habitual tracking + seamless closure rebuilds D30 retention.',
       metadata: [
