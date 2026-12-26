@@ -880,7 +880,7 @@ export default function WorkSection() {
           uMap: { value: tex },
           uRepeat: { value: tex ? tex.repeat : new THREE.Vector2(1, 1) },
           uOffset: { value: tex ? tex.offset : new THREE.Vector2(0, 0) },
-          uColorMix: { value: 0.0 },
+          uColorMix: { value: 1.0 },
         },
         fog: false,
         toneMapped: false,
@@ -1346,14 +1346,6 @@ export default function WorkSection() {
           currentPose.y += (walkTarget.y - currentPose.y) * k;
           currentPose.pitch += (walkTarget.pitch - currentPose.pitch) * k;
         }
-      }
-
-      const colorLerp = reducedMotionMq.matches ? 1 : 1 - Math.exp(-dt / 0.16);
-      for (let i = 0; i < exhibitPlanes.length; i++) {
-        const plane = exhibitPlanes[i];
-        const mat = plane.userData.mat;
-        const wantColor = plane === hoveredMesh || plane === focusedMesh ? 1.0 : 0.0;
-        mat.uniforms.uColorMix.value += (wantColor - mat.uniforms.uColorMix.value) * colorLerp;
       }
 
       applyPose(currentPose);
