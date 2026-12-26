@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hero A — Halftone Portrait & Pixel-Erosion Wordmark · Riya Nigam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fdfbf7;
+        --paper: #faf5ed;
+        --stone: #eae3d5;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #8c867c;
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+        --ease-viki: cubic-bezier(0.25, 0.25, 0, 1);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        position: relative;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Propagande-inspired Flowing Volumetric Halftone/Pixel Ribbon Background */
+      #ribbonCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+        display: block;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Top Prototype Switcher */
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        height: 54px;
+        background: rgba(253, 251, 247, 0.88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 25px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .proto-brand-star { color: var(--accent); font-size: 14px; }
+      .proto-switcher {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(20, 20, 19, 0.055);
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 5px 13px;
+        border-radius: 999px;
+        white-space: nowrap;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      .proto-switcher a:hover { color: var(--ink); }
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.09);
+      }
+      .proto-meta-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        white-space: nowrap;
+      }
+      .proto-meta-links a {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+      .proto-meta-links a:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      /* Full-Viewport Above-The-Fold Hero Shell */
+      .hero-shell {
+        position: relative;
+        z-index: 2;
+        max-width: 1240px;
+        margin: 0 auto;
+        min-height: calc(100vh - 54px);
+        padding: 22px 36px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      /* Swiss Perimeter Top & Bottom Bars */
+      .perimeter-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+        letter-spacing: 0.02em;
+      }
+      .wip-note {
+        font-family: var(--font-hand);
+        font-size: 20px;
+        color: var(--accent);
+        letter-spacing: 0;
+        line-height: 1;
+      }
+      .perim-right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .live-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-right: 6px;
+        vertical-align: middle;
+        animation: pulse 2.2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+
+      /* Main Asymmetric Split Stage */
+      .hero-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.24fr) 376px;
+        align-items: center;
+        gap: 44px;
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        min-width: 0;
+      }
+      .open-to-strip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(250, 245, 237, 0.9);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(20, 20, 19, 0.11);
+        padding: 6px 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-muted);
+      }
+      .open-to-strip strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Interactive Propagande Cursor Pixel-Erosion Wordmark */
+      .wordmark-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 680px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      #wordmarkCanvas {
+        width: 100%;
+        max-width: 680px;
+        aspect-ratio: 680 / 132;
+        height: auto;
+        display: block;
+        cursor: crosshair;
+      }
+      .wordmark-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        padding-left: 2px;
+      }
+      .wordmark-hint span.star {
+        color: var(--accent);
+      }
+
+      .hero-statement {
+        font-size: 18.5px;
+        line-height: 1.54;
+        color: var(--ink-muted);
+        max-width: 42ch;
+      }
+      .hero-statement em {
+        font-style: normal;
+        color: var(--ink);
+        background: linear-gradient(transparent 62%, var(--butter) 62% 94%, transparent 94%);
+        padding: 0 2px;
+      }
+
+      /* Warm Stone Viki-Style Primary CTA + Secondary Editorial Link */
+      .cta-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 26px;
+        padding-top: 6px;
+      }
+      .viki-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        height: 58px;
+        padding: 5px 18px 5px 5px;
+        background: var(--stone);
+        border: 1px solid rgba(20, 20, 19, 0.11);
+        color: var(--ink);
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.16s ease-out, background 0.25s var(--ease-viki);
+      }
+      .viki-cta:hover {
+        background: #e3dac8;
+      }
+      .viki-cta:active {
+        transform: scale(0.97);
+      }
+      .viki-cta-square {
+        width: 46px;
+        height: 46px;
+        background: var(--accent);
+        color: #fffdf8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .viki-cta-square span {
+        display: inline-block;
+        transition: transform 0.25s var(--ease-viki);
+      }
+      .viki-cta:hover .viki-cta-square span {
+        transform: translateY(2px);
+      }
+      .viki-cta-label {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* 4-Arm Mechanical Plus-Mark */
+      .plus-mark {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        margin-left: 8px;
+        flex-shrink: 0;
+      }
+      .plus-mark i {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: var(--ink);
+        transition: transform 0.25s var(--ease-viki);
+      }
+      .plus-mark .arm-n { top: 0; left: 6px; }
+      .plus-mark .arm-e { top: 6px; right: 0; }
+      .plus-mark .arm-s { bottom: 0; left: 6px; }
+      .plus-mark .arm-w { top: 6px; left: 0; }
+      .viki-cta:hover .arm-n { transform: translateY(3px); }
+      .viki-cta:hover .arm-e { transform: translateX(-3px); }
+      .viki-cta:hover .arm-s { transform: translateY(-3px); }
+      .viki-cta:hover .arm-w { transform: translateX(3px); }
+
+      /* Secondary Editorial Link (Scramble + 1px L->R underline) */
+      .viki-link {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+        padding-bottom: 4px;
+        background-image: linear-gradient(transparent calc(100% - 1.5px), var(--accent) 1.5px);
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        transition: background-size 0.4s var(--ease-viki), color 0.25s ease;
+      }
+      .viki-link:hover {
+        color: var(--accent);
+        background-size: 100% 100%;
+      }
+
+      /* Intact Halftone Portrait Frame */
+      .portrait-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 11px;
+      }
+      .portrait-frame {
+        position: relative;
+        width: 376px;
+        height: 444px;
+        background: var(--paper);
+        border: 1px solid rgba(20, 20, 19, 0.16);
+        padding: 10px;
+        user-select: none;
+        box-shadow: 0 20px 44px -32px rgba(20, 20, 19, 0.24);
+      }
+      .portrait-frame::before,
+      .portrait-frame::after {
+        content: '';
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-color: var(--ink);
+        border-style: solid;
+        pointer-events: none;
+      }
+      .portrait-frame::before {
+        top: -4px;
+        left: -4px;
+        border-width: 1.5px 0 0 1.5px;
+      }
+      .portrait-frame::after {
+        bottom: -4px;
+        right: -4px;
+        border-width: 0 1.5px 1.5px 0;
+      }
+
+      .canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--paper);
+        cursor: crosshair;
+      }
+      #halftoneCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .frame-badge {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        color: var(--ink-muted);
+        background: rgba(250, 245, 237, 0.88);
+        padding: 3px 7px;
+        border: 1px solid rgba(20, 20, 19, 0.1);
+        pointer-events: none;
+      }
+
+      /* Mechanical LENS | RIPPLE Toggle Under Frame */
+      .portrait-controls {
+        width: 376px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .mode-toggle {
+        display: inline-flex;
+        border: 1px solid rgba(20, 20, 19, 0.18);
+        background: #ffffff;
+        padding: 2px;
+      }
+      .mode-btn {
+        border: 0;
+        background: transparent;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--ink-muted);
+        padding: 5px 11px;
+        cursor: pointer;
+        transition: background 0.2s var(--ease-viki), color 0.2s ease;
+      }
+      .mode-btn.is-active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+      .mode-btn:active { transform: scale(0.96); }
+
+      .coord-readout {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink-soft);
+      }
+
+      @media (max-width: 1040px) {
+        .hero-split { grid-template-columns: 1fr; gap: 32px; }
+        .portrait-frame, .portrait-controls { width: 100%; max-width: 376px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Flowing Quantized Volumetric Halftone/Pixel Ribbon Background -->
+    <canvas id="ribbonCanvas" aria-hidden="true"></canvas>
+
+    <header class="proto-nav">
+      <div class="proto-brand">riya nigam <span class="proto-brand-star">☆</span></div>
+      <nav class="proto-switcher" aria-label="Hero prototypes">
+        <a href="./hero-a-halftone.html" class="active">Hero A · Halftone</a>
+        <a href="./hero-c-poster.html">Hero C · Poster</a>
+        <a href="./hero-d-wire.html">Hero D · Wire</a>
+      </nav>
+      <div class="proto-meta-links">
+        <a href="./cta-buttons.html">CTA Colors</a>
+        <a href="./work-iter-3.html">Work Iter 3</a>
+      </div>
+    </header>
+
+    <main class="hero-shell">
+      <div class="perimeter-bar">
+        <span class="wip-note">p.s. portfolio still in the making :)</span>
+        <div class="perim-right">
+          <span><i class="live-dot"></i><span id="istClock">DELHI NCR · --:--:-- IST</span></span>
+          <span>/01</span>
+        </div>
+      </div>
+
+      <section class="hero-split">
+        <div class="hero-copy">
+          <div class="open-to-strip">
+            <span>open to:</span>
+            <strong>pm · ai-pm · product analyst · growth</strong>
+          </div>
+
+          <div class="wordmark-wrap">
+            <h1 class="sr-only">RIYA NIGAM ☆</h1>
+            <canvas
+              id="wordmarkCanvas"
+              width="680"
+              height="132"
+              aria-label="Interactive pixel-erosion wordmark: RIYA NIGAM"
+            ></canvas>
+            <span class="wordmark-hint"><span class="star">✦</span> sweep across name to erode · heals organically</span>
+          </div>
+
+          <p class="hero-statement">
+            i turn <em>messy data</em> and user behavior into product strategy, growth experiments, and
+            <em>ai experiences</em>.
+          </p>
+
+          <div class="cta-row">
+            <a class="viki-cta" href="./work-iter-3.html" data-scramble-trigger>
+              <span class="viki-cta-square" aria-hidden="true"><span>↓</span></span>
+              <span class="viki-cta-label" data-scramble="EXPLORE CASE STUDIES">EXPLORE CASE STUDIES</span>
+              <span class="plus-mark" aria-hidden="true">
+                <i class="arm-n"></i><i class="arm-e"></i><i class="arm-s"></i><i class="arm-w"></i>
+              </span>
+            </a>
+
+            <a class="viki-link" href="#say-hi" data-scramble-trigger>
+              <span data-scramble="SAY HI →">SAY HI →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="portrait-col">
+          <div class="portrait-frame">
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="halftoneCanvas" width="356" height="424"></canvas>
+              <span class="frame-badge" id="frameBadge">HALFTONE MATRIX · 6PX</span>
+            </div>
+          </div>
+
+          <div class="portrait-controls">
+            <div class="mode-toggle" role="group" aria-label="Portrait interaction mode">
+              <button type="button" class="mode-btn is-active" data-mode="lens">LENS</button>
+              <button type="button" class="mode-btn" data-mode="ripple">RIPPLE</button>
+            </div>
+            <span class="coord-readout" id="coordReadout">MOVE CURSOR OVER PORTRAIT</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="perimeter-bar">
+        <span>(SCROLL)</span>
+        <span>03 PUBLISHED DOSSIERS · 01 IN PROGRESS</span>
+      </div>
+    </main>
+
+    <script>
+      // 1. Live Delhi NCR IST Clock
+      const clockEl = document.getElementById('istClock');
+      function updateClock() {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        clockEl.textContent = `DELHI NCR · ${fmt} IST`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // 2. Viki Studio L->R Fixed-Width Monospace Scramble
+      const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      document.querySelectorAll('[data-scramble-trigger]').forEach((trigger) => {
+        const target = trigger.querySelector('[data-scramble]');
+        if (!target) return;
+        const original = target.dataset.scramble;
+        let rafId = null;
+
+        trigger.addEventListener('mouseenter', () => {
+          cancelAnimationFrame(rafId);
+          const start = performance.now();
+          const duration = 260;
+          function tick(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const locked = Math.floor(p * original.length);
+            let out = '';
+            for (let i = 0; i < original.length; i++) {
+              if (i < locked || original[i] === ' ' || original[i] === '→') {
+                out += original[i];
+              } else {
+                out += CHARS[Math.floor(Math.random() * CHARS.length)];
+              }
+            }
+            target.textContent = out;
+            if (p < 1) rafId = requestAnimationFrame(tick);
+            else target.textContent = original;
+          }
+          rafId = requestAnimationFrame(tick);
+        });
+      });
+
+      // 3. Propagande-Style Ambient Volumetric Quantized Halftone Ribbon Background
+      const ribbonCanvas = document.getElementById('ribbonCanvas');
+      const rCtx = ribbonCanvas.getContext('2d');
+      let rw = window.innerWidth;
+      let rh = window.innerHeight;
+      let mouseNormX = 0.5;
+      let mouseNormY = 0.5;
+
+      // 4x4 Bayer matrix normalized [0..1] for authentic architectural halftone dithering
+      const BAYER4 = [
+        [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+        [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+        [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+        [15 / 16, 7 / 16, 13 / 16, 5 / 16],
+      ];
+
+      function resizeRibbon() {
+        rw = window.innerWidth;
+        rh = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        ribbonCanvas.width = Math.floor(rw * dpr);
+        ribbonCanvas.height = Math.floor(rh * dpr);
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeRibbon();
+      window.addEventListener('resize', resizeRibbon);
+
+      window.addEventListener('mousemove', (e) => {
+        mouseNormX = e.clientX / Math.max(1, rw);
+        mouseNormY = e.clientY / Math.max(1, rh);
+      });
+
+      function renderRibbon(ts) {
+        const t = ts * 0.00042;
+        rCtx.clearRect(0, 0, rw, rh);
+
+        const cell = 8;
+        const cols = Math.ceil(rw / cell);
+        const rows = Math.ceil(rh / cell);
+        const driftX = (mouseNormX - 0.5) * 0.14;
+        const driftY = (mouseNormY - 0.5) * 0.12;
+
+        for (let gy = 0; gy < rows; gy++) {
+          const ny = gy / rows;
+          for (let gx = 0; gx < cols; gx++) {
+            const nx = gx / cols;
+
+            // Two sweeping volumetric light-ribbons inspired by propagande.studio
+            const curve1 = 0.58 + 0.17 * Math.sin(nx * 3.2 - t * 1.1 + driftX * 2.4) + (nx - 0.5) * 0.24;
+            const d1 = Math.abs(ny - curve1);
+            const band1 = Math.exp(-(d1 * d1) / 0.022);
+
+            const curve2 = 0.44 + 0.15 * Math.cos(ny * 3.1 + t * 0.85 + driftY * 2.0) - (ny - 0.5) * 0.48;
+            const d2 = Math.abs(nx - curve2);
+            const band2 = Math.exp(-(d2 * d2) / 0.019) * 0.85;
+
+            const intensity = Math.min(1, band1 + band2 * 0.72);
+            if (intensity < 0.06) continue;
+
+            const bayer = BAYER4[gy & 3][gx & 3];
+            // Subtle micro-grain shimmer along ribbon edges
+            const hash = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453;
+            const grain = (hash - Math.floor(hash)) * 0.14;
+
+            if (intensity + grain > bayer * 0.92) {
+              const px = gx * cell;
+              const py = gy * cell;
+              if (intensity > 0.76) {
+                rCtx.fillStyle = 'rgba(200, 90, 58, 0.16)';
+                rCtx.fillRect(px, py, 3.2, 3.2);
+              } else if (intensity > 0.42) {
+                rCtx.fillStyle = 'rgba(155, 143, 126, 0.28)';
+                rCtx.fillRect(px, py, 2.6, 2.6);
+              } else {
+                rCtx.fillStyle = 'rgba(176, 165, 148, 0.24)';
+                rCtx.fillRect(px, py, 1.8, 1.8);
+              }
+            }
+          }
+        }
+        requestAnimationFrame(renderRibbon);
+      }
+      requestAnimationFrame(renderRibbon);
+
+      // 4. Propagande-Style Interactive Cursor Pixel-Erosion Wordmark ("RIYA NIGAM ☆")
+      const wmCanvas = document.getElementById('wordmarkCanvas');
+      const wmCtx = wmCanvas.getContext('2d');
+      const WM_W = 680;
+      const WM_H = 132;
+      const wmDpr = Math.min(window.devicePixelRatio || 1, 2);
+      wmCanvas.width = WM_W * wmDpr;
+      wmCanvas.height = WM_H * wmDpr;
+      wmCtx.setTransform(wmDpr, 0, 0, wmDpr, 0, 0);
+
+      let wmPixels = [];
+      const wmPointer = { x: -999, y: -999, px: -999, py: -999, active: false, speed: 0 };
+
+      function buildWordmarkPixels() {
+        const off = document.createElement('canvas');
+        off.width = WM_W;
+        off.height = WM_H;
+        const oCtx = off.getContext('2d');
+        oCtx.clearRect(0, 0, WM_W, WM_H);
+
+        // Draw crisp Ramaraja display wordmark + terracotta star marker
+        oCtx.textBaseline = 'middle';
+        oCtx.font = '400 100px "Ramaraja", Georgia, serif';
+        oCtx.fillStyle = '#141413';
+        const mainText = 'RIYA NIGAM';
+        oCtx.fillText(mainText, 6, WM_H * 0.56);
+
+        const textW = oCtx.measureText(mainText).width;
+        oCtx.font = '400 48px "Ramaraja", Georgia, serif';
+        oCtx.fillStyle = '#C85A3A';
+        oCtx.fillText('☆', Math.min(WM_W - 44, textW + 18), WM_H * 0.41);
+
+        const imgData = oCtx.getImageData(0, 0, WM_W, WM_H).data;
+        const step = 3;
+        const nextPixels = [];
+
+        for (let y = 1; y < WM_H - 1; y += step) {
+          for (let x = 1; x < WM_W - 1; x += step) {
+            const idx = (y * WM_W + x) * 4;
+            const a = imgData[idx + 3];
+            if (a > 72) {
+              const isAccent = imgData[idx] > 140;
+              // Detect edge pixel for subtle risograph/screenprint edge stipple
+              const leftA = imgData[(y * WM_W + Math.max(0, x - step)) * 4 + 3];
+              const rightA = imgData[(y * WM_W + Math.min(WM_W - 1, x + step)) * 4 + 3];
+              const isEdge = leftA < 80 || rightA < 80;
+              const edgeJitter = isEdge ? (Math.random() - 0.5) * 1.15 : 0;
+
+              nextPixels.push({
+                hx: x + edgeJitter,
+                hy: y + (isEdge ? (Math.random() - 0.5) * 0.85 : 0),
+                x: x + edgeJitter,
+                y: y,
+                vx: 0,
+                vy: 0,
+                size: isEdge ? 2.4 : 3.05,
+                erode: 0,
+                noise: Math.random(),
+                spark: Math.random() > 0.68 ? '#C85A3A' : Math.random() > 0.5 ? '#FCE588' : '#141413',
+                baseColor: isAccent ? '#C85A3A' : '#141413',
+              });
+            }
+          }
+        }
+        wmPixels = nextPixels;
+
+        // Gentle initial discoverability wave across the first two letters on load
+        for (let i = 0; i < wmPixels.length; i++) {
+          const p = wmPixels[i];
+          if (p.hx < 145 && p.noise > 0.42) {
+            p.erode = 0.82;
+            p.vx = (Math.random() - 0.3) * 5.2;
+            p.vy = (Math.random() - 0.5) * 4.5;
+          }
+        }
+      }
+
+      buildWordmarkPixels();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => buildWordmarkPixels());
+      }
+
+      function erodeAt(cx, cy, radius, pushX, pushY, strength = 1) {
+        for (let i = 0; i < wmPixels.length; i++) {
+          const p = wmPixels[i];
+          const dx = p.hx - cx;
+          const dy = p.hy - cy;
+          const dist = Math.hypot(dx, dy);
+          // Organic jagged noise boundary just like Propagande Studio
+          const effectiveR = radius * (0.65 + p.noise * 0.65);
+          if (dist < effectiveR) {
+            const falloff = 1 - dist / effectiveR;
+            p.erode = Math.min(1, p.erode + falloff * 0.92 * strength);
+            const ang = Math.atan2(dy, dx) + (p.noise - 0.5) * 1.4;
+            const impulse = (1.8 + p.noise * 4.4) * falloff * strength;
+            p.vx += Math.cos(ang) * impulse + pushX * 0.18 * falloff;
+            p.vy += Math.sin(ang) * impulse + pushY * 0.18 * falloff;
+          }
+        }
+      }
+
+      wmCanvas.addEventListener('mousemove', (e) => {
+        const rect = wmCanvas.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * WM_W;
+        const ny = ((e.clientY - rect.top) / rect.height) * WM_H;
+        const dx = wmPointer.active ? nx - wmPointer.x : 0;
+        const dy = wmPointer.active ? ny - wmPointer.y : 0;
+        wmPointer.px = wmPointer.x;
+        wmPointer.py = wmPointer.y;
+        wmPointer.x = nx;
+        wmPointer.y = ny;
+        wmPointer.active = true;
+        erodeAt(nx, ny, 48, dx, dy, 1.0);
+      });
+
+      wmCanvas.addEventListener('mouseleave', () => {
+        wmPointer.active = false;
+      });
+
+      wmCanvas.addEventListener('click', (e) => {
+        const rect = wmCanvas.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * WM_W;
+        const ny = ((e.clientY - rect.top) / rect.height) * WM_H;
+        erodeAt(nx, ny, 76, 0, -2, 1.5);
+      });
+
+      function renderWordmark() {
+        wmCtx.clearRect(0, 0, WM_W, WM_H);
+
+        for (let i = 0; i < wmPixels.length; i++) {
+          const p = wmPixels[i];
+
+          // Smooth organic spring heal-back into crisp letterforms
+          const spring = p.erode > 0.35 ? 0.045 : 0.14;
+          p.vx += (p.hx - p.x) * spring;
+          p.vy += (p.hy - p.y) * spring;
+          p.vx *= 0.84;
+          p.vy *= 0.84;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.erode > 0) {
+            p.erode = Math.max(0, p.erode - 0.017);
+          }
+
+          if (p.erode > 0.12) {
+            // Displaced stippled pixel state — scatter & fade softly while healing
+            const scatterAlpha = Math.max(0.18, 1 - p.erode * 0.62);
+            wmCtx.globalAlpha = scatterAlpha;
+            wmCtx.fillStyle = p.erode > 0.38 ? p.spark : p.baseColor;
+            const s = p.size * (0.72 + (1 - p.erode) * 0.28);
+            wmCtx.fillRect(Math.round(p.x), Math.round(p.y), s, s);
+          } else {
+            wmCtx.globalAlpha = 1;
+            wmCtx.fillStyle = p.baseColor;
+            wmCtx.fillRect(p.hx, p.hy, p.size, p.size);
+          }
+        }
+        wmCtx.globalAlpha = 1;
+        requestAnimationFrame(renderWordmark);
+      }
+      requestAnimationFrame(renderWordmark);
+
+      // 5. Intact Interactive Halftone Portrait Canvas (LENS + RIPPLE modes)
+      const canvas = document.getElementById('halftoneCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrap = document.getElementById('canvasWrap');
+      const coordReadout = document.getElementById('coordReadout');
+      const frameBadge = document.getElementById('frameBadge');
+
+      const W = 356;
+      const H = 424;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.scale(dpr, dpr);
+
+      const bwCanvas = document.createElement('canvas');
+      bwCanvas.width = W;
+      bwCanvas.height = H;
+      const bwCtx = bwCanvas.getContext('2d');
+
+      let mode = 'lens';
+      let dots = [];
+      let imgLoaded = false;
+
+      const pointer = { x: W * 0.5, y: H * 0.36, tx: W * 0.5, ty: H * 0.36, active: false };
+      const LENS_SIZE = 136;
+
+      const img = new Image();
+      img.src = '/riya-cutout.png';
+      img.onload = () => {
+        const scale = Math.min((W * 0.94) / img.naturalWidth, (H * 0.94) / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const dx = (W - dw) / 2;
+        const dy = H - dh + 4;
+
+        const sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = W;
+        sampleCanvas.height = H;
+        const sCtx = sampleCanvas.getContext('2d');
+        sCtx.drawImage(img, dx, dy, dw, dh);
+
+        const imgData = sCtx.getImageData(0, 0, W, H);
+        const data = imgData.data;
+
+        bwCtx.fillStyle = '#FAF5ED';
+        bwCtx.fillRect(0, 0, W, H);
+        const bwData = sCtx.createImageData(W, H);
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 20) {
+            bwData.data[i] = 250;
+            bwData.data[i + 1] = 245;
+            bwData.data[i + 2] = 237;
+            bwData.data[i + 3] = 255;
+          } else {
+            const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            const c = Math.max(18, Math.min(248, (lum - 128) * 1.16 + 132));
+            const alphaRatio = a / 255;
+            bwData.data[i] = c * alphaRatio + 250 * (1 - alphaRatio);
+            bwData.data[i + 1] = c * alphaRatio + 245 * (1 - alphaRatio);
+            bwData.data[i + 2] = (c - 3) * alphaRatio + 237 * (1 - alphaRatio);
+            bwData.data[i + 3] = 255;
+          }
+        }
+        bwCtx.putImageData(bwData, 0, 0);
+
+        dots = [];
+        const step = 6;
+        for (let y = 3; y < H; y += step) {
+          for (let x = 3; x < W; x += step) {
+            const idx = (y * W + x) * 4;
+            const a = data[idx + 3];
+            if (a > 48) {
+              const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+              const darkness = Math.max(0.08, Math.min(1, 1 - lum / 248));
+              const r = 0.7 + Math.pow(darkness, 0.85) * 2.25;
+              dots.push({ x, y, r, ox: 0, oy: 0, vx: 0, vy: 0, hot: 0 });
+            }
+          }
+        }
+        imgLoaded = true;
+        renderFrame();
+      };
+
+      function drawLensOverlay(cx, cy) {
+        const half = LENS_SIZE / 2;
+        const lx = Math.max(10, Math.min(W - LENS_SIZE - 10, cx - half));
+        const ly = Math.max(24, Math.min(H - LENS_SIZE - 10, cy - half));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx, ly, LENS_SIZE, LENS_SIZE);
+        ctx.clip();
+        ctx.drawImage(bwCanvas, 0, 0);
+        ctx.restore();
+
+        ctx.strokeStyle = '#141413';
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(lx, ly, LENS_SIZE, LENS_SIZE);
+
+        const b = 10;
+        ctx.strokeStyle = '#C85A3A';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly + b); ctx.lineTo(lx, ly); ctx.lineTo(lx + b, ly);
+        ctx.moveTo(lx + LENS_SIZE - b, ly); ctx.lineTo(lx + LENS_SIZE, ly); ctx.lineTo(lx + LENS_SIZE, ly + b);
+        ctx.moveTo(lx, ly + LENS_SIZE - b); ctx.lineTo(lx, ly + LENS_SIZE); ctx.lineTo(lx + b, ly + LENS_SIZE);
+        ctx.moveTo(lx + LENS_SIZE - b, ly + LENS_SIZE); ctx.lineTo(lx + LENS_SIZE, ly + LENS_SIZE); ctx.lineTo(lx + LENS_SIZE, ly + LENS_SIZE - b);
+        ctx.stroke();
+
+        ctx.fillStyle = '#141413';
+        ctx.fillRect(lx, ly - 17, 78, 17);
+        ctx.fillStyle = '#FAF5ED';
+        ctx.font = '500 9px "IBM Plex Mono", monospace';
+        ctx.fillText('[ RIYA · 01 ]', lx + 6, ly - 5);
+      }
+
+      function renderFrame() {
+        pointer.x += (pointer.tx - pointer.x) * 0.16;
+        pointer.y += (pointer.ty - pointer.y) * 0.16;
+
+        ctx.fillStyle = '#FAF5ED';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(20, 20, 19, 0.08)';
+        for (let gy = 16; gy < H; gy += 20) {
+          for (let gx = 16; gx < W; gx += 20) {
+            ctx.fillRect(gx, gy, 1, 1);
+          }
+        }
+
+        if (imgLoaded) {
+          for (let i = 0; i < dots.length; i++) {
+            const d = dots[i];
+            if (mode === 'ripple' && pointer.active) {
+              const dx = d.x + d.ox - pointer.x;
+              const dy = d.y + d.oy - pointer.y;
+              const dist = Math.hypot(dx, dy);
+              const radius = 64;
+              if (dist < radius && dist > 0.1) {
+                const force = (1 - dist / radius) * 3.4;
+                d.vx += (dx / dist) * force;
+                d.vy += (dy / dist) * force;
+                d.hot = Math.min(1, d.hot + 0.32);
+              }
+            }
+
+            d.vx += -d.ox * 0.11;
+            d.vy += -d.oy * 0.11;
+            d.vx *= 0.82;
+            d.vy *= 0.82;
+            d.ox += d.vx;
+            d.oy += d.vy;
+            d.hot *= 0.92;
+
+            if (d.hot > 0.15) {
+              ctx.fillStyle = d.hot > 0.52 ? '#C85A3A' : '#8C4D39';
+            } else {
+              ctx.fillStyle = '#141413';
+            }
+            ctx.beginPath();
+            ctx.arc(d.x + d.ox, d.y + d.oy, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (mode === 'lens') {
+            drawLensOverlay(pointer.x, pointer.y);
+          }
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      wrap.addEventListener('mousemove', (e) => {
+        const rect = wrap.getBoundingClientRect();
+        pointer.tx = ((e.clientX - rect.left) / rect.width) * W;
+        pointer.ty = ((e.clientY - rect.top) / rect.height) * H;
+        pointer.active = true;
+        coordReadout.textContent = `X:${String(Math.round(pointer.tx)).padStart(3, '0')}  Y:${String(Math.round(pointer.ty)).padStart(3, '0')}`;
+      });
+      wrap.addEventListener('mouseleave', () => {
+        pointer.active = false;
+        if (mode === 'lens') {
+          pointer.tx = W * 0.5;
+          pointer.ty = H * 0.36;
+        }
+        coordReadout.textContent = mode === 'lens' ? 'MOVE CURSOR OVER PORTRAIT' : 'CLICK OR DRAG TO RIPPLE';
+      });
+      wrap.addEventListener('click', (e) => {
+        if (mode !== 'ripple') return;
+        const rect = wrap.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * W;
+        const cy = ((e.clientY - rect.top) / rect.height) * H;
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          const dx = d.x - cx;
+          const dy = d.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 110 && dist > 0.1) {
+            const impulse = (1 - dist / 110) * 14;
+            d.vx += (dx / dist) * impulse;
+            d.vy += (dy / dist) * impulse;
+            d.hot = 1;
+          }
+        }
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+          frameBadge.textContent = mode === 'lens' ? 'HALFTONE MATRIX · 6PX' : 'PIXEL EROSION · CLICK/DRAG';
+          coordReadout.textContent = mode === 'lens' ? 'MOVE CURSOR OVER PORTRAIT' : 'CLICK OR DRAG TO RIPPLE';
+        });
+      });
+    </script>
+  </body>
+</html>

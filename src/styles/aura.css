@@ -57,10 +57,11 @@
 }
 
 .aura-compare-title {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
   margin: 6px 0 10px;
 }
 
@@ -96,9 +97,11 @@
 }
 
 .aura-phase-name {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  line-height: 1.05;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .aura-phase-desc {
@@ -192,9 +195,11 @@
 }
 
 .aura-layer-name {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  line-height: 1.1;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .aura-layer-panel {
@@ -232,9 +237,11 @@
 }
 
 .aura-impact-num {
-  font-family: var(--font-serif);
-  font-size: 36px;
-  line-height: 1;
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: var(--terracotta);
   margin: 6px 0 4px;
 }
