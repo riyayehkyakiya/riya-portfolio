@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import PixelBirdGame from './PixelBirdGame';
+import VikiLink from './VikiLink';
 
 const GL_GRID = 1.0;
 const C2D_GRID = 1.25;
@@ -1292,6 +1293,7 @@ export default function HeroStory({ footerRef }) {
       if (mobileStoryRef.current) {
         mobileStoryRef.current.style.opacity = act3BT.toFixed(3);
         mobileStoryRef.current.style.transform = `translateY(${((1 - act3BT) * 16).toFixed(2)}px)`;
+        mobileStoryRef.current.style.pointerEvents = act3BT > 0.5 ? 'auto' : 'none';
       }
 
       // End-scroll fixed footer reveal — synced with SiteShell header bottomAlpha (0.86 -> 0.96)
@@ -1670,6 +1672,9 @@ export default function HeroStory({ footerRef }) {
             <br />
             and <span className="hl-terra">ai experiences</span>.
           </p>
+          <div className="rd-right-cta">
+            <VikiLink to="/work" label="VIEW WORK →" srLabel="View selected work" />
+          </div>
         </div>
 
         {/* Responsive Compact Caption for Tablet & Phone Viewports */}
@@ -1681,6 +1686,9 @@ export default function HeroStory({ footerRef }) {
             <strong>product strategy</strong>, <strong>growth experiments</strong>, and{' '}
             <span className="hl-terra">ai experiences</span>.
           </p>
+          <div className="rd-right-cta rd-mobile-cta">
+            <VikiLink to="/work" label="VIEW WORK →" srLabel="View selected work" />
+          </div>
         </div>
       </div>
     </section>

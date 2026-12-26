@@ -28,7 +28,12 @@ export const portfolioData = {
     resumeUrl: '',
     copyrightYear: '2026',
     footerNote: 'fueled by coffee & good playlists :)',
-    socials: [],
+    socials: [
+      { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/riyanigam' },
+      { id: 'github', label: 'GitHub', href: 'https://github.com/riyayehkyakiya' },
+      { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/riyanigam' },
+      { id: 'email', label: 'Email', href: 'mailto:riya.nigam.2705@gmail.com' },
+    ],
   },
 
   hero: {
