@@ -368,13 +368,28 @@ export default function SlideDeckCaseStudy({ project }) {
           <span className="sdeck-eyebrow-topic">{pmFocusLabel}</span>
         </p>
 
-        <div className="sdeck-heading-wrap">
-          <PixelHeading
-            id="sdeck-heading"
-            text={headingText}
-            align="left"
-            className="sdeck-pixel-heading"
-          />
+        <div className="sdeck-heading-row">
+          <div className="sdeck-heading-wrap">
+            <PixelHeading
+              id="sdeck-heading"
+              text={headingText}
+              align="left"
+              className="sdeck-pixel-heading"
+            />
+          </div>
+          {project.liveDemo?.url && (
+            <a
+              href={project.liveDemo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sdeck-proto-btn"
+              style={{ '--proto-accent': project.accentHex || '#1CC29F' }}
+              data-cta-cursor=""
+            >
+              <span className="sdeck-proto-dot" aria-hidden="true" />
+              <span>{project.liveDemo.ctaLabel || 'VIEW PROTOTYPE ↗'}</span>
+            </a>
+          )}
         </div>
 
         <p className="sdeck-subtitle">{project.deckSubtitle || project.introParagraph}</p>

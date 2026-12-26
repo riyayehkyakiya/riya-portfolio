@@ -372,6 +372,10 @@ export const portfolioData = {
       deckHeadline: 'Splitwise: Solving Post-Settlement Retention',
       deckSubtitle:
         'An 8-slide product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger—and how habitual tracking + seamless closure rebuilds D30 retention.',
+      liveDemo: {
+        url: 'https://www.figma.com/proto/MJqMmLIfXsopkKKK4nV3do/splitwise?page-id=0%3A1&node-id=39-15388&p=f&viewport=-687%2C-29%2C0.07&t=aXXqvolSK5Til2wy-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=39%3A15050',
+        ctaLabel: 'VIEW PROTOTYPE ↗',
+      },
       metadata: [
         { label: 'ROLE', value: 'Product Manager' },
         { label: 'FOCUS', value: 'Retention · Habit Loops · India Market' },
