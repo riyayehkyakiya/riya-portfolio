@@ -1261,21 +1261,24 @@ export default function WorkSection() {
       setEntered(true);
     };
 
-    const failsafe = setTimeout(runOpening, 2200);
+    const failsafe = setTimeout(runOpening, 1200);
     Promise.all(loadCoverPromises).then(() => {
       if (disposed) return;
       clearTimeout(failsafe);
-      exhibitPlanes.forEach((plane) => {
-        const tex = coverTextures[plane.userData.projectIndex];
-        const mat = plane.userData.mat;
-        if (tex && mat) {
-          mat.uniforms.uMap.value = tex;
-          mat.uniforms.uRepeat.value = tex.repeat;
-          mat.uniforms.uOffset.value = tex.offset;
-          mat.needsUpdate = true;
-        }
-      });
-      runOpening();
+      try {
+        exhibitPlanes.forEach((plane) => {
+          const tex = coverTextures[plane.userData.projectIndex];
+          const mat = plane.userData.mat;
+          if (tex && mat) {
+            mat.uniforms.uMap.value = tex;
+            mat.uniforms.uRepeat.value = tex.repeat;
+            mat.uniforms.uOffset.value = tex.offset;
+            mat.needsUpdate = true;
+          }
+        });
+      } finally {
+        runOpening();
+      }
     });
 
     if (document.fonts?.ready) {
@@ -1398,7 +1401,7 @@ export default function WorkSection() {
     >
       <canvas ref={canvasRef} className="wg-canvas" />
 
-      <div ref={veilRef} className="wg-veil" aria-hidden="true" />
+      <div ref={veilRef} className={`wg-veil ${entered ? 'is-cleared' : ''}`} aria-hidden="true" />
 
       {/* Gallery HUD */}
       <div className={`wg-gui ${entered ? 'is-entered' : ''} ${hudHidden ? 'is-hidden' : ''}`}>
