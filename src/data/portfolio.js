@@ -354,6 +354,105 @@ export const portfolioData = {
         },
       ],
     },
+    {
+      slug: 'splitwise-retention',
+      orderLabel: '04',
+      duration: '2026',
+      basis: 'product teardown',
+      title: 'splitwise retention',
+      cardRole: 'product teardown · retention',
+      theme: 'terracotta',
+      accentHex: '#1CC29F',
+      cardImage: asset('/cover-splitwise.png'),
+      cardVisualType: 'image',
+      directCaseStudy: true,
+      bannerRole: 'Product Teardown · Retention & Engagement Deck',
+      deckHeadline: 'Splitwise — Solving Post-Settlement Retention',
+      deckSubtitle:
+        'An 8-slide product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger—and how habitual tracking + seamless closure rebuilds D30 retention.',
+      metadata: [
+        { label: 'ROLE', value: 'Product Manager' },
+        { label: 'FOCUS', value: 'Retention · Habit Loops · India Market' },
+        { label: 'DELIVERABLE', value: '8-Slide Teardown + Wireframes + Roadmap' },
+        { label: 'FORMAT', value: 'Interactive 3D Slide Deck' },
+      ],
+      introParagraph:
+        'Despite strong adoption for short-term group expense tracking, Splitwise loses users the moment a trip or shared-living ledger settles. This 8-slide teardown sizes India’s 40.6M co-living wedge, unpacks Play Store pain themes, and maps wireframes, prioritization, and guardrail metrics.',
+      highlights: [
+        { metric: '40.6M', label: 'India co-living TAM' },
+        { metric: '75%', label: 'Informal shared spend' },
+        { metric: '8 Slides', label: 'End-to-end teardown' },
+      ],
+      methods: [
+        'Market Sizing',
+        'Competitive Teardown',
+        'User Personas',
+        'Problem Breakdown',
+        'Wireframing',
+        'Prioritization & Roadmap',
+        'North Star & Guardrails',
+      ],
+      slides: [
+        {
+          index: '01',
+          label: 'Overview',
+          caption: 'India snapshot, shared expense market & post-settlement user journey',
+          src: asset('/splitwise/01_Overview.png'),
+        },
+        {
+          index: '02',
+          label: 'Research',
+          caption: 'Market sizing (40.65M), competitive matrix, qualitative pain themes & SWOT',
+          src: asset('/splitwise/02_Research.png'),
+        },
+        {
+          index: '03',
+          label: 'User Personas',
+          caption: 'Core roommate & group-traveler personas, motivations and friction points',
+          src: asset('/splitwise/03_User_Personas.png'),
+        },
+        {
+          index: '04',
+          label: 'Problem Breakdown',
+          caption: 'Root-cause decomposition of paywall friction, scribe burnout & ghost balances',
+          src: asset('/splitwise/04_Problem_Breakdown.png'),
+        },
+        {
+          index: '05',
+          label: 'Solutions',
+          caption: 'Targeted product interventions across logging, settlement & monthly closure',
+          src: asset('/splitwise/05_Solutions.png'),
+        },
+        {
+          index: '06',
+          label: 'Teardown & Wireframes',
+          caption: 'Annotated UX teardown and proposed mobile wireframe flows',
+          src: asset('/splitwise/06_Teardown_Wireframes.png'),
+        },
+        {
+          index: '07',
+          label: 'Prioritization & Roadmap',
+          caption: 'Impact-effort prioritization matrix and phased rollout roadmap',
+          src: asset('/splitwise/07_Prioritization_Roadmap.png'),
+        },
+        {
+          index: '08',
+          label: 'Metrics & Risks',
+          caption: 'North Star metric, D30 retention guardrails and risk mitigation plan',
+          src: asset('/splitwise/08_Metrics_Risks.png'),
+        },
+      ],
+      sections: [
+        {
+          id: 'overview',
+          tabLabel: 'Overview',
+          heading: 'Post-Settlement Retention Teardown',
+          body: [
+            'Splitwise owns the split step but loses users at settlement when groups switch to external UPI apps and never return—collapsing D30 retention.',
+          ],
+        },
+      ],
+    },
   ],
 
   skillsSection: {

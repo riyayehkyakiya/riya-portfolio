@@ -569,6 +569,13 @@ export default function WorkSection() {
   const openProjectOverlay = (idx, fromRect = null) => {
     const proj = projects[idx];
     if (!proj) return;
+    if (proj.directCaseStudy) {
+      clearTimeout(detailsTimerRef.current);
+      setListOpen(false);
+      setListVisible(false);
+      navigate(`/work/${proj.slug}`);
+      return;
+    }
     clearTimeout(detailsTimerRef.current);
 
     setListOpen(false);

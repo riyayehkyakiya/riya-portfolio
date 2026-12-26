@@ -5,6 +5,7 @@ import CaseStudyRating from '../components/CaseStudyRating';
 import PixelPayCaseStudy from './PixelPayCaseStudy';
 import AuraCaseStudy from './AuraCaseStudy';
 import OlistCaseStudy from './OlistCaseStudy';
+import SlideDeckCaseStudy from './SlideDeckCaseStudy';
 import '../styles/dossier.css';
 
 function renderHighlightedText(text, phrases = []) {
@@ -51,6 +52,11 @@ export default function CaseStudyPage() {
 
   if (slug === 'mkt-leakage') {
     return <OlistCaseStudy />;
+  }
+
+  const matchedProject = portfolioData.projects.find((p) => p.slug === slug);
+  if (matchedProject?.slides?.length) {
+    return <SlideDeckCaseStudy project={matchedProject} />;
   }
 
   return <GenericDossierCaseStudy slug={slug} />;
