@@ -1265,9 +1265,13 @@ export default function WorkSection() {
     Promise.all(loadCoverPromises).then(() => {
       if (disposed) return;
       clearTimeout(failsafe);
-      projectMaterials.forEach((mat, i) => {
-        if (coverTextures[i]) {
-          mat.map = coverTextures[i];
+      exhibitPlanes.forEach((plane) => {
+        const tex = coverTextures[plane.userData.projectIndex];
+        const mat = plane.userData.mat;
+        if (tex && mat) {
+          mat.uniforms.uMap.value = tex;
+          mat.uniforms.uRepeat.value = tex.repeat;
+          mat.uniforms.uOffset.value = tex.offset;
           mat.needsUpdate = true;
         }
       });
