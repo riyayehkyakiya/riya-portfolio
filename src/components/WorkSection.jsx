@@ -170,9 +170,9 @@ void main() {
   vec3 terraCol = vec3(0.7843, 0.3529, 0.2275); // #C85A3A
 
   if (uSurfaceType < 1.5) {
-    // Curved Outer Wall (R = 18.0) & Inner Wall (R = 12.2)
+    // Curved Outer Wall (R = 18.0) & Inner Wall (R = 12.2) — ultra-fine micro-pixels
     float wallRadius = uSurfaceType < 0.5 ? 18.0 : 12.2;
-    float tileSize = uSurfaceType < 0.5 ? 0.074998 : 0.075152;
+    float tileSize = uSurfaceType < 0.5 ? 0.054998 : 0.055152;
     float wallDrift = uTime * 0.32 + uWalkPhase * 0.4;
     vec2 wallCoord = vec2(angle * wallRadius - wallDrift, vWorldPos.y);
     vec2 cellPos = wallCoord / tileSize;
@@ -181,8 +181,8 @@ void main() {
 
     vec2 dSq = abs(cellUv - 0.5);
     float sq = max(dSq.x, dSq.y);
-    float edge = clamp(0.035 + vFogDepth * 0.008, 0.035, 0.16);
-    float dotMask = 1.0 - smoothstep(0.13, 0.13 + edge, sq);
+    float edge = clamp(0.020 + vFogDepth * 0.005, 0.020, 0.11);
+    float dotMask = 1.0 - smoothstep(0.068, 0.068 + edge, sq);
 
     if (dotMask > 0.01) {
       float hy = clamp(vWorldPos.y / 6.2, 0.0, 1.0);
@@ -205,7 +205,7 @@ void main() {
       }
     }
   } else if (uSurfaceType < 2.5) {
-    // 3D Floor Plane (vWorldPos.xz) — flat perspective with slower walkway drift
+    // 3D Floor Plane (vWorldPos.xz) — flat perspective ultra-fine micro-pixels
     float floorSpin = uTime * 0.014 + uWalkPhase * 0.10;
     float cs = cos(floorSpin);
     float sn = sin(floorSpin);
@@ -213,14 +213,14 @@ void main() {
       vWorldPos.x * cs - vWorldPos.z * sn,
       vWorldPos.x * sn + vWorldPos.z * cs
     );
-    vec2 cellPos = floorCoord / 0.095;
+    vec2 cellPos = floorCoord / 0.068;
     vec2 cellIdx = floor(cellPos);
     vec2 cellUv = fract(cellPos);
 
     vec2 dSq = abs(cellUv - 0.5);
     float sq = max(dSq.x, dSq.y);
-    float edge = clamp(0.04 + vFogDepth * 0.010, 0.04, 0.18);
-    float dotMask = 1.0 - smoothstep(0.14, 0.14 + edge, sq);
+    float edge = clamp(0.022 + vFogDepth * 0.006, 0.022, 0.12);
+    float dotMask = 1.0 - smoothstep(0.072, 0.072 + edge, sq);
 
     if (dotMask > 0.01) {
       float waveT = uTime * 0.22 + uWalkPhase * 0.24;
@@ -240,7 +240,7 @@ void main() {
       }
     }
   } else {
-    // 3D Ceiling Plane (vWorldPos.xz) — sparser, drifting in opposite/perpendicular direction
+    // 3D Ceiling Plane (vWorldPos.xz) — sparser ultra-fine micro-pixels
     float ceilSpin = -uTime * 0.010 - uWalkPhase * 0.06;
     float cs = cos(ceilSpin);
     float sn = sin(ceilSpin);
@@ -248,14 +248,14 @@ void main() {
       vWorldPos.x * cs - vWorldPos.z * sn,
       vWorldPos.x * sn + vWorldPos.z * cs
     ) + vec2(-uTime * 0.08, uTime * 0.11);
-    vec2 cellPos = ceilCoord / 0.135;
+    vec2 cellPos = ceilCoord / 0.095;
     vec2 cellIdx = floor(cellPos);
     vec2 cellUv = fract(cellPos);
 
     vec2 dSq = abs(cellUv - 0.5);
     float sq = max(dSq.x, dSq.y);
-    float edge = clamp(0.04 + vFogDepth * 0.010, 0.04, 0.18);
-    float dotMask = 1.0 - smoothstep(0.125, 0.125 + edge, sq);
+    float edge = clamp(0.022 + vFogDepth * 0.006, 0.022, 0.12);
+    float dotMask = 1.0 - smoothstep(0.062, 0.062 + edge, sq);
 
     if (dotMask > 0.01) {
       float waveT = uTime * 0.20 - uWalkPhase * 0.18;

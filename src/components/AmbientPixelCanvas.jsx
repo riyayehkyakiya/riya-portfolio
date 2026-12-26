@@ -65,16 +65,15 @@ export default function AmbientPixelCanvas({ subtle = false }) {
       ctx.fillStyle = '#FDFBF7';
       ctx.fillRect(0, 0, vw, vh);
 
-      // Smooth architectural wave phase synced to time + scroll
+      // Smooth architectural wave phase synced to time + scroll (Viki Studio ultra-fine 1x1 micro-pixels)
       const t = ts * 0.00042 + smoothScrollNorm * 0.72;
-      const cell = vw < 640 ? 11 : 12;
-      const pxSize = vw < 640 ? 2.2 : 2.6;
+      const cell = vw < 640 ? 7 : 6;
       const cols = Math.ceil(vw / cell);
       const rows = Math.ceil(vh / cell);
       const mx = pointer.active ? pointer.x / Math.max(1, vw) - 0.5 : 0;
       const my = pointer.active ? pointer.y / Math.max(1, vh) - 0.5 : 0;
 
-      // Primary sweeping ribbon (matches the 3D gallery floor terracotta-core + stone-feathered wave)
+      // Primary sweeping ribbon (terracotta-core + stone-feathered wave)
       const curve1X = new Float32Array(rows);
       for (let gy = 0; gy < rows; gy++) {
         const ny = gy / rows;
@@ -104,8 +103,8 @@ export default function AmbientPixelCanvas({ subtle = false }) {
           const intensity = Math.min(1, band1 + band2 * 0.55);
           if (intensity < 0.13) continue;
           if (intensity > bRow[gx & 3] * 0.92) {
-            const px = gx * cell + (cell - pxSize) * 0.5;
-            const py = gy * cell + (cell - pxSize) * 0.5;
+            const px = gx * cell;
+            const py = gy * cell;
             if (intensity > 0.62) {
               terraXY.push(px, py);
             } else {
@@ -117,12 +116,12 @@ export default function AmbientPixelCanvas({ subtle = false }) {
 
       ctx.fillStyle = stoneColor;
       for (let i = 0; i < stoneXY.length; i += 2) {
-        ctx.fillRect(stoneXY[i], stoneXY[i + 1], pxSize, pxSize);
+        ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1, 1);
       }
 
       ctx.fillStyle = terraColor;
       for (let i = 0; i < terraXY.length; i += 2) {
-        ctx.fillRect(terraXY[i], terraXY[i + 1], pxSize, pxSize);
+        ctx.fillRect(terraXY[i], terraXY[i + 1], 1, 1);
       }
 
       if (!prefersReduced) {
