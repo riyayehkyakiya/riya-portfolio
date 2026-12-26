@@ -29,9 +29,9 @@ export const portfolioData = {
     copyrightYear: '2026',
     footerNote: 'fueled by coffee & good playlists :)',
     socials: [
-      { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/riyanigam' },
+      { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/riyanigam27/' },
       { id: 'github', label: 'GitHub', href: 'https://github.com/riyayehkyakiya' },
-      { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/riyanigam' },
+      { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/riyanigam_/' },
       { id: 'email', label: 'Email', href: 'mailto:riya.nigam.2705@gmail.com' },
     ],
   },
