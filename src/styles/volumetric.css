@@ -30,6 +30,11 @@
   color: rgba(20, 20, 19, 0.46);
 }
 
+.rd-page-work .rd-footer-socials,
+.rd-page-work .rd-footer-social {
+  pointer-events: auto;
+}
+
 #work-section {
   --wg-wall: #FAF6EF;
   --wg-floor: #EBDCC8;

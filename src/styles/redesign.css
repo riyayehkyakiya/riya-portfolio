@@ -2354,7 +2354,7 @@ body [role='radio'] {
    ============================================================================ */
 .rd-footer {
   position: relative;
-  z-index: 2;
+  z-index: 25;
   padding: 22px 0 28px;
   background: transparent;
 }
@@ -2381,6 +2381,7 @@ body [role='radio'] {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  pointer-events: auto;
 }
 
 .rd-footer-social {
@@ -2391,6 +2392,8 @@ body [role='radio'] {
   height: 22px;
   color: var(--rd-ink-soft);
   text-decoration: none;
+  pointer-events: auto;
+  cursor: pointer;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 

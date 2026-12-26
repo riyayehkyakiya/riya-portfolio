@@ -1301,6 +1301,7 @@ export default function HeroStory({ footerRef }) {
         const footerAlpha = prefersReduced ? 1 : smoothstep(0.86, 0.96, p);
         footerRef.current.style.opacity = footerAlpha.toFixed(3);
         footerRef.current.style.transform = `translateY(${((1 - footerAlpha) * 10).toFixed(2)}px)`;
+        footerRef.current.style.pointerEvents = footerAlpha > 0.5 ? 'auto' : 'none';
       }
     };
 
