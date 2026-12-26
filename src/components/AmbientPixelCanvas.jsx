@@ -55,8 +55,8 @@ export default function AmbientPixelCanvas({ subtle = false }) {
     window.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('mouseleave', onLeave, { passive: true });
 
-    const stoneColor = subtle ? 'rgba(166, 156, 140, 0.18)' : 'rgba(166, 156, 140, 0.28)';
-    const terraColor = subtle ? 'rgba(200, 90, 58, 0.11)' : 'rgba(200, 90, 58, 0.17)';
+    const stoneColor = subtle ? 'rgba(166, 156, 140, 0.22)' : 'rgba(166, 156, 140, 0.30)';
+    const terraColor = subtle ? 'rgba(200, 90, 58, 0.16)' : 'rgba(200, 90, 58, 0.22)';
 
     const drawFrame = (ts) => {
       const targetScroll = window.scrollY / Math.max(1, vh);
@@ -65,24 +65,27 @@ export default function AmbientPixelCanvas({ subtle = false }) {
       ctx.fillStyle = '#FDFBF7';
       ctx.fillRect(0, 0, vw, vh);
 
-      // Gentle time + scroll phase so moving pixels respond fluidly across Hero, Work, Process & About
-      const t = ts * 0.00048 + smoothScrollNorm * 0.85;
-      const cell = vw < 640 ? 8 : 7;
+      // Smooth architectural wave phase synced to time + scroll
+      const t = ts * 0.00042 + smoothScrollNorm * 0.72;
+      const cell = vw < 640 ? 11 : 12;
+      const pxSize = vw < 640 ? 2.2 : 2.6;
       const cols = Math.ceil(vw / cell);
       const rows = Math.ceil(vh / cell);
       const mx = pointer.active ? pointer.x / Math.max(1, vw) - 0.5 : 0;
       const my = pointer.active ? pointer.y / Math.max(1, vh) - 0.5 : 0;
 
-      const curve1X = new Float32Array(cols);
-      for (let gx = 0; gx < cols; gx++) {
-        const nx = gx / cols;
-        curve1X[gx] = 0.54 + 0.18 * Math.sin(nx * 3.1 - t + mx * 1.4) + (nx - 0.5) * 0.22;
-      }
-
-      const curve2Y = new Float32Array(rows);
+      // Primary sweeping ribbon (matches the 3D gallery floor terracotta-core + stone-feathered wave)
+      const curve1X = new Float32Array(rows);
       for (let gy = 0; gy < rows; gy++) {
         const ny = gy / rows;
-        curve2Y[gy] = 0.48 + 0.15 * Math.cos(ny * 2.9 + t * 0.8 + my * 1.4) - (ny - 0.5) * 0.36;
+        curve1X[gy] = 0.52 + 0.16 * Math.sin(ny * 2.8 - t + my * 1.1) + (ny - 0.5) * 0.28 + mx * 0.08;
+      }
+
+      // Secondary counter-drifting subtle band
+      const curve2Y = new Float32Array(cols);
+      for (let gx = 0; gx < cols; gx++) {
+        const nx = gx / cols;
+        curve2Y[gx] = 0.50 + 0.14 * Math.cos(nx * 2.5 + t * 0.75 + mx * 1.1) - (nx - 0.5) * 0.24;
       }
 
       const stoneXY = [];
@@ -90,20 +93,23 @@ export default function AmbientPixelCanvas({ subtle = false }) {
 
       for (let gy = 0; gy < rows; gy++) {
         const ny = gy / rows;
-        const c2 = curve2Y[gy];
+        const c1 = curve1X[gy];
         const bRow = BAYER4[gy & 3];
         for (let gx = 0; gx < cols; gx++) {
-          const d1 = ny - curve1X[gx];
-          const band1 = d1 * d1 < 0.062 ? Math.exp(-(d1 * d1) / 0.019) : 0;
-          const d2 = gx / cols - c2;
-          const band2 = d2 * d2 < 0.052 ? Math.exp(-(d2 * d2) / 0.016) * 0.72 : 0;
-          const intensity = band1 + band2 * 0.64;
-          if (intensity < 0.14) continue;
-          if (intensity > bRow[gx & 3] * 0.94) {
-            if (intensity > 0.78) {
-              terraXY.push(gx * cell, gy * cell);
+          const nx = gx / cols;
+          const d1 = nx - c1;
+          const band1 = d1 * d1 < 0.085 ? Math.exp(-(d1 * d1) / 0.024) : 0;
+          const d2 = ny - curve2Y[gx];
+          const band2 = d2 * d2 < 0.055 ? Math.exp(-(d2 * d2) / 0.016) * 0.52 : 0;
+          const intensity = Math.min(1, band1 + band2 * 0.55);
+          if (intensity < 0.13) continue;
+          if (intensity > bRow[gx & 3] * 0.92) {
+            const px = gx * cell + (cell - pxSize) * 0.5;
+            const py = gy * cell + (cell - pxSize) * 0.5;
+            if (intensity > 0.62) {
+              terraXY.push(px, py);
             } else {
-              stoneXY.push(gx * cell, gy * cell);
+              stoneXY.push(px, py);
             }
           }
         }
@@ -111,12 +117,12 @@ export default function AmbientPixelCanvas({ subtle = false }) {
 
       ctx.fillStyle = stoneColor;
       for (let i = 0; i < stoneXY.length; i += 2) {
-        ctx.fillRect(Math.round(stoneXY[i]), Math.round(stoneXY[i + 1]), 1, 1);
+        ctx.fillRect(stoneXY[i], stoneXY[i + 1], pxSize, pxSize);
       }
 
       ctx.fillStyle = terraColor;
       for (let i = 0; i < terraXY.length; i += 2) {
-        ctx.fillRect(Math.round(terraXY[i]), Math.round(terraXY[i + 1]), 1, 1);
+        ctx.fillRect(terraXY[i], terraXY[i + 1], pxSize, pxSize);
       }
 
       if (!prefersReduced) {
