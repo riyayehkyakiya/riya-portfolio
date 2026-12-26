@@ -65,57 +65,54 @@ float bayer4(vec2 cell) {
 }
 
 vec3 evalOuterWall(float t) {
-  vec3 c0 = vec3(0.9490, 0.9098, 0.8471); // #F2E8D8
-  vec3 c1 = vec3(0.9804, 0.9608, 0.9216); // #FAF5EB
-  vec3 c2 = vec3(0.9608, 0.9216, 0.8627); // #F5EBDC
-  vec3 c3 = vec3(0.9216, 0.8627, 0.7843); // #EBDCC8
+  vec3 c0 = vec3(0.9725, 0.9608, 0.9412); // #F8F5F0
+  vec3 c1 = vec3(0.9922, 0.9843, 0.9686); // #FDFBF7
+  vec3 c2 = vec3(0.9804, 0.9686, 0.9490); // #FAF7F2
+  vec3 c3 = vec3(0.9529, 0.9333, 0.9020); // #F3EEE6
   vec3 col;
   if (t < 0.20) col = mix(c0, c1, t / 0.20);
-  else if (t < 0.60) col = c1;
-  else if (t < 0.86) col = mix(c1, c2, (t - 0.60) / 0.26);
-  else col = mix(c2, c3, clamp((t - 0.86) / 0.14, 0.0, 1.0));
+  else if (t < 0.65) col = c1;
+  else if (t < 0.88) col = mix(c1, c2, (t - 0.65) / 0.23);
+  else col = mix(c2, c3, clamp((t - 0.88) / 0.12, 0.0, 1.0));
 
-  // Ceiling cornice / cove shadow (t near 0.0)
-  float coveAo = 1.0 - smoothstep(0.0, 0.13, t);
-  float corniceLine = 1.0 - smoothstep(0.0, 0.022, t);
-  col = mix(col, vec3(0.8157, 0.7451, 0.6471), coveAo * 0.24 + corniceLine * 0.20);
+  // Subtle architectural cornice & baseboard shadow
+  float coveAo = 1.0 - smoothstep(0.0, 0.11, t);
+  float corniceLine = 1.0 - smoothstep(0.0, 0.018, t);
+  col = mix(col, vec3(0.8980, 0.8784, 0.8471), coveAo * 0.18 + corniceLine * 0.16);
 
-  // Floor-wall contact AO & subtle baseboard shadow (t near 1.0)
-  float baseAo = smoothstep(0.84, 1.0, t);
-  float baseboard = smoothstep(0.965, 0.996, t);
-  col = mix(col, vec3(0.7529, 0.6667, 0.5608), baseAo * 0.34);
-  col = mix(col, vec3(0.5569, 0.4784, 0.3922), baseboard * 0.36);
+  float baseAo = smoothstep(0.86, 1.0, t);
+  float baseboard = smoothstep(0.972, 0.996, t);
+  col = mix(col, vec3(0.8784, 0.8549, 0.8196), baseAo * 0.26);
+  col = mix(col, vec3(0.7647, 0.7373, 0.6980), baseboard * 0.28);
   return col;
 }
 
 vec3 evalInnerWall(float t) {
-  vec3 c0 = vec3(0.9569, 0.9216, 0.8667); // #F4EBDD
-  vec3 c1 = vec3(1.0000, 0.9922, 0.9725); // #FFFDF8
-  vec3 c2 = vec3(0.9843, 0.9569, 0.9059); // #FBF4E7
-  vec3 c3 = vec3(0.9294, 0.8784, 0.8000); // #EDE0CC
+  vec3 c0 = vec3(0.9765, 0.9647, 0.9451); // #F9F6F1
+  vec3 c1 = vec3(0.9961, 0.9922, 0.9804); // #FEFDFB
+  vec3 c2 = vec3(0.9882, 0.9765, 0.9569); // #FCF9F4
+  vec3 c3 = vec3(0.9569, 0.9412, 0.9137); // #F4F0E9
   vec3 col;
   if (t < 0.30) col = mix(c0, c1, t / 0.30);
   else if (t < 0.80) col = mix(c1, c2, (t - 0.30) / 0.50);
   else col = mix(c2, c3, clamp((t - 0.80) / 0.20, 0.0, 1.0));
 
-  // Ceiling cornice / cove shadow (t near 0.0)
-  float coveAo = 1.0 - smoothstep(0.0, 0.13, t);
-  float corniceLine = 1.0 - smoothstep(0.0, 0.022, t);
-  col = mix(col, vec3(0.8235, 0.7569, 0.6627), coveAo * 0.22 + corniceLine * 0.18);
+  float coveAo = 1.0 - smoothstep(0.0, 0.11, t);
+  float corniceLine = 1.0 - smoothstep(0.0, 0.018, t);
+  col = mix(col, vec3(0.9020, 0.8824, 0.8510), coveAo * 0.16 + corniceLine * 0.14);
 
-  // Floor-wall contact AO & subtle baseboard shadow (t near 1.0)
-  float baseAo = smoothstep(0.84, 1.0, t);
-  float baseboard = smoothstep(0.965, 0.996, t);
-  col = mix(col, vec3(0.7608, 0.6745, 0.5686), baseAo * 0.32);
-  col = mix(col, vec3(0.5647, 0.4863, 0.4000), baseboard * 0.34);
+  float baseAo = smoothstep(0.86, 1.0, t);
+  float baseboard = smoothstep(0.972, 0.996, t);
+  col = mix(col, vec3(0.8824, 0.8588, 0.8235), baseAo * 0.24);
+  col = mix(col, vec3(0.7686, 0.7412, 0.7020), baseboard * 0.26);
   return col;
 }
 
 vec3 evalFloor(float rt, float angle, float fogFactor) {
-  // Architectural walkway: lighter travertine side aprons, richer warm-sand center path
-  vec3 apron = vec3(0.9294, 0.8745, 0.7961);      // #EDDFCB
-  vec3 pathOuter = vec3(0.8941, 0.8157, 0.7059);  // #E4D0B4
-  vec3 pathCenter = vec3(0.8667, 0.7765, 0.6549); // #DDC6A7
+  // Quiet museum pale warm-stone walkway
+  vec3 apron = vec3(0.9725, 0.9608, 0.9333);      // #F8F5EE
+  vec3 pathOuter = vec3(0.9569, 0.9373, 0.9020);  // #F4EFE6
+  vec3 pathCenter = vec3(0.9412, 0.9176, 0.8784); // #F0EAE0
 
   float inPath = smoothstep(0.075, 0.115, rt) * (1.0 - smoothstep(0.885, 0.925, rt));
   float centerWeight = 1.0 - clamp(abs(rt - 0.5) * 2.3, 0.0, 1.0);
@@ -124,28 +121,27 @@ vec3 evalFloor(float rt, float angle, float fogFactor) {
 
   float detailFade = pow(1.0 - fogFactor, 1.35);
 
-  // Subtle inlaid architectural border lines near inner & outer edges (rt ~ 0.08 & 0.92)
-  float innerBorder = 1.0 - smoothstep(0.0, 0.0085, abs(rt - 0.082));
-  float outerBorder = 1.0 - smoothstep(0.0, 0.0085, abs(rt - 0.918));
+  // Delicate hairline inlay borders near inner & outer edges (rt ~ 0.08 & 0.92)
+  float innerBorder = 1.0 - smoothstep(0.0, 0.007, abs(rt - 0.082));
+  float outerBorder = 1.0 - smoothstep(0.0, 0.007, abs(rt - 0.918));
   float borderMask = clamp(innerBorder + outerBorder, 0.0, 1.0);
-  // Warm terracotta-bronze inlay harmonized with #C85A3A & #141413
-  vec3 inlayCol = vec3(0.6706, 0.4745, 0.3529);
-  col = mix(col, inlayCol, borderMask * 0.42 * detailFade);
+  vec3 inlayCol = vec3(0.7529, 0.7216, 0.6745);
+  col = mix(col, inlayCol, borderMask * 0.45 * detailFade);
 
-  // Very subtle radial expansion-joint / perspective cadence lines (72 bays around ring)
+  // Subtle radial expansion-joint / perspective cadence lines (72 bays around ring)
   float jointPhase = fract((angle + 3.14159265) * (72.0 / 6.2831853));
   float jointDist = min(jointPhase, 1.0 - jointPhase);
-  float jointLine = 1.0 - smoothstep(0.0, 0.020, jointDist);
+  float jointLine = 1.0 - smoothstep(0.0, 0.018, jointDist);
   float jointSpan = smoothstep(0.03, 0.085, rt) * (1.0 - smoothstep(0.915, 0.97, rt));
-  col = mix(col, vec3(0.7137, 0.6196, 0.5059), jointLine * jointSpan * 0.26 * detailFade);
+  col = mix(col, vec3(0.8196, 0.7922, 0.7490), jointLine * jointSpan * 0.30 * detailFade);
 
   // Floor-wall contact ambient occlusion along inner (rt ~ 0) & outer (rt ~ 1) edges
-  float innerAo = 1.0 - smoothstep(0.0, 0.14, rt);
-  float outerAo = smoothstep(0.86, 1.0, rt);
+  float innerAo = 1.0 - smoothstep(0.0, 0.13, rt);
+  float outerAo = smoothstep(0.87, 1.0, rt);
   float edgeAo = clamp(innerAo + outerAo, 0.0, 1.0);
-  float edgeCrease = clamp((1.0 - smoothstep(0.0, 0.026, rt)) + smoothstep(0.974, 1.0, rt), 0.0, 1.0);
-  col = mix(col, vec3(0.7255, 0.6353, 0.5255), edgeAo * 0.36);
-  col = mix(col, vec3(0.5176, 0.4431, 0.3608), edgeCrease * 0.40);
+  float edgeCrease = clamp((1.0 - smoothstep(0.0, 0.022, rt)) + smoothstep(0.978, 1.0, rt), 0.0, 1.0);
+  col = mix(col, vec3(0.8627, 0.8353, 0.7922), edgeAo * 0.28);
+  col = mix(col, vec3(0.7412, 0.7098, 0.6627), edgeCrease * 0.32);
 
   return col;
 }
@@ -164,10 +160,10 @@ void main() {
   } else {
     float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
     float ceilEdge = clamp((1.0 - smoothstep(0.0, 0.12, rt)) + smoothstep(0.88, 1.0, rt), 0.0, 1.0);
-    surfaceCol = mix(vec3(0.9765, 0.9490, 0.8980), vec3(0.9176, 0.8667, 0.7882), ceilEdge * 0.25);
+    surfaceCol = mix(vec3(0.9922, 0.9843, 0.9686), vec3(0.9569, 0.9412, 0.9137), ceilEdge * 0.22);
   }
 
-  vec3 col = mix(surfaceCol, vec3(0.9804, 0.9647, 0.9373), fogFactor); // #FAF6EF
+  vec3 col = mix(surfaceCol, vec3(0.9922, 0.9843, 0.9686), fogFactor); // #FDFBF7
 
   vec2 safeViewport = max(uViewport, vec2(1.0));
   vec2 cssPos = vec2(gl_FragCoord.x, safeViewport.y * uDpr - gl_FragCoord.y) / max(uDpr, 1.0);
@@ -193,6 +189,44 @@ void main() {
     }
   }
 
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+/* ============================================================================
+   0b. EXHIBIT SHADER — Soft editorial monochrome at rest, blooms to color on hover/focus
+   ============================================================================ */
+const EXHIBIT_VERT = `
+varying vec2 vUv;
+varying float vFogDepth;
+uniform vec2 uRepeat;
+uniform vec2 uOffset;
+
+void main() {
+  vUv = uv * uRepeat + uOffset;
+  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+  vFogDepth = -mvPos.z;
+  gl_Position = projectionMatrix * mvPos;
+}
+`;
+
+const EXHIBIT_FRAG = `
+precision highp float;
+varying vec2 vUv;
+varying float vFogDepth;
+
+uniform sampler2D uMap;
+uniform float uColorMix;
+
+void main() {
+  vec4 tex = texture2D(uMap, vUv);
+  float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+  // Soft warm-paper monochrome resting state
+  vec3 mono = vec3(luma) * vec3(1.01, 0.995, 0.975);
+  mono = mix(vec3(0.5), mono, 0.94);
+  vec3 col = mix(mono, tex.rgb, clamp(uColorMix, 0.0, 1.0));
+  float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
+  col = mix(col, vec3(0.9922, 0.9843, 0.9686), fogFactor); // #FDFBF7
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -652,8 +686,8 @@ export default function WorkSection() {
     renderer.toneMapping = THREE.NoToneMapping;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#FAF6EF');
-    scene.fog = new THREE.Fog('#FAF6EF', 10, 46);
+    scene.background = new THREE.Color('#FDFBF7');
+    scene.fog = new THREE.Fog('#FDFBF7', 10, 46);
 
     const camera = new THREE.PerspectiveCamera(56, 16 / 9, 0.05, 100);
 
@@ -789,8 +823,8 @@ export default function WorkSection() {
       depthWrite: false,
       fog: true,
     });
-    const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06);
-    const frameMat = new THREE.MeshBasicMaterial({ color: '#C99A63' });
+    const frameGeo = new THREE.BoxGeometry(PW + 0.044, PH + 0.044, 0.05);
+    const frameMat = new THREE.MeshBasicMaterial({ color: '#141413' });
     const planeGeo = new THREE.PlaneGeometry(PW, PH);
     const plaqueGeo = new THREE.PlaneGeometry(0.92, (0.92 * 260) / 640);
 
@@ -805,9 +839,6 @@ export default function WorkSection() {
       return { canvas: c, tex, project: proj };
     });
 
-    const projectMaterials = projects.map((_, i) =>
-      new THREE.MeshBasicMaterial({ map: coverTextures[i] || null })
-    );
     const plaqueMaterials = plaqueEntries.map(
       (entry) =>
         new THREE.MeshBasicMaterial({
@@ -819,6 +850,7 @@ export default function WorkSection() {
     );
 
     const exhibitPlanes = [];
+    const exhibitMaterials = [];
     const createSlot = (wall, angle, projectIndex) => {
       const group = new THREE.Group();
       const radius = wall === 'outer' ? 17.98 : 12.22;
@@ -837,12 +869,27 @@ export default function WorkSection() {
       group.add(shadow);
 
       const frame = new THREE.Mesh(frameGeo, frameMat);
-      frame.position.set(0, PY, 0.045);
+      frame.position.set(0, PY, 0.04);
       group.add(frame);
 
-      const plane = new THREE.Mesh(planeGeo, projectMaterials[projectIndex]);
-      plane.position.set(0, PY, 0.077);
-      plane.userData = { projectIndex, wall, angle, mesh: plane };
+      const tex = coverTextures[projectIndex] || null;
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: EXHIBIT_VERT,
+        fragmentShader: EXHIBIT_FRAG,
+        uniforms: {
+          uMap: { value: tex },
+          uRepeat: { value: tex ? tex.repeat : new THREE.Vector2(1, 1) },
+          uOffset: { value: tex ? tex.offset : new THREE.Vector2(0, 0) },
+          uColorMix: { value: 0.0 },
+        },
+        fog: false,
+        toneMapped: false,
+      });
+      exhibitMaterials.push(mat);
+
+      const plane = new THREE.Mesh(planeGeo, mat);
+      plane.position.set(0, PY, 0.068);
+      plane.userData = { projectIndex, wall, angle, mesh: plane, mat };
       group.add(plane);
       exhibitPlanes.push(plane);
 
@@ -893,6 +940,7 @@ export default function WorkSection() {
     let currentPose = getWalkPose(targetTh);
     let mode = 'walk';
     let focusedMesh = null;
+    let hoveredMesh = null;
     let lastViewedIdx = 0;
     let glide = null;
     let openingAnim = null;
@@ -1101,6 +1149,7 @@ export default function WorkSection() {
       }
 
       const hit = pickExhibit(e.clientX, e.clientY);
+      hoveredMesh = hit || null;
       stageEl.classList.toggle('is-hovering', Boolean(hit));
       if (hit) {
         stageEl.setAttribute('data-cta-cursor', '');
@@ -1140,6 +1189,7 @@ export default function WorkSection() {
     };
 
     const onPointerLeave = () => {
+      hoveredMesh = null;
       stageEl.classList.remove('is-hovering');
       stageEl.removeAttribute('data-cta-cursor');
       sharedUniforms.uPointer.value.set(0, 0);
@@ -1291,6 +1341,14 @@ export default function WorkSection() {
         }
       }
 
+      const colorLerp = reducedMotionMq.matches ? 1 : 1 - Math.exp(-dt / 0.16);
+      for (let i = 0; i < exhibitPlanes.length; i++) {
+        const plane = exhibitPlanes[i];
+        const mat = plane.userData.mat;
+        const wantColor = plane === hoveredMesh || plane === focusedMesh ? 1.0 : 0.0;
+        mat.uniforms.uColorMix.value += (wantColor - mat.uniforms.uColorMix.value) * colorLerp;
+      }
+
       applyPose(currentPose);
       renderer.render(scene, camera);
     };
@@ -1313,7 +1371,7 @@ export default function WorkSection() {
       [outerWallGeo, innerWallGeo, floorGeo, ceilingGeo, haloGeo, shadowGeo, frameGeo, planeGeo, plaqueGeo].forEach(
         (g) => g.dispose()
       );
-      [outerWallMat, innerWallMat, floorMat, ceilingMat, haloMat, shadowMat, frameMat, ...projectMaterials, ...plaqueMaterials].forEach(
+      [outerWallMat, innerWallMat, floorMat, ceilingMat, haloMat, shadowMat, frameMat, ...exhibitMaterials, ...plaqueMaterials].forEach(
         (m) => m.dispose()
       );
       [haloTex, shadowTex, auraTex, ...coverTextures.filter((t) => t && t !== auraTex), ...plaqueEntries.map((e) => e.tex)].forEach(
