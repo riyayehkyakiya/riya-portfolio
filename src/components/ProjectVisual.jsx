@@ -149,28 +149,28 @@ export default function ProjectVisual({ type, image, alt }) {
 
         {/* Variant A header */}
         <rect x="16" y="12" width="106" height="24" fill="#EBDCC8" stroke="#111111" strokeWidth="1.4" />
-        <text x="28" y="28" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#111111">
+        <text x="28" y="28" fontFamily="'Space Mono', monospace" fontSize="9" fill="#111111">
           CONTROL (A)
         </text>
         {/* Funnel bars in A */}
         <rect x="28" y="50" width="82" height="14" fill="#FAF6EF" stroke="#111111" strokeWidth="1.1" />
         <rect x="28" y="72" width="56" height="14" fill="#FAF6EF" stroke="#111111" strokeWidth="1.1" />
         <rect x="28" y="94" width="28" height="14" fill="#EBDCC8" stroke="#111111" strokeWidth="1.1" />
-        <text x="28" y="132" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#4A4540">
+        <text x="28" y="132" fontFamily="'Space Mono', monospace" fontSize="9" fill="#4A4540">
           CONV: BASE
         </text>
         <line x1="28" y1="142" x2="108" y2="142" stroke="#111111" strokeWidth="1" strokeDasharray="3 3" />
 
         {/* Variant B header (winner) */}
         <rect x="138" y="12" width="106" height="24" fill="#FCE588" stroke="#111111" strokeWidth="1.4" />
-        <text x="150" y="28" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#111111">
+        <text x="150" y="28" fontFamily="'Space Mono', monospace" fontSize="9" fill="#111111">
           VARIANT (B) ★
         </text>
         {/* Improved Funnel bars in B */}
         <rect x="150" y="50" width="82" height="14" fill="#FAF6EF" stroke="#111111" strokeWidth="1.1" />
         <rect x="150" y="72" width="70" height="14" fill="#FCE588" stroke="#111111" strokeWidth="1.1" />
         <rect x="150" y="94" width="54" height="14" fill="#C85A3A" stroke="#111111" strokeWidth="1.1" />
-        <text x="150" y="132" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#C85A3A" fontWeight="600">
+        <text x="150" y="132" fontFamily="'Space Mono', monospace" fontSize="9" fill="#C85A3A" fontWeight="600">
           +LIFT TARGET
         </text>
         <rect x="150" y="139" width="82" height="12" fill="#EBDCC8" stroke="#111111" strokeWidth="1" />
@@ -201,13 +201,13 @@ export default function ProjectVisual({ type, image, alt }) {
       <rect x="16" y="12" width="76" height="36" fill="#FAF6EF" stroke="#111111" strokeWidth="1.2" />
       <rect x="92" y="12" width="76" height="36" fill="#FCE588" stroke="#111111" strokeWidth="1.2" />
       <rect x="168" y="12" width="76" height="36" fill="#EBDCC8" stroke="#111111" strokeWidth="1.2" />
-      <text x="26" y="34" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#111111">
+      <text x="26" y="34" fontFamily="'Space Mono', monospace" fontSize="9" fill="#111111">
         SQL
       </text>
-      <text x="102" y="34" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#111111">
+      <text x="102" y="34" fontFamily="'Space Mono', monospace" fontSize="9" fill="#111111">
         PYTHON
       </text>
-      <text x="176" y="34" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#111111">
+      <text x="176" y="34" fontFamily="'Space Mono', monospace" fontSize="9" fill="#111111">
         POWER BI
       </text>
 

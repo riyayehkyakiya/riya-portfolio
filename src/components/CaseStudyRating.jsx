@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { portfolioData } from '../data/portfolio';
+import { trackCaseStudyRating } from '../utils/analytics';
 
 const RATING_PREFIX = 'riya-portfolio-rating:';
 
@@ -141,6 +142,7 @@ export default function CaseStudyRating({ slug, title, variant = 'box' }) {
   }, [storageKey]);
 
   const handleSelect = (stars) => {
+    const prevRating = rating;
     const prevTotal = getTotalCollectedStars();
     setRating(stars);
     try {
@@ -148,6 +150,12 @@ export default function CaseStudyRating({ slug, title, variant = 'box' }) {
     } catch {
       // ignore storage errors in private browsing
     }
+    trackCaseStudyRating({
+      slug,
+      title,
+      stars,
+      previousRating: prevRating,
+    });
     const newTotal = getTotalCollectedStars();
 
     const prefersReducedMotion =

@@ -249,7 +249,7 @@ export default function PixelPayCaseStudy() {
       <header className="dossier-cover">
         <div className="dossier-header-row">
           <Link
-            to="/"
+            to="/work"
             className="dossier-back-btn"
             aria-label="Back to all work"
             title="Back to all work"

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Option 4 — Swiss Editorial Index · Work Section Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --paper: #faf5ed;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #8c867c;
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.09);
+        padding: 14px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 26px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .proto-brand-star { color: var(--accent); font-size: 16px; }
+      .proto-switcher {
+        display: flex;
+        gap: 6px;
+        background: #f5f2eb;
+        padding: 4px;
+        border-radius: 999px;
+      }
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 6px 13px;
+        border-radius: 999px;
+        transition: all 0.2s ease;
+      }
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+      }
+
+      .editorial-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 64px 36px 110px;
+      }
+
+      .editorial-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 32px;
+      }
+      .editorial-head h1 {
+        font-family: var(--font-serif);
+        font-size: 52px;
+        font-weight: 400;
+        line-height: 0.92;
+      }
+      .head-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+      .head-hint {
+        font-family: var(--font-hand);
+        font-size: 20px;
+        color: var(--accent);
+      }
+      .head-sub {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+
+      /* Table Column Labels */
+      .col-labels {
+        display: grid;
+        grid-template-columns: 64px 1.35fr 1.1fr 165px 40px;
+        gap: 20px;
+        padding: 12px 16px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        border-bottom: 1px solid rgba(20, 20, 19, 0.16);
+      }
+
+      /* Swiss Editorial Rows */
+      .work-list {
+        list-style: none;
+      }
+      .work-row-link {
+        position: relative;
+        display: grid;
+        grid-template-columns: 64px 1.35fr 1.1fr 165px 40px;
+        align-items: center;
+        gap: 20px;
+        padding: 34px 16px;
+        border-bottom: 1px solid rgba(20, 20, 19, 0.12);
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.25s ease, padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .work-row-link:hover:not(.is-upcoming) {
+        background: var(--paper);
+        padding-left: 26px;
+      }
+      .work-row-link.is-upcoming {
+        border-bottom-style: dashed;
+        cursor: default;
+      }
+      .work-row-link.is-upcoming:hover {
+        background: rgba(250, 245, 237, 0.45);
+      }
+
+      .row-num {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--ink-soft);
+        transition: color 0.2s ease;
+      }
+      .work-row-link:hover:not(.is-upcoming) .row-num {
+        color: var(--accent);
+      }
+
+      .row-title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .row-title {
+        font-family: var(--font-serif);
+        font-size: 40px;
+        font-weight: 400;
+        line-height: 0.95;
+        color: var(--ink);
+        transition: color 0.2s ease;
+      }
+      .work-row-link.is-upcoming .row-title {
+        color: var(--ink-muted);
+      }
+      .row-subtitle {
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+
+      .row-scope {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .row-basis {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink);
+        background: #f5f2eb;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+      .row-role {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .row-date {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+
+      .row-arrow {
+        font-size: 20px;
+        text-align: right;
+        color: var(--ink-soft);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+      }
+      .work-row-link:hover:not(.is-upcoming) .row-arrow {
+        transform: translate(4px, -4px);
+        color: var(--accent);
+      }
+
+      .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d69d2c;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+
+      /* Floating Cursor-Following Mini Folder Preview */
+      .float-preview {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 288px;
+        pointer-events: none;
+        z-index: 90;
+        opacity: 0;
+        transform: translate3d(-999px, -999px, 0) scale(0.92) rotate(-2deg);
+        transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .float-preview.is-visible {
+        opacity: 1;
+      }
+      .float-folder-tab {
+        width: 112px;
+        height: 18px;
+        background: var(--fp-tint, #f5ebe4);
+        border-radius: 10px 10px 0 0;
+        border: 1px solid rgba(20, 20, 19, 0.08);
+        border-bottom: none;
+        padding: 3px 10px 0;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        color: var(--ink-muted);
+      }
+      .float-card {
+        background: #ffffff;
+        border-radius: 0 14px 14px 14px;
+        border: 1px solid rgba(20, 20, 19, 0.1);
+        box-shadow: 0 24px 48px -16px rgba(20, 20, 19, 0.22);
+        padding: 12px;
+      }
+      .float-visual {
+        height: 146px;
+        border-radius: 9px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+      .float-caption {
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ink-muted);
+      }
+      .float-caption strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* Preview Visual Templates */
+      .fv-aura {
+        height: 100%;
+        background: radial-gradient(circle at 50% 42%, #fbe0b6 0%, #f5ece3 65%, #ede3d8 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .fv-orb {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fff4cf 0%, #f5b963 45%, #c85a3a 100%);
+        box-shadow: 0 8px 24px rgba(200, 90, 58, 0.35);
+      }
+      .fv-pixel {
+        height: 100%;
+        background: linear-gradient(150deg, #f6f8f2 0%, #eaefe4 100%);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .fv-olist {
+        height: 100%;
+        background: #ffffff;
+        border: 1px solid rgba(20, 20, 19, 0.06);
+      }
+      .fv-olist img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .fv-draft {
+        height: 100%;
+        background: repeating-linear-gradient(180deg, #fffdf8 0, #fffdf8 20px, rgba(20, 20, 19, 0.06) 21px);
+        border: 1px dashed rgba(20, 20, 19, 0.16);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      @media (max-width: 860px) {
+        .col-labels { display: none; }
+        .work-row-link {
+          grid-template-columns: 36px 1fr 28px;
+          padding: 24px 8px;
+        }
+        .row-scope, .row-date { display: none; }
+        .float-preview { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="proto-nav">
+      <div class="proto-brand">riya nigam <span class="proto-brand-star">☆</span></div>
+      <nav class="proto-switcher" aria-label="Prototype switcher">
+        <a href="./option-1-folders.html">1 · Tactile Folders</a>
+        <a href="./option-2-gallery.html">2 · 3D Gallery Wall</a>
+        <a href="./option-4-editorial.html" class="active">4 · Editorial Index</a>
+      </nav>
+    </header>
+
+    <main class="editorial-wrap">
+      <div class="editorial-head">
+        <h1>work</h1>
+        <div class="head-right">
+          <span class="head-hint">hover any row to preview artifact ↘</span>
+          <span class="head-sub">03 published dossiers · 01 in progress</span>
+        </div>
+      </div>
+
+      <div class="col-labels">
+        <span>no.</span>
+        <span>project</span>
+        <span>focus &amp; type</span>
+        <span>timeline</span>
+        <span style="text-align:right;">open</span>
+      </div>
+
+      <ul class="work-list">
+        <li>
+          <a class="work-row-link" href="/work/aura-spotify" data-preview="aura">
+            <span class="row-num">01</span>
+            <div class="row-title-block">
+              <span class="row-title">spotify aura</span>
+              <span class="row-subtitle">Real-time emotional audio arcs instead of static mood playlists</span>
+            </div>
+            <div class="row-scope">
+              <span class="row-basis">ideation</span>
+              <span class="row-role">ai-pm · live prototype</span>
+            </div>
+            <span class="row-date">may – jun 2026</span>
+            <span class="row-arrow">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="work-row-link" href="/work/pixelpay-growth" data-preview="pixel">
+            <span class="row-num">02</span>
+            <div class="row-title-block">
+              <span class="row-title">pixelpay growth</span>
+              <span class="row-subtitle">Merchant activation, D7 retention lift &amp; Pro tier monetization</span>
+            </div>
+            <div class="row-scope">
+              <span class="row-basis">pm capstone</span>
+              <span class="row-role">core pm · experimentation</span>
+            </div>
+            <span class="row-date">oct – dec 2026</span>
+            <span class="row-arrow">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="work-row-link" href="/work/mkt-leakage" data-preview="olist">
+            <span class="row-num">03</span>
+            <div class="row-title-block">
+              <span class="row-title">marketplace leakage</span>
+              <span class="row-subtitle">99.4K-order SQL, SLA cliff &amp; mutually exclusive impact sizing</span>
+            </div>
+            <div class="row-scope">
+              <span class="row-basis">product analytics</span>
+              <span class="row-role">sql · python · excel · power bi</span>
+            </div>
+            <span class="row-date">dec 2026</span>
+            <span class="row-arrow">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <div class="work-row-link is-upcoming" data-preview="upcoming">
+            <span class="row-num">04</span>
+            <div class="row-title-block">
+              <span class="row-title">next case study</span>
+              <span class="row-subtitle">In research &amp; drafting — dropping into the archive soon</span>
+            </div>
+            <div class="row-scope">
+              <span class="row-basis"><span class="pulse-dot"></span>getting ready</span>
+              <span class="row-role">coming soon</span>
+            </div>
+            <span class="row-date">in progress</span>
+            <span class="row-arrow" style="font-size:15px;">✦</span>
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <!-- Cursor-following Floating Mini Folder Preview -->
+    <div class="float-preview" id="floatPreview" aria-hidden="true">
+      <div class="float-folder-tab" id="fpTab">01 · ideation</div>
+      <div class="float-card">
+        <div class="float-visual" id="fpVisual"></div>
+        <p class="float-caption" id="fpCaption"></p>
+      </div>
+    </div>
+
+    <script>
+      const previews = {
+        aura: {
+          tab: '01 · ideation',
+          tint: '#f3e5dc',
+          html: `<div class="fv-aura"><div class="fv-orb"></div><span style="font-family:var(--font-mono);font-size:9.5px;color:#6e564a;">DEEP FOCUS · ADAPTING LIVE</span></div>`,
+          caption: '<strong>4 chapters:</strong> Emotion-sensing loop, 4-phase recovery arc, and live interactive prototype.',
+        },
+        pixel: {
+          tab: '02 · pm capstone',
+          tint: '#e7ece1',
+          html: `<div class="fv-pixel">
+            <div style="font-family:var(--font-mono);font-size:9.5px;color:#5a5751;">DAY-END SUMMARY · PRO ₹149</div>
+            <div style="font-family:var(--font-serif);font-size:34px;line-height:1;">+6 pp D7</div>
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:#c85a3a;">
+              <span>RICE 10.8K</span><span>₹14,850 settled</span>
+            </div>
+          </div>`,
+          caption: '<strong>4 chapters:</strong> Kirana merchant retention funnel, experiment design &amp; Pro paywall.',
+        },
+        olist: {
+          tab: '03 · analytics',
+          tint: '#f6ebd0',
+          html: `<div class="fv-olist"><img src="/olist/01_sla_cliff_dsat.png" alt="Olist SLA Cliff" /></div>`,
+          caption: '<strong>4 chapters:</strong> 99,441 orders audited · R$70.1K/yr GMV protected · 3-slider simulator.',
+        },
+        upcoming: {
+          tab: '04 · drafting',
+          tint: '#f4f0e8',
+          html: `<div class="fv-draft">
+            <span style="font-family:var(--font-hand);font-size:24px;color:#c85a3a;">brewing in the lab...</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:#8c867c;">COMING SOON</span>
+          </div>`,
+          caption: '<strong>Next up:</strong> Room reserved cleanly for your 4th case study once ready.',
+        },
+      };
+
+      const previewEl = document.getElementById('floatPreview');
+      const fpTab = document.getElementById('fpTab');
+      const fpVisual = document.getElementById('fpVisual');
+      const fpCaption = document.getElementById('fpCaption');
+
+      let targetX = 0, targetY = 0, curX = 0, curY = 0, visible = false, tilt = -2;
+
+      function animate() {
+        curX += (targetX - curX) * 0.16;
+        curY += (targetY - curY) * 0.16;
+        if (visible) {
+          previewEl.style.transform = `translate3d(${curX}px, ${curY}px, 0) scale(1) rotate(${tilt}deg)`;
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      document.querySelectorAll('[data-preview]').forEach((row) => {
+        row.addEventListener('mouseenter', (e) => {
+          const data = previews[row.dataset.preview];
+          fpTab.textContent = data.tab;
+          previewEl.style.setProperty('--fp-tint', data.tint);
+          fpVisual.innerHTML = data.html;
+          fpCaption.innerHTML = data.caption;
+          targetX = Math.min(window.innerWidth - 320, e.clientX + 28);
+          targetY = Math.max(80, Math.min(window.innerHeight - 250, e.clientY - 90));
+          curX = targetX;
+          curY = targetY + 12;
+          visible = true;
+          previewEl.classList.add('is-visible');
+        });
+        row.addEventListener('mousemove', (e) => {
+          const nextX = Math.min(window.innerWidth - 320, e.clientX + 28);
+          const dx = nextX - targetX;
+          tilt = Math.max(-5, Math.min(5, dx * 0.18 - 1.2));
+          targetX = nextX;
+          targetY = Math.max(80, Math.min(window.innerHeight - 250, e.clientY - 90));
+        });
+        row.addEventListener('mouseleave', () => {
+          visible = false;
+          previewEl.classList.remove('is-visible');
+        });
+      });
+    </script>
+  </body>
+</html>

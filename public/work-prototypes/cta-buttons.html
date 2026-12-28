@@ -1,0 +1,2555 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CTA Hover Playground · Riya Nigam Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --canvas: #ffffff;
+        --paper: #faf5ed;
+        --surface: #ffffff;
+        --surface-alt: #faf5ed;
+        --surface-pill: #f5f2eb;
+        --ink: #141413;
+        --ink-muted: #5a5751;
+        --ink-soft: #8c867c;
+        --accent: #c85a3a;
+        --butter: #fce588;
+        --hairline: rgba(20, 20, 19, 0.12);
+        --hairline-strong: rgba(20, 20, 19, 0.22);
+
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        --font-hand: 'Caveat', cursive;
+
+        /* Signature motion curves */
+        --ease-viki: cubic-bezier(0.25, 0.25, 0, 1);
+        --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+        --ease-rule: cubic-bezier(0.19, 1, 0.22, 1);
+      }
+
+      html[data-surface='paper'] {
+        --surface: #faf5ed;
+        --surface-alt: #ffffff;
+        --surface-pill: #efe8dc;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        overflow-x: hidden;
+        transition: background-color 0.32s var(--ease-viki);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* ---------------------------------------------------------
+         Top Sticky Prototype Navigation
+         --------------------------------------------------------- */
+      .proto-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--hairline);
+        padding: 13px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        transition: background-color 0.32s var(--ease-viki);
+      }
+
+      html[data-surface='paper'] .proto-nav {
+        background: rgba(250, 245, 237, 0.9);
+      }
+
+      .proto-brand {
+        font-family: var(--font-serif);
+        font-size: 25px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .proto-brand-star {
+        color: var(--accent);
+        font-size: 16px;
+      }
+
+      .proto-switcher {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px;
+        background: var(--surface-pill);
+        padding: 4px;
+        border-radius: 999px;
+        transition: background-color 0.32s var(--ease-viki);
+      }
+
+      .proto-switcher a {
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        padding: 5px 11px;
+        border-radius: 999px;
+        transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        white-space: nowrap;
+      }
+
+      .nav-sep {
+        width: 1px;
+        height: 14px;
+        background: var(--hairline-strong);
+        margin: 0 3px;
+        flex-shrink: 0;
+      }
+
+      .proto-switcher a:hover {
+        color: var(--ink);
+      }
+
+      .proto-switcher a.active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(20, 20, 19, 0.09);
+      }
+
+      /* ---------------------------------------------------------
+         Main Page Layout
+         --------------------------------------------------------- */
+      .page-wrap {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 56px 40px 104px;
+      }
+
+      .hero-bar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 28px;
+        padding-bottom: 32px;
+        border-bottom: 1px solid var(--hairline-strong);
+      }
+
+      .hero-title-col {
+        max-width: 580px;
+      }
+
+      .hero-kicker {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .hero-kicker::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        display: inline-block;
+      }
+
+      .hero-bar h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(42px, 5vw, 56px);
+        font-weight: 400;
+        line-height: 0.92;
+        color: var(--ink);
+        margin-bottom: 12px;
+      }
+
+      .hero-desc {
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--ink-muted);
+      }
+
+      /* Surface Toggle + Live Click Status */
+      .controls-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .surface-toggle {
+        display: inline-flex;
+        align-items: center;
+        background: var(--surface-pill);
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        padding: 4px;
+        gap: 4px;
+        transition: background-color 0.32s var(--ease-viki);
+      }
+
+      .surface-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-muted);
+        padding: 7px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: background-color 0.22s var(--ease-viki), color 0.22s var(--ease-viki),
+          box-shadow 0.22s var(--ease-viki);
+      }
+
+      .surface-btn:hover {
+        color: var(--ink);
+      }
+
+      .surface-btn.is-active {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 1px 4px rgba(20, 20, 19, 0.1);
+      }
+
+      .surface-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid rgba(20, 20, 19, 0.22);
+        display: inline-block;
+      }
+
+      .click-readout {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+        min-height: 18px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.2s ease;
+      }
+
+      .click-readout.is-fresh {
+        color: var(--accent);
+      }
+
+      .click-readout-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.65;
+      }
+
+      /* ---------------------------------------------------------
+         Style Showcase Rows
+         --------------------------------------------------------- */
+      .styles-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .style-band {
+        padding: 36px 0 40px;
+        border-bottom: 1px solid var(--hairline);
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 32px;
+        align-items: center;
+      }
+
+      .style-band--s1 {
+        align-items: start;
+      }
+
+      .style-band--s1 .style-meta {
+        padding-top: 8px;
+      }
+
+      .style-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .style-index-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .style-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--accent);
+      }
+
+      .style-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--butter);
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .style-badge--subtle {
+        background: var(--surface-pill);
+        color: var(--ink-muted);
+      }
+
+      .style-name {
+        font-family: var(--font-serif);
+        font-size: 31px;
+        font-weight: 400;
+        line-height: 0.98;
+        color: var(--ink);
+      }
+
+      .style-note {
+        font-size: 13px;
+        line-height: 1.48;
+        color: var(--ink-muted);
+      }
+
+      .style-curve {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+
+      /* 4-slot CTA Stage */
+      .cta-stage {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+        padding: 22px 24px;
+        border: 1px solid var(--hairline);
+        border-radius: 14px;
+        background: var(--surface);
+        transition: background-color 0.32s var(--ease-viki), border-color 0.32s var(--ease-viki);
+      }
+
+      .cta-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        min-height: 92px;
+      }
+
+      .slot-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      /* Shared CTA Base Reset */
+      .cta {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-family: var(--font-sans);
+        color: var(--ink);
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+      }
+
+      .cta:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+
+      /* Style 01 Extended Colorway Stage */
+      .cta-stage--s1 {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .s1-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 4px;
+      }
+
+      .s1-section-title {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .s1-section-hint {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--ink-soft);
+      }
+
+      .s1-colorway-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 20px;
+      }
+
+      .s1-colorway-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 8px 6px;
+      }
+
+      .s1-swatch-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .s1-swatch-chip {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        border: 1px solid rgba(20, 20, 19, 0.2);
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      .s1-default-pill {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--surface-pill);
+        color: var(--accent);
+        border: 1px solid rgba(200, 90, 58, 0.25);
+      }
+
+      .s1-secondary-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 20px;
+        padding-top: 18px;
+        border-top: 1px dashed var(--hairline-strong);
+      }
+
+      .s1-secondary-row .cta-slot {
+        padding: 6px;
+        min-height: 78px;
+      }
+
+      /* =========================================================
+         STYLE 01 — VIKI STUDIO MECHANICAL SCRAMBLE + 4-ARM PLUS-MARK
+         Exact deceleration: cubic-bezier(0.25, 0.25, 0, 1)
+         5 curated non-black warm-editorial Primary CTA colorways
+         ========================================================= */
+      .s1-primary {
+        height: 48px;
+        padding: 5px 14px 5px 5px;
+        gap: 12px;
+        background: var(--s1-bar, #eae3d5);
+        color: var(--s1-fg, #141413);
+        border: 1px solid var(--s1-border, transparent);
+        border-radius: 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        transition: background-color 0.25s var(--ease-viki), border-color 0.25s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s1-primary:hover,
+      .s1-primary:focus-visible {
+        background: var(--s1-bar-hover, #e2d9c8);
+        border-color: var(--s1-border-hover, var(--s1-border, transparent));
+      }
+
+      .s1-primary:active {
+        transform: scale(0.97);
+      }
+
+      .s1-thumb {
+        width: 36px;
+        height: 36px;
+        background: var(--s1-sq, #c85a3a);
+        display: grid;
+        place-items: center;
+        color: var(--s1-sq-fg, #fffdf8);
+        font-size: 14px;
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+        transition: background-color 0.25s var(--ease-viki), color 0.25s var(--ease-viki);
+      }
+
+      .s1-primary:hover .s1-thumb,
+      .s1-primary:focus-visible .s1-thumb {
+        background: var(--s1-sq-hover, var(--s1-sq, #c85a3a));
+        color: var(--s1-sq-fg-hover, var(--s1-sq-fg, #fffdf8));
+      }
+
+      .s1-thumb-arrow {
+        display: inline-block;
+        transition: transform 0.25s var(--ease-viki);
+      }
+
+      .s1-primary:hover .s1-thumb-arrow,
+      .s1-primary:focus-visible .s1-thumb-arrow {
+        transform: translateY(2px);
+      }
+
+      /* 5 Curated Non-Black Colorways */
+      .s1-primary--stone {
+        --s1-bar: #eae3d5;
+        --s1-bar-hover: #e1d8c6;
+        --s1-fg: #141413;
+        --s1-border: rgba(20, 20, 19, 0.08);
+        --s1-border-hover: rgba(20, 20, 19, 0.24);
+        --s1-sq: #c85a3a;
+        --s1-sq-fg: #fffdf8;
+        --s1-sq-hover: #b84f31;
+        --s1-plus-hover: #c85a3a;
+      }
+
+      .s1-primary--terracotta {
+        --s1-bar: #c85a3a;
+        --s1-bar-hover: #b95032;
+        --s1-fg: #fffdf8;
+        --s1-border: transparent;
+        --s1-border-hover: transparent;
+        --s1-sq: #fce588;
+        --s1-sq-fg: #141413;
+        --s1-sq-hover: #f9db63;
+        --s1-plus-hover: #fce588;
+      }
+
+      .s1-primary--butter {
+        --s1-bar: #fce588;
+        --s1-bar-hover: #f8da64;
+        --s1-fg: #141413;
+        --s1-border: rgba(20, 20, 19, 0.1);
+        --s1-border-hover: rgba(20, 20, 19, 0.25);
+        --s1-sq: #c85a3a;
+        --s1-sq-fg: #fffdf8;
+        --s1-sq-hover: #b84f31;
+        --s1-plus-hover: #c85a3a;
+      }
+
+      .s1-primary--paper {
+        --s1-bar: #faf5ed;
+        --s1-bar-hover: #f3eadc;
+        --s1-fg: #141413;
+        --s1-border: rgba(20, 20, 19, 0.2);
+        --s1-border-hover: rgba(20, 20, 19, 0.48);
+        --s1-sq: #fce588;
+        --s1-sq-fg: #141413;
+        --s1-sq-hover: #f7d962;
+        --s1-plus-hover: #c85a3a;
+      }
+
+      .s1-primary--sage {
+        --s1-bar: #e2e7dc;
+        --s1-bar-hover: #d5ddcc;
+        --s1-fg: #141413;
+        --s1-border: rgba(20, 20, 19, 0.08);
+        --s1-border-hover: rgba(20, 20, 19, 0.24);
+        --s1-sq: #c85a3a;
+        --s1-sq-fg: #fffdf8;
+        --s1-sq-hover: #b84f31;
+        --s1-plus-hover: #c85a3a;
+      }
+
+      /* Viki 4-arm mechanical plus-mark (15x15px, four 3x3px squares converging 3px inward) */
+      .viki-plus {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        margin-left: 2px;
+      }
+
+      .viki-plus i {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: currentColor;
+        display: block;
+        transition: transform 0.25s var(--ease-viki), background-color 0.25s var(--ease-viki);
+      }
+
+      .viki-plus i:nth-child(1) { top: 0; left: 6px; }     /* N */
+      .viki-plus i:nth-child(2) { top: 6px; right: 0; }    /* E */
+      .viki-plus i:nth-child(3) { bottom: 0; left: 6px; }  /* S */
+      .viki-plus i:nth-child(4) { top: 6px; left: 0; }     /* W */
+
+      .s1-primary:hover .viki-plus i,
+      .s1-primary:focus-visible .viki-plus i {
+        background: var(--s1-plus-hover, var(--accent));
+      }
+      .s1-primary:hover .viki-plus i:nth-child(1),
+      .s1-primary:focus-visible .viki-plus i:nth-child(1) { transform: translateY(3px); }
+      .s1-primary:hover .viki-plus i:nth-child(2),
+      .s1-primary:focus-visible .viki-plus i:nth-child(2) { transform: translateX(-3px); }
+      .s1-primary:hover .viki-plus i:nth-child(3),
+      .s1-primary:focus-visible .viki-plus i:nth-child(3) { transform: translateY(-3px); }
+      .s1-primary:hover .viki-plus i:nth-child(4),
+      .s1-primary:focus-visible .viki-plus i:nth-child(4) { transform: translateX(3px); }
+
+      /* Style 01 Dossier CTA — 4-corner contracting pixel brackets */
+      .s1-dossier {
+        height: 44px;
+        padding: 0 16px;
+        gap: 10px;
+        background: var(--surface-alt);
+        border: 1px solid rgba(20, 20, 19, 0.22);
+        border-radius: 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        color: var(--ink);
+        transition: border-color 0.25s var(--ease-viki), background-color 0.25s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s1-dossier:hover,
+      .s1-dossier:focus-visible {
+        border-color: var(--ink);
+        background: var(--paper);
+      }
+
+      .s1-dossier:active {
+        transform: scale(0.97);
+      }
+
+      .viki-corners {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .viki-corners i {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: var(--ink);
+        transition: transform 0.25s var(--ease-viki), background-color 0.25s var(--ease-viki);
+      }
+
+      .viki-corners i:nth-child(1) { top: 0; left: 0; }
+      .viki-corners i:nth-child(2) { top: 0; right: 0; }
+      .viki-corners i:nth-child(3) { bottom: 0; right: 0; }
+      .viki-corners i:nth-child(4) { bottom: 0; left: 0; }
+
+      .s1-dossier:hover .viki-corners i,
+      .s1-dossier:focus-visible .viki-corners i {
+        background: var(--accent);
+      }
+      .s1-dossier:hover .viki-corners i:nth-child(1) { transform: translate(3px, 3px); }
+      .s1-dossier:hover .viki-corners i:nth-child(2) { transform: translate(-3px, 3px); }
+      .s1-dossier:hover .viki-corners i:nth-child(3) { transform: translate(-3px, -3px); }
+      .s1-dossier:hover .viki-corners i:nth-child(4) { transform: translate(3px, -3px); }
+
+      /* Style 01 Navbar Pill — Frosted architectural chip */
+      .s1-nav {
+        height: 34px;
+        padding: 0 13px;
+        gap: 8px;
+        border-radius: 0;
+        background: rgba(20, 20, 19, 0.055);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(20, 20, 19, 0.1);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        transition: background-color 0.25s var(--ease-viki), border-color 0.25s var(--ease-viki),
+          color 0.25s var(--ease-viki), transform 0.16s ease-out;
+      }
+
+      .s1-nav:hover,
+      .s1-nav:focus-visible {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #ffffff;
+      }
+
+      .s1-nav:active {
+        transform: scale(0.97);
+      }
+
+      .s1-nav-sq {
+        width: 5px;
+        height: 5px;
+        background: var(--accent);
+        display: inline-block;
+        transition: transform 0.25s var(--ease-viki), background-color 0.25s var(--ease-viki);
+      }
+
+      .s1-nav:hover .s1-nav-sq {
+        transform: rotate(45deg) scale(1.15);
+        background: var(--butter);
+      }
+
+      /* Style 01 Inline Link — L→R scramble + Viki 1px underline draw */
+      .s1-inline {
+        padding: 4px 0 5px;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        background-image: linear-gradient(transparent calc(100% - 1px), var(--accent) 1px);
+        background-repeat: no-repeat;
+        background-position: 0 100%;
+        background-size: 0% 100%;
+        transition: background-size 0.4s var(--ease-viki), color 0.25s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s1-inline:hover,
+      .s1-inline:focus-visible {
+        color: var(--accent);
+        background-size: 100% 100%;
+      }
+
+      .s1-inline:active {
+        transform: scale(0.97);
+      }
+
+      .scramble-visual {
+        font-family: var(--font-mono);
+        white-space: pre;
+        display: inline-block;
+      }
+
+      /* =========================================================
+         STYLE 02 — DUAL-LINE KINETIC SLOT ROLL
+         ========================================================= */
+      .slot-window {
+        position: relative;
+        display: inline-block;
+        overflow: hidden;
+        line-height: 1.2;
+        vertical-align: middle;
+      }
+
+      .slot-track {
+        display: block;
+        transition: transform 0.38s var(--ease-out-expo);
+      }
+
+      .slot-track--clone {
+        position: absolute;
+        left: 0;
+        top: 100%;
+        width: 100%;
+      }
+
+      .s2-cta:hover .slot-track,
+      .s2-cta:focus-visible .slot-track {
+        transform: translateY(-100%);
+      }
+
+      .s2-primary {
+        height: 48px;
+        padding: 0 22px;
+        gap: 10px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #ffffff;
+        font-size: 14.5px;
+        font-weight: 500;
+        transition: background-color 0.3s var(--ease-out-expo), transform 0.16s ease-out;
+      }
+
+      .s2-primary .slot-track--clone {
+        color: var(--butter);
+      }
+
+      .s2-primary:active {
+        transform: scale(0.96);
+      }
+
+      .s2-arrow-win {
+        width: 18px;
+        height: 18px;
+        display: inline-grid;
+        place-items: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .s2-arrow-win span {
+        position: absolute;
+        transition: transform 0.38s var(--ease-out-expo);
+      }
+
+      .s2-arrow-win--down span:nth-child(2) { transform: translateY(-140%); color: var(--butter); }
+      .s2-primary:hover .s2-arrow-win--down span:nth-child(1) { transform: translateY(140%); }
+      .s2-primary:hover .s2-arrow-win--down span:nth-child(2) { transform: translateY(0); }
+
+      .s2-dossier {
+        height: 44px;
+        padding: 0 20px;
+        gap: 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(20, 20, 19, 0.2);
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+        transition: border-color 0.3s var(--ease-out-expo), background-color 0.3s var(--ease-out-expo),
+          transform 0.16s ease-out;
+      }
+
+      .s2-dossier .slot-track--clone {
+        color: var(--accent);
+      }
+
+      .s2-dossier:hover,
+      .s2-dossier:focus-visible {
+        border-color: var(--accent);
+        background: rgba(200, 90, 58, 0.04);
+      }
+
+      .s2-dossier:active {
+        transform: scale(0.97);
+      }
+
+      .s2-arrow-win--right span:nth-child(2) { transform: translateX(-140%); color: var(--accent); }
+      .s2-dossier:hover .s2-arrow-win--right span:nth-child(1) { transform: translateX(140%); }
+      .s2-dossier:hover .s2-arrow-win--right span:nth-child(2) { transform: translateX(0); }
+
+      .s2-nav {
+        height: 36px;
+        padding: 0 15px;
+        gap: 6px;
+        border-radius: 999px;
+        background: var(--surface-pill);
+        border: 1px solid var(--hairline);
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: border-color 0.25s ease, transform 0.16s ease-out;
+      }
+
+      .s2-nav .slot-track--clone {
+        color: var(--accent);
+      }
+
+      .s2-nav:hover,
+      .s2-nav:focus-visible {
+        border-color: rgba(20, 20, 19, 0.3);
+      }
+
+      .s2-nav:active {
+        transform: scale(0.96);
+      }
+
+      .s2-arrow-win--diag span:nth-child(2) {
+        transform: translate(-120%, 120%);
+        color: var(--accent);
+      }
+      .s2-nav:hover .s2-arrow-win--diag span:nth-child(1) { transform: translate(120%, -120%); }
+      .s2-nav:hover .s2-arrow-win--diag span:nth-child(2) { transform: translate(0, 0); }
+
+      /* Inline link with Keny's dual-hairline swap-rule */
+      .s2-inline {
+        padding: 4px 0 7px;
+        gap: 6px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: transform 0.16s ease-out;
+      }
+
+      .s2-inline .slot-track--clone {
+        color: var(--accent);
+      }
+
+      .s2-inline:active {
+        transform: scale(0.97);
+      }
+
+      .swap-rule {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        overflow: hidden;
+      }
+
+      .swap-rule::before,
+      .swap-rule::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--ink);
+        transition: transform 0.65s var(--ease-rule);
+      }
+
+      .swap-rule::before {
+        transform: translateX(0);
+      }
+
+      .swap-rule::after {
+        background: var(--accent);
+        transform: translateX(-105%);
+        transition-delay: 0.08s;
+      }
+
+      .s2-inline:hover .swap-rule::before,
+      .s2-inline:focus-visible .swap-rule::before {
+        transform: translateX(105%);
+      }
+
+      .s2-inline:hover .swap-rule::after,
+      .s2-inline:focus-visible .swap-rule::after {
+        transform: translateX(0);
+      }
+
+      /* =========================================================
+         STYLE 03 — BOTTOM-UP INK / TERRACOTTA CURTAIN WIPE
+         ========================================================= */
+      .s3-wipe {
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .s3-wipe::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        transform: scaleY(0);
+        transform-origin: bottom center;
+        transition: transform 0.34s var(--ease-viki);
+      }
+
+      .s3-wipe:hover::before,
+      .s3-wipe:focus-visible::before {
+        transform: scaleY(1);
+      }
+
+      .s3-primary {
+        height: 48px;
+        padding: 0 24px;
+        gap: 10px;
+        border-radius: 999px;
+        border: 1.5px solid var(--ink);
+        color: var(--ink);
+        font-size: 14.5px;
+        font-weight: 500;
+        transition: color 0.3s var(--ease-viki), border-color 0.3s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s3-primary::before {
+        background: var(--accent);
+      }
+
+      .s3-primary:hover,
+      .s3-primary:focus-visible {
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      .s3-primary:active {
+        transform: scale(0.96);
+      }
+
+      .s3-primary .s3-icon {
+        display: inline-block;
+        transition: transform 0.3s var(--ease-viki);
+      }
+
+      .s3-primary:hover .s3-icon {
+        transform: translateY(3px);
+      }
+
+      .s3-dossier {
+        height: 44px;
+        padding: 0 20px;
+        gap: 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(20, 20, 19, 0.25);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+        transition: color 0.3s var(--ease-viki), border-color 0.3s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s3-dossier::before {
+        background: var(--ink);
+      }
+
+      .s3-dossier:hover,
+      .s3-dossier:focus-visible {
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      .s3-dossier:active {
+        transform: scale(0.97);
+      }
+
+      .s3-dossier .s3-icon {
+        display: inline-block;
+        transition: transform 0.3s var(--ease-viki), color 0.3s var(--ease-viki);
+      }
+
+      .s3-dossier:hover .s3-icon {
+        transform: translateX(4px);
+        color: var(--butter);
+      }
+
+      .s3-nav {
+        height: 36px;
+        padding: 0 15px;
+        gap: 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(20, 20, 19, 0.2);
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: color 0.28s var(--ease-viki), border-color 0.28s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s3-nav::before {
+        background: var(--ink);
+      }
+
+      .s3-nav:hover,
+      .s3-nav:focus-visible {
+        color: #ffffff;
+        border-color: var(--ink);
+      }
+
+      .s3-nav:active {
+        transform: scale(0.96);
+      }
+
+      .s3-nav .s3-icon {
+        display: inline-block;
+        transition: transform 0.28s var(--ease-viki);
+      }
+
+      .s3-nav:hover .s3-icon {
+        transform: translate(2px, -2px);
+      }
+
+      /* Warm Butter Highlighter Bottom-Up Wipe */
+      .s3-inline {
+        padding: 4px 6px;
+        margin-left: -6px;
+        gap: 6px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink);
+        border-radius: 4px;
+        isolation: isolate;
+        transition: transform 0.16s ease-out;
+      }
+
+      .s3-inline::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 2px;
+        height: calc(100% - 4px);
+        border-radius: 4px;
+        background: var(--butter);
+        z-index: -1;
+        transform: scaleY(0.11);
+        transform-origin: bottom center;
+        transition: transform 0.32s var(--ease-viki);
+      }
+
+      .s3-inline:hover::before,
+      .s3-inline:focus-visible::before {
+        transform: scaleY(1);
+      }
+
+      .s3-inline:active {
+        transform: scale(0.97);
+      }
+
+      .s3-inline .s3-icon {
+        display: inline-block;
+        transition: transform 0.28s var(--ease-viki);
+      }
+
+      .s3-inline:hover .s3-icon {
+        transform: translateX(3px);
+      }
+
+      /* =========================================================
+         STYLE 04 — MAGNETIC MICRO-NUDGE & ARROW APERTURE CHASE
+         ========================================================= */
+      .s4-mag {
+        will-change: transform;
+        transition: transform 0.32s var(--ease-out-expo), background-color 0.25s ease,
+          border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .s4-mag.is-tracking {
+        transition: transform 0.08s linear, background-color 0.25s ease, border-color 0.25s ease,
+          color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .s4-primary {
+        height: 50px;
+        padding: 5px 6px 5px 22px;
+        gap: 14px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #ffffff;
+        font-size: 14.5px;
+        font-weight: 500;
+        box-shadow: 0 6px 18px -10px rgba(20, 20, 19, 0.35);
+      }
+
+      .s4-primary:hover {
+        box-shadow: 0 12px 24px -12px rgba(200, 90, 58, 0.45);
+      }
+
+      .s4-primary:active {
+        transform: scale(0.96) !important;
+      }
+
+      .s4-well {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--paper);
+        color: var(--ink);
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: background-color 0.28s var(--ease-viki);
+      }
+
+      .s4-primary:hover .s4-well {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .s4-chase {
+        position: relative;
+        width: 18px;
+        height: 18px;
+        overflow: hidden;
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .s4-chase span {
+        position: absolute;
+        transition: transform 0.36s var(--ease-out-expo);
+      }
+
+      /* Down chase */
+      .s4-chase--down span:nth-child(2) { transform: translateY(-150%); }
+      .s4-primary:hover .s4-chase--down span:nth-child(1) { transform: translateY(150%); }
+      .s4-primary:hover .s4-chase--down span:nth-child(2) { transform: translateY(0); }
+
+      /* Dossier magnetic card */
+      .s4-dossier {
+        height: 46px;
+        padding: 0 18px 0 20px;
+        gap: 12px;
+        border-radius: 12px;
+        background: var(--surface-alt);
+        border: 1px solid rgba(20, 20, 19, 0.18);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .s4-dossier:hover {
+        border-color: var(--ink);
+        background: var(--paper);
+      }
+
+      .s4-dossier:active {
+        transform: scale(0.97) !important;
+      }
+
+      .s4-chase--right span:nth-child(2) { transform: translateX(-150%); color: var(--accent); }
+      .s4-dossier:hover .s4-chase--right span:nth-child(1),
+      .s4-inline:hover .s4-chase--right span:nth-child(1) { transform: translateX(150%); }
+      .s4-dossier:hover .s4-chase--right span:nth-child(2),
+      .s4-inline:hover .s4-chase--right span:nth-child(2) { transform: translateX(0); }
+
+      /* Navbar magnetic pill */
+      .s4-nav {
+        height: 36px;
+        padding: 0 12px 0 15px;
+        gap: 7px;
+        border-radius: 999px;
+        background: var(--surface-pill);
+        border: 1px solid var(--hairline);
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .s4-nav:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .s4-nav:active {
+        transform: scale(0.96) !important;
+      }
+
+      .s4-chase--diag span:nth-child(2) { transform: translate(-130%, 130%); color: var(--accent); }
+      .s4-nav:hover .s4-chase--diag span:nth-child(1) { transform: translate(130%, -130%); }
+      .s4-nav:hover .s4-chase--diag span:nth-child(2) { transform: translate(0, 0); }
+
+      /* Inline magnetic link */
+      .s4-inline {
+        padding: 4px 2px;
+        gap: 6px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .s4-inline:hover {
+        color: var(--accent);
+        gap: 10px;
+      }
+
+      .s4-inline:active {
+        transform: scale(0.97) !important;
+      }
+
+      /* =========================================================
+         STYLE 05 — EXPANDING PIXEL STAR & LIVING DOT INDICATOR
+         Inspired by Riya's ☆ mark & Keny's spring geometric glyph
+         ========================================================= */
+      .s5-primary {
+        height: 48px;
+        padding: 0 20px 0 16px;
+        gap: 12px;
+        border-radius: 999px;
+        background: var(--surface-pill);
+        border: 1px solid rgba(20, 20, 19, 0.16);
+        font-size: 14.5px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: background-color 0.28s var(--ease-viki), border-color 0.28s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+
+      .s5-primary:hover,
+      .s5-primary:focus-visible {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #ffffff;
+      }
+
+      .s5-primary:active {
+        transform: scale(0.96);
+      }
+
+      .s5-dot-bloom {
+        width: 22px;
+        height: 22px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .s5-dot-bloom::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        transition: width 0.36s var(--ease-spring), height 0.36s var(--ease-spring),
+          background-color 0.28s ease;
+      }
+
+      .s5-dot-bloom span {
+        position: relative;
+        z-index: 1;
+        font-size: 12px;
+        color: #ffffff;
+        opacity: 0;
+        transform: scale(0.3);
+        transition: opacity 0.22s ease, transform 0.36s var(--ease-spring);
+      }
+
+      .s5-primary:hover .s5-dot-bloom::before,
+      .s5-primary:focus-visible .s5-dot-bloom::before {
+        width: 24px;
+        height: 24px;
+        background: var(--accent);
+      }
+
+      .s5-primary:hover .s5-dot-bloom span,
+      .s5-primary:focus-visible .s5-dot-bloom span {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Style 05 Dossier CTA — Springing 4-point star glyph */
+      .s5-dossier {
+        height: 44px;
+        padding: 0 20px;
+        gap: 0;
+        border-radius: 10px;
+        border: 1px solid rgba(20, 20, 19, 0.2);
+        background: transparent;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: border-color 0.28s ease, background-color 0.28s ease, transform 0.16s ease-out;
+      }
+
+      .s5-dossier:hover,
+      .s5-dossier:focus-visible {
+        border-color: var(--ink);
+        background: var(--surface-pill);
+      }
+
+      .s5-dossier:active {
+        transform: scale(0.97);
+      }
+
+      .s5-star-slot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0;
+        margin-right: 0;
+        overflow: hidden;
+        color: var(--accent);
+        font-size: 14px;
+        transition: width 0.38s var(--ease-spring), margin-right 0.38s var(--ease-spring);
+      }
+
+      .s5-star-slot i {
+        font-style: normal;
+        display: inline-block;
+        transform: scale(0) rotate(-90deg);
+        transition: transform 0.44s var(--ease-spring);
+      }
+
+      .s5-dossier:hover .s5-star-slot,
+      .s5-dossier:focus-visible .s5-star-slot {
+        width: 18px;
+        margin-right: 7px;
+      }
+
+      .s5-dossier:hover .s5-star-slot i,
+      .s5-dossier:focus-visible .s5-star-slot i {
+        transform: scale(1) rotate(0deg);
+      }
+
+      /* Style 05 Navbar Pill — Butter halo dot */
+      .s5-nav {
+        height: 36px;
+        padding: 0 15px 0 12px;
+        gap: 8px;
+        border-radius: 999px;
+        border: 1px solid var(--hairline-strong);
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.16s ease-out;
+      }
+
+      .s5-nav:hover,
+      .s5-nav:focus-visible {
+        border-color: var(--ink);
+        background: var(--surface-alt);
+      }
+
+      .s5-nav:active {
+        transform: scale(0.96);
+      }
+
+      .s5-halo-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ink-soft);
+        box-shadow: 0 0 0 0 rgba(252, 229, 136, 0);
+        transition: background-color 0.25s ease, box-shadow 0.36s var(--ease-spring),
+          transform 0.36s var(--ease-spring);
+      }
+
+      .s5-nav:hover .s5-halo-dot,
+      .s5-nav:focus-visible .s5-halo-dot {
+        background: var(--accent);
+        box-shadow: 0 0 0 5px var(--butter);
+        transform: scale(1.05);
+      }
+
+      /* Style 05 Inline Link — Spring leading pixel dot */
+      .s5-inline {
+        padding: 4px 0;
+        gap: 0;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: color 0.25s ease, transform 0.16s ease-out;
+      }
+
+      .s5-inline:hover,
+      .s5-inline:focus-visible {
+        color: var(--accent);
+      }
+
+      .s5-inline:active {
+        transform: scale(0.97);
+      }
+
+      .s5-lead-dot {
+        width: 0;
+        height: 6px;
+        margin-right: 0;
+        background: var(--accent);
+        display: inline-block;
+        transform: scale(0);
+        transition: width 0.34s var(--ease-spring), margin-right 0.34s var(--ease-spring),
+          transform 0.34s var(--ease-spring);
+      }
+
+      .s5-inline:hover .s5-lead-dot,
+      .s5-inline:focus-visible .s5-lead-dot {
+        width: 6px;
+        margin-right: 9px;
+        transform: scale(1);
+      }
+
+      /* =========================================================
+         STYLE 06 — OFFSET PAPER-SHADOW PRESS & BRACKET LOCK
+         ========================================================= */
+      .s6-primary {
+        height: 46px;
+        padding: 0 22px;
+        gap: 10px;
+        border-radius: 8px;
+        background: var(--butter);
+        border: 1.5px solid var(--ink);
+        color: var(--ink);
+        font-size: 14.5px;
+        font-weight: 600;
+        box-shadow: 3px 3px 0 var(--ink);
+        transition: transform 0.22s var(--ease-viki), box-shadow 0.22s var(--ease-viki),
+          background-color 0.22s var(--ease-viki);
+      }
+
+      .s6-primary:hover,
+      .s6-primary:focus-visible {
+        transform: translate(-2px, -2px);
+        box-shadow: 5px 5px 0 var(--accent);
+      }
+
+      .s6-primary:active {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+
+      /* Style 06 Dossier — Corner mechanical L-brackets + tactile lift */
+      .s6-dossier {
+        height: 44px;
+        padding: 0 22px;
+        gap: 10px;
+        background: var(--surface-alt);
+        border: 1px solid var(--hairline-strong);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--ink);
+        transition: transform 0.22s var(--ease-viki), box-shadow 0.22s var(--ease-viki),
+          border-color 0.22s var(--ease-viki);
+      }
+
+      .s6-dossier:hover,
+      .s6-dossier:focus-visible {
+        border-color: var(--ink);
+        transform: translate(-2px, -2px);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .s6-dossier:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+
+      .s6-corner {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        border-color: var(--accent);
+        border-style: solid;
+        opacity: 0;
+        transition: transform 0.26s var(--ease-viki), opacity 0.22s var(--ease-viki);
+        pointer-events: none;
+      }
+
+      .s6-corner--tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; transform: translate(-4px, -4px); }
+      .s6-corner--tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; transform: translate(4px, -4px); }
+      .s6-corner--br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; transform: translate(4px, 4px); }
+      .s6-corner--bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; transform: translate(-4px, 4px); }
+
+      .s6-dossier:hover .s6-corner,
+      .s6-dossier:focus-visible .s6-corner {
+        opacity: 1;
+        transform: translate(0, 0);
+      }
+
+      /* Style 06 Navbar Pill — Tactile pressable capsule + bracket lock */
+      .s6-nav {
+        height: 36px;
+        padding: 0 14px;
+        gap: 6px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1.5px solid var(--ink);
+        box-shadow: 0 3px 0 var(--ink);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: transform 0.2s var(--ease-viki), box-shadow 0.2s var(--ease-viki),
+          background-color 0.2s var(--ease-viki);
+      }
+
+      .s6-nav:hover,
+      .s6-nav:focus-visible {
+        background: var(--paper);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 0 var(--accent);
+      }
+
+      .s6-nav:active {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--ink);
+      }
+
+      .s6-brk {
+        color: var(--ink-soft);
+        display: inline-block;
+        transition: transform 0.24s var(--ease-viki), color 0.24s var(--ease-viki);
+      }
+
+      .s6-nav:hover .s6-brk--l { transform: translateX(2px); color: var(--accent); }
+      .s6-nav:hover .s6-brk--r { transform: translateX(-2px); color: var(--accent); }
+
+      /* Style 06 Inline Link — Mechanical bracket snap + crisp ink underline */
+      .s6-inline {
+        padding: 4px 2px 5px;
+        gap: 4px;
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        color: var(--ink);
+        transition: color 0.22s var(--ease-viki), transform 0.16s ease-out;
+      }
+
+      .s6-inline::after {
+        content: '';
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 0;
+        height: 1.5px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 0.28s var(--ease-viki);
+      }
+
+      .s6-inline:hover::after,
+      .s6-inline:focus-visible::after {
+        transform: scaleX(1);
+      }
+
+      .s6-inline:active {
+        transform: translateY(1px);
+      }
+
+      .s6-inline .s6-brk {
+        opacity: 0.35;
+      }
+
+      .s6-inline:hover .s6-brk--l,
+      .s6-inline:focus-visible .s6-brk--l {
+        opacity: 1;
+        color: var(--accent);
+        transform: translateX(-3px);
+      }
+
+      .s6-inline:hover .s6-brk--r,
+      .s6-inline:focus-visible .s6-brk--r {
+        opacity: 1;
+        color: var(--accent);
+        transform: translateX(3px);
+      }
+
+      /* ---------------------------------------------------------
+         Footer Note
+         --------------------------------------------------------- */
+      .page-foot {
+        margin-top: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-soft);
+      }
+
+      .foot-hand {
+        font-family: var(--font-hand);
+        font-size: 21px;
+        color: var(--accent);
+      }
+
+      /* ---------------------------------------------------------
+         Responsive
+         --------------------------------------------------------- */
+      @media (max-width: 960px) {
+        .proto-nav {
+          padding: 12px 20px;
+        }
+        .page-wrap {
+          padding: 40px 20px 80px;
+        }
+        .hero-bar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .controls-col {
+          align-items: flex-start;
+        }
+        .style-band {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .s1-colorway-grid,
+        .s1-secondary-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .cta-stage {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+        .page-foot {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      /* ---------------------------------------------------------
+         Reduced Motion Support
+         --------------------------------------------------------- */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+        .s2-cta:hover .slot-track,
+        .s2-cta:focus-visible .slot-track {
+          transform: none;
+        }
+        .s2-cta:hover .slot-track--base,
+        .s2-cta:focus-visible .slot-track--base {
+          color: var(--accent);
+        }
+        .s2-primary:hover .slot-track--base,
+        .s2-primary:focus-visible .slot-track--base {
+          color: var(--butter);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Prototype Switcher -->
+    <header class="proto-nav">
+      <a class="proto-brand" href="./cta-buttons.html">
+        riya nigam <span class="proto-brand-star" aria-hidden="true">☆</span>
+      </a>
+      <nav class="proto-switcher" aria-label="Prototype switcher">
+        <a href="./hero-a-halftone.html">Hero A · Halftone</a>
+        <a href="./hero-c-poster.html">Hero C · Poster</a>
+        <a href="./hero-d-wire.html">Hero D · Wire</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="./work-iter-1.html">Work Iter 1</a>
+        <a href="./work-iter-2.html">Work Iter 2</a>
+        <a href="./work-iter-3.html">Work Iter 3</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="./cta-buttons.html" class="active" aria-current="page">CTA Buttons</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap">
+      <!-- Minimalist Editorial Header + Surface Toggle -->
+      <section class="hero-bar">
+        <div class="hero-title-col">
+          <div class="hero-kicker">interaction study · 06 hover mechanics</div>
+          <h1>cta playground</h1>
+          <p class="hero-desc">
+            Six tactile hover treatments—starting with a warm-editorial adaptation of Viki Studio’s
+            mechanical text-scramble &amp; converging crosshair—tested live across your real
+            portfolio CTAs.
+          </p>
+        </div>
+
+        <div class="controls-col">
+          <div class="surface-toggle" role="group" aria-label="Background surface toggle">
+            <button
+              type="button"
+              class="surface-btn is-active"
+              data-surface-set="white"
+              aria-pressed="true"
+            >
+              <span class="surface-swatch" style="background: #ffffff"></span>
+              White Canvas
+            </button>
+            <button
+              type="button"
+              class="surface-btn"
+              data-surface-set="paper"
+              aria-pressed="false"
+            >
+              <span class="surface-swatch" style="background: #faf5ed"></span>
+              Warm Paper #FAF5ED
+            </button>
+          </div>
+          <div class="click-readout" id="clickReadout" aria-live="polite">
+            <span class="click-readout-dot"></span>
+            <span id="clickReadoutText">hover or click any CTA to feel press response</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 Distinct CTA Hover Styles -->
+      <div class="styles-list">
+        <!-- =======================================================
+             01 · VIKI STUDIO SIGNATURE
+             ======================================================= -->
+        <section class="style-band style-band--s1" aria-labelledby="style-01-title">
+          <div class="style-meta">
+            <div class="style-index-row">
+              <span class="style-num">01</span>
+              <span class="style-badge">Viki Studio Adaptation</span>
+            </div>
+            <h2 class="style-name" id="style-01-title">mechanical scramble &amp; crosshair</h2>
+            <p class="style-note">
+              Fixed-width L→R monospace glyph scramble (~250ms, zero layout shift) paired with
+              Viki’s 4-arm pixel plus-mark converging 3px inward and a 1px editorial underline draw.
+            </p>
+            <span class="style-curve">cubic-bezier(0.25, 0.25, 0, 1) · scale(0.97) press</span>
+          </div>
+
+          <div class="cta-stage cta-stage--s1">
+            <div class="s1-section-head">
+              <span class="s1-section-title">Primary CTA · 5 Non-Black Colorways</span>
+              <span class="s1-section-hint">hover each bar to compare scramble + plus-mark</span>
+            </div>
+
+            <div class="s1-colorway-grid">
+              <!-- 1. Warm Stone (default architectural stone) -->
+              <div class="s1-colorway-slot">
+                <div class="s1-swatch-meta">
+                  <span class="s1-swatch-chip" style="background: #eae3d5"></span>
+                  <span class="slot-label">Warm Stone · #EAE3D5</span>
+                  <span class="s1-default-pill">default</span>
+                </div>
+                <button
+                  type="button"
+                  class="cta s1-primary s1-primary--stone"
+                  data-style-id="01 Viki · Warm Stone"
+                  data-cta-name="explore case studies ↓"
+                  data-scramble-host
+                >
+                  <span class="s1-thumb" aria-hidden="true">
+                    <span class="s1-thumb-arrow">↓</span>
+                  </span>
+                  <span class="sr-only">explore case studies</span>
+                  <span class="scramble-visual" data-scramble="explore case studies" aria-hidden="true">explore case studies</span>
+                  <span class="viki-plus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <!-- 2. Terracotta -->
+              <div class="s1-colorway-slot">
+                <div class="s1-swatch-meta">
+                  <span class="s1-swatch-chip" style="background: #c85a3a"></span>
+                  <span class="slot-label">Terracotta · #C85A3A</span>
+                </div>
+                <button
+                  type="button"
+                  class="cta s1-primary s1-primary--terracotta"
+                  data-style-id="01 Viki · Terracotta"
+                  data-cta-name="explore case studies ↓"
+                  data-scramble-host
+                >
+                  <span class="s1-thumb" aria-hidden="true">
+                    <span class="s1-thumb-arrow">↓</span>
+                  </span>
+                  <span class="sr-only">explore case studies</span>
+                  <span class="scramble-visual" data-scramble="explore case studies" aria-hidden="true">explore case studies</span>
+                  <span class="viki-plus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <!-- 3. Warm Butter -->
+              <div class="s1-colorway-slot">
+                <div class="s1-swatch-meta">
+                  <span class="s1-swatch-chip" style="background: #fce588"></span>
+                  <span class="slot-label">Warm Butter · #FCE588</span>
+                </div>
+                <button
+                  type="button"
+                  class="cta s1-primary s1-primary--butter"
+                  data-style-id="01 Viki · Warm Butter"
+                  data-cta-name="explore case studies ↓"
+                  data-scramble-host
+                >
+                  <span class="s1-thumb" aria-hidden="true">
+                    <span class="s1-thumb-arrow">↓</span>
+                  </span>
+                  <span class="sr-only">explore case studies</span>
+                  <span class="scramble-visual" data-scramble="explore case studies" aria-hidden="true">explore case studies</span>
+                  <span class="viki-plus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <!-- 4. Warm Paper -->
+              <div class="s1-colorway-slot">
+                <div class="s1-swatch-meta">
+                  <span class="s1-swatch-chip" style="background: #faf5ed"></span>
+                  <span class="slot-label">Warm Paper · #FAF5ED</span>
+                </div>
+                <button
+                  type="button"
+                  class="cta s1-primary s1-primary--paper"
+                  data-style-id="01 Viki · Warm Paper"
+                  data-cta-name="explore case studies ↓"
+                  data-scramble-host
+                >
+                  <span class="s1-thumb" aria-hidden="true">
+                    <span class="s1-thumb-arrow">↓</span>
+                  </span>
+                  <span class="sr-only">explore case studies</span>
+                  <span class="scramble-visual" data-scramble="explore case studies" aria-hidden="true">explore case studies</span>
+                  <span class="viki-plus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <!-- 5. Soft Sage -->
+              <div class="s1-colorway-slot">
+                <div class="s1-swatch-meta">
+                  <span class="s1-swatch-chip" style="background: #e2e7dc"></span>
+                  <span class="slot-label">Soft Sage · #E2E7DC</span>
+                </div>
+                <button
+                  type="button"
+                  class="cta s1-primary s1-primary--sage"
+                  data-style-id="01 Viki · Soft Sage"
+                  data-cta-name="explore case studies ↓"
+                  data-scramble-host
+                >
+                  <span class="s1-thumb" aria-hidden="true">
+                    <span class="s1-thumb-arrow">↓</span>
+                  </span>
+                  <span class="sr-only">explore case studies</span>
+                  <span class="scramble-visual" data-scramble="explore case studies" aria-hidden="true">explore case studies</span>
+                  <span class="viki-plus" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Secondary Style 01 CTAs cleanly aligned below -->
+            <div class="s1-secondary-row">
+              <div class="cta-slot">
+                <span class="slot-label">Dossier Entry</span>
+                <button
+                  type="button"
+                  class="cta s1-dossier"
+                  data-style-id="01 Viki Scramble"
+                  data-cta-name="enter dossier →"
+                  data-scramble-host
+                >
+                  <span class="sr-only">enter dossier</span>
+                  <span class="scramble-visual" data-scramble="enter dossier" aria-hidden="true">enter dossier</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="viki-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <div class="cta-slot">
+                <span class="slot-label">Navbar Pill</span>
+                <button
+                  type="button"
+                  class="cta s1-nav"
+                  data-style-id="01 Viki Scramble"
+                  data-cta-name="resume ↗"
+                  data-scramble-host
+                >
+                  <span class="s1-nav-sq" aria-hidden="true"></span>
+                  <span class="sr-only">resume</span>
+                  <span class="scramble-visual" data-scramble="resume" aria-hidden="true">resume</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+
+              <div class="cta-slot">
+                <span class="slot-label">Inline Text Link</span>
+                <button
+                  type="button"
+                  class="cta s1-inline"
+                  data-style-id="01 Viki Scramble"
+                  data-cta-name="say hi →"
+                  data-scramble-host
+                >
+                  <span class="sr-only">say hi</span>
+                  <span class="scramble-visual" data-scramble="say hi" aria-hidden="true">say hi</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             02 · DUAL-LINE KINETIC SLOT ROLL
+             ======================================================= -->
+        <section class="style-band" aria-labelledby="style-02-title">
+          <div class="style-meta">
+            <div class="style-index-row">
+              <span class="style-num">02</span>
+              <span class="style-badge style-badge--subtle">Editorial Type</span>
+            </div>
+            <h2 class="style-name" id="style-02-title">dual-line slot roll</h2>
+            <p class="style-note">
+              Clipped vertical text aperture rolls a terracotta or butter duplicate cleanly upward
+              while the arrow chases along its travel axis and the inline hairline swaps left-to-right.
+            </p>
+            <span class="style-curve">cubic-bezier(0.22, 1, 0.36, 1) · 380ms roll</span>
+          </div>
+
+          <div class="cta-stage">
+            <div class="cta-slot">
+              <span class="slot-label">Primary CTA</span>
+              <button
+                type="button"
+                class="cta s2-cta s2-primary"
+                data-style-id="02 Slot Roll"
+                data-cta-name="explore case studies ↓"
+              >
+                <span class="slot-window">
+                  <span class="slot-track slot-track--base">explore case studies</span>
+                  <span class="slot-track slot-track--clone" aria-hidden="true"
+                    >explore case studies</span
+                  >
+                </span>
+                <span class="s2-arrow-win s2-arrow-win--down" aria-hidden="true">
+                  <span>↓</span>
+                  <span>↓</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Dossier Entry</span>
+              <button
+                type="button"
+                class="cta s2-cta s2-dossier"
+                data-style-id="02 Slot Roll"
+                data-cta-name="enter dossier →"
+              >
+                <span class="slot-window">
+                  <span class="slot-track slot-track--base">enter dossier</span>
+                  <span class="slot-track slot-track--clone" aria-hidden="true">enter dossier</span>
+                </span>
+                <span class="s2-arrow-win s2-arrow-win--right" aria-hidden="true">
+                  <span>→</span>
+                  <span>→</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Navbar Pill</span>
+              <button
+                type="button"
+                class="cta s2-cta s2-nav"
+                data-style-id="02 Slot Roll"
+                data-cta-name="resume ↗"
+              >
+                <span class="slot-window">
+                  <span class="slot-track slot-track--base">resume</span>
+                  <span class="slot-track slot-track--clone" aria-hidden="true">resume</span>
+                </span>
+                <span class="s2-arrow-win s2-arrow-win--diag" aria-hidden="true">
+                  <span>↗</span>
+                  <span>↗</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Inline Text Link</span>
+              <button
+                type="button"
+                class="cta s2-cta s2-inline"
+                data-style-id="02 Slot Roll"
+                data-cta-name="say hi →"
+              >
+                <span class="slot-window">
+                  <span class="slot-track slot-track--base">say hi →</span>
+                  <span class="slot-track slot-track--clone" aria-hidden="true">say hi →</span>
+                </span>
+                <span class="swap-rule" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             03 · BOTTOM-UP INK / TERRACOTTA CURTAIN WIPE
+             ======================================================= -->
+        <section class="style-band" aria-labelledby="style-03-title">
+          <div class="style-meta">
+            <div class="style-index-row">
+              <span class="style-num">03</span>
+              <span class="style-badge style-badge--subtle">Color Inversion</span>
+            </div>
+            <h2 class="style-name" id="style-03-title">bottom-up curtain wipe</h2>
+            <p class="style-note">
+              Crisp solid flood rises from the baseline to invert ink and surface—terracotta for
+              primary focus, charcoal ink for dossier &amp; nav, warm butter highlighter for inline
+              copy.
+            </p>
+            <span class="style-curve">scaleY(0 → 1) · origin bottom · 340ms snap</span>
+          </div>
+
+          <div class="cta-stage">
+            <div class="cta-slot">
+              <span class="slot-label">Primary CTA</span>
+              <button
+                type="button"
+                class="cta s3-wipe s3-primary"
+                data-style-id="03 Curtain Wipe"
+                data-cta-name="explore case studies ↓"
+              >
+                <span>explore case studies</span>
+                <span class="s3-icon" aria-hidden="true">↓</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Dossier Entry</span>
+              <button
+                type="button"
+                class="cta s3-wipe s3-dossier"
+                data-style-id="03 Curtain Wipe"
+                data-cta-name="enter dossier →"
+              >
+                <span>enter dossier</span>
+                <span class="s3-icon" aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Navbar Pill</span>
+              <button
+                type="button"
+                class="cta s3-wipe s3-nav"
+                data-style-id="03 Curtain Wipe"
+                data-cta-name="resume ↗"
+              >
+                <span>resume</span>
+                <span class="s3-icon" aria-hidden="true">↗</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Inline Text Link</span>
+              <button
+                type="button"
+                class="cta s3-inline"
+                data-style-id="03 Curtain Wipe"
+                data-cta-name="say hi →"
+              >
+                <span>say hi</span>
+                <span class="s3-icon" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             04 · MAGNETIC MICRO-NUDGE & ARROW APERTURE CHASE
+             ======================================================= -->
+        <section class="style-band" aria-labelledby="style-04-title">
+          <div class="style-meta">
+            <div class="style-index-row">
+              <span class="style-num">04</span>
+              <span class="style-badge style-badge--subtle">Cursor-Responsive</span>
+            </div>
+            <h2 class="style-name" id="style-04-title">magnetic nudge &amp; arrow chase</h2>
+            <p class="style-note">
+              Restrained ±6px magnetic pull leans gently toward the pointer while a recessed arrow
+              aperture launches the resting arrow out and chases a fresh one in behind it.
+            </p>
+            <span class="style-curve">damped pointer offset · 360ms arrow chase</span>
+          </div>
+
+          <div class="cta-stage">
+            <div class="cta-slot">
+              <span class="slot-label">Primary CTA</span>
+              <button
+                type="button"
+                class="cta s4-mag s4-primary"
+                data-magnetic="6"
+                data-style-id="04 Magnetic Chase"
+                data-cta-name="explore case studies ↓"
+              >
+                <span>explore case studies</span>
+                <span class="s4-well" aria-hidden="true">
+                  <span class="s4-chase s4-chase--down">
+                    <span>↓</span>
+                    <span>↓</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Dossier Entry</span>
+              <button
+                type="button"
+                class="cta s4-mag s4-dossier"
+                data-magnetic="5"
+                data-style-id="04 Magnetic Chase"
+                data-cta-name="enter dossier →"
+              >
+                <span>enter dossier</span>
+                <span class="s4-chase s4-chase--right" aria-hidden="true">
+                  <span>→</span>
+                  <span>→</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Navbar Pill</span>
+              <button
+                type="button"
+                class="cta s4-mag s4-nav"
+                data-magnetic="5"
+                data-style-id="04 Magnetic Chase"
+                data-cta-name="resume ↗"
+              >
+                <span>resume</span>
+                <span class="s4-chase s4-chase--diag" aria-hidden="true">
+                  <span>↗</span>
+                  <span>↗</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Inline Text Link</span>
+              <button
+                type="button"
+                class="cta s4-mag s4-inline"
+                data-magnetic="4"
+                data-style-id="04 Magnetic Chase"
+                data-cta-name="say hi →"
+              >
+                <span>say hi</span>
+                <span class="s4-chase s4-chase--right" aria-hidden="true">
+                  <span>→</span>
+                  <span>→</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             05 · EXPANDING PIXEL STAR & LIVING DOT INDICATOR
+             ======================================================= -->
+        <section class="style-band" aria-labelledby="style-05-title">
+          <div class="style-meta">
+            <div class="style-index-row">
+              <span class="style-num">05</span>
+              <span class="style-badge style-badge--subtle">Signature Motif</span>
+            </div>
+            <h2 class="style-name" id="style-05-title">expanding star &amp; living dot</h2>
+            <p class="style-note">
+              Playful spring-bloom indicator echoing your ☆ brand mark: a quiet terracotta dot
+              expands into a directional badge, a 4-point star springs into the dossier label, and a
+              warm butter halo wraps the nav dot.
+            </p>
+            <span class="style-curve">cubic-bezier(0.3, 1.6, 0.5, 1) · micro-spring</span>
+          </div>
+
+          <div class="cta-stage">
+            <div class="cta-slot">
+              <span class="slot-label">Primary CTA</span>
+              <button
+                type="button"
+                class="cta s5-primary"
+                data-style-id="05 Expanding Dot"
+                data-cta-name="explore case studies ↓"
+              >
+                <span class="s5-dot-bloom" aria-hidden="true"><span>↓</span></span>
+                <span>explore case studies</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Dossier Entry</span>
+              <button
+                type="button"
+                class="cta s5-dossier"
+                data-style-id="05 Expanding Dot"
+                data-cta-name="enter dossier →"
+              >
+                <span class="s5-star-slot" aria-hidden="true"><i>✦</i></span>
+                <span>enter dossier →</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Navbar Pill</span>
+              <button
+                type="button"
+                class="cta s5-nav"
+                data-style-id="05 Expanding Dot"
+                data-cta-name="resume ↗"
+              >
+                <span class="s5-halo-dot" aria-hidden="true"></span>
+                <span>resume ↗</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Inline Text Link</span>
+              <button
+                type="button"
+                class="cta s5-inline"
+                data-style-id="05 Expanding Dot"
+                data-cta-name="say hi →"
+              >
+                <span class="s5-lead-dot" aria-hidden="true"></span>
+                <span>say hi →</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             06 · OFFSET PAPER-SHADOW PRESS & BRACKET LOCK
+             ======================================================= -->
+        <section class="style-band" aria-labelledby="style-06-title">
+          <div class="style-meta">
+            <div class="style-index-row">
+              <span class="style-num">06</span>
+              <span class="style-badge style-badge--subtle">Tactile Print</span>
+            </div>
+            <h2 class="style-name" id="style-06-title">offset shadow &amp; bracket lock</h2>
+            <p class="style-note">
+              Physical pressable hard-edge paper shadows that lift on hover and depress flush on
+              click, paired with drafting corner ticks &amp; mechanical brackets snapping onto the
+              label.
+            </p>
+            <span class="style-curve">hard offset shadow · 220ms mechanical lock</span>
+          </div>
+
+          <div class="cta-stage">
+            <div class="cta-slot">
+              <span class="slot-label">Primary CTA</span>
+              <button
+                type="button"
+                class="cta s6-primary"
+                data-style-id="06 Shadow & Brackets"
+                data-cta-name="explore case studies ↓"
+              >
+                <span>explore case studies</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Dossier Entry</span>
+              <button
+                type="button"
+                class="cta s6-dossier"
+                data-style-id="06 Shadow & Brackets"
+                data-cta-name="enter dossier →"
+              >
+                <span class="s6-corner s6-corner--tl" aria-hidden="true"></span>
+                <span class="s6-corner s6-corner--tr" aria-hidden="true"></span>
+                <span class="s6-corner s6-corner--br" aria-hidden="true"></span>
+                <span class="s6-corner s6-corner--bl" aria-hidden="true"></span>
+                <span>enter dossier →</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Navbar Pill</span>
+              <button
+                type="button"
+                class="cta s6-nav"
+                data-style-id="06 Shadow & Brackets"
+                data-cta-name="resume ↗"
+              >
+                <span class="s6-brk s6-brk--l" aria-hidden="true">[</span>
+                <span>resume ↗</span>
+                <span class="s6-brk s6-brk--r" aria-hidden="true">]</span>
+              </button>
+            </div>
+
+            <div class="cta-slot">
+              <span class="slot-label">Inline Text Link</span>
+              <button
+                type="button"
+                class="cta s6-inline"
+                data-style-id="06 Shadow & Brackets"
+                data-cta-name="say hi →"
+              >
+                <span class="s6-brk s6-brk--l" aria-hidden="true">[</span>
+                <span>say hi →</span>
+                <span class="s6-brk s6-brk--r" aria-hidden="true">]</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-foot">
+        <span>toggle White Canvas / Warm Paper above to test contrast across homepage &amp; dossiers</span>
+        <span class="foot-hand">pick a favorite (or mix 01 + 02!) ✦</span>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* ---------------------------------------------------------
+           1. Surface Toggle (White Canvas vs Warm Paper #FAF5ED)
+           --------------------------------------------------------- */
+        const surfaceBtns = document.querySelectorAll('[data-surface-set]');
+        surfaceBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.surfaceSet;
+            if (mode === 'paper') {
+              document.documentElement.setAttribute('data-surface', 'paper');
+            } else {
+              document.documentElement.removeAttribute('data-surface');
+            }
+            surfaceBtns.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+          });
+        });
+
+        /* ---------------------------------------------------------
+           2. Style 01 — Viki Studio Left-to-Right Monospace Scramble
+              ~250ms total, progressive L→R character lock, zero width shift
+           --------------------------------------------------------- */
+        const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+        function runScramble(el) {
+          if (prefersReducedMotion) return;
+          const target = el.dataset.scramble;
+          if (!target) return;
+
+          if (el._scrambleRaf) {
+            cancelAnimationFrame(el._scrambleRaf);
+          }
+
+          const duration = 260; // faithful to Viki's 220–270ms snap
+          const start = performance.now();
+          let lastTick = 0;
+
+          function step(now) {
+            const elapsed = now - start;
+            const progress = Math.min(1, elapsed / duration);
+
+            // Throttle glyph churn to ~38ms steps for crisp mechanical legibility
+            if (now - lastTick >= 36 || progress === 1) {
+              lastTick = now;
+              const lockedCount = Math.floor(progress * target.length);
+              let out = '';
+
+              for (let i = 0; i < target.length; i++) {
+                const ch = target[i];
+                if (ch === ' ' || i < lockedCount || progress === 1) {
+                  out += ch;
+                } else {
+                  out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+                }
+              }
+              el.textContent = out;
+            }
+
+            if (progress < 1) {
+              el._scrambleRaf = requestAnimationFrame(step);
+            } else {
+              el.textContent = target;
+              el._scrambleRaf = null;
+            }
+          }
+
+          el._scrambleRaf = requestAnimationFrame(step);
+        }
+
+        document.querySelectorAll('[data-scramble-host]').forEach((host) => {
+          const visual = host.querySelector('[data-scramble]');
+          if (!visual) return;
+          host.addEventListener('mouseenter', () => runScramble(visual));
+          host.addEventListener('focus', () => runScramble(visual));
+        });
+
+        /* ---------------------------------------------------------
+           3. Style 04 — Subtle Magnetic Micro-Nudge
+           --------------------------------------------------------- */
+        if (!prefersReducedMotion) {
+          document.querySelectorAll('[data-magnetic]').forEach((el) => {
+            const strength = Number(el.dataset.magnetic) || 5;
+
+            el.addEventListener('mouseenter', () => {
+              el.classList.add('is-tracking');
+            });
+
+            el.addEventListener('mousemove', (e) => {
+              const rect = el.getBoundingClientRect();
+              const relX = (e.clientX - rect.left) / rect.width - 0.5;
+              const relY = (e.clientY - rect.top) / rect.height - 0.5;
+              const dx = Math.max(-strength, Math.min(strength, relX * strength * 2));
+              const dy = Math.max(-strength, Math.min(strength, relY * strength * 2));
+              el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+            });
+
+            el.addEventListener('mouseleave', () => {
+              el.classList.remove('is-tracking');
+              el.style.transform = 'translate3d(0, 0, 0)';
+            });
+          });
+        }
+
+        /* ---------------------------------------------------------
+           4. Tactile Click Feedback Readout
+           --------------------------------------------------------- */
+        const readout = document.getElementById('clickReadout');
+        const readoutText = document.getElementById('clickReadoutText');
+        let freshTimer = null;
+
+        document.querySelectorAll('.cta').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const styleId = btn.dataset.styleId || 'CTA';
+            const ctaName = btn.dataset.ctaName || btn.textContent.trim();
+            readoutText.textContent = `clicked "${ctaName}" · ${styleId}`;
+            readout.classList.add('is-fresh');
+            clearTimeout(freshTimer);
+            freshTimer = setTimeout(() => {
+              readout.classList.remove('is-fresh');
+            }, 1400);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

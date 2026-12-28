@@ -4,6 +4,8 @@ import { portfolioData } from '../data/portfolio';
 import CaseStudyRating from '../components/CaseStudyRating';
 import PixelPayCaseStudy from './PixelPayCaseStudy';
 import AuraCaseStudy from './AuraCaseStudy';
+import OlistCaseStudy from './OlistCaseStudy';
+import SlideDeckCaseStudy from './SlideDeckCaseStudy';
 import '../styles/dossier.css';
 
 function renderHighlightedText(text, phrases = []) {
@@ -46,6 +48,15 @@ export default function CaseStudyPage() {
 
   if (slug === 'pixelpay-growth') {
     return <PixelPayCaseStudy />;
+  }
+
+  if (slug === 'mkt-leakage') {
+    return <OlistCaseStudy />;
+  }
+
+  const matchedProject = portfolioData.projects.find((p) => p.slug === slug);
+  if (matchedProject?.slides?.length) {
+    return <SlideDeckCaseStudy project={matchedProject} />;
   }
 
   return <GenericDossierCaseStudy slug={slug} />;
@@ -113,8 +124,8 @@ function GenericDossierCaseStudy({ slug }) {
           </p>
           <div className="offset-btn-wrap">
             <div className="offset-btn-back offset-btn-back--yellow" aria-hidden="true" />
-            <Link to="/" className="offset-btn">
-              ← back to portfolio
+            <Link to="/work" className="offset-btn">
+              ← back to all work
             </Link>
           </div>
         </div>
@@ -137,7 +148,7 @@ function GenericDossierCaseStudy({ slug }) {
       <header className="dossier-cover">
         <div className="dossier-header-row">
           <Link
-            to="/"
+            to="/work"
             className="dossier-back-btn"
             aria-label="Back to all work"
             title="Back to all work"

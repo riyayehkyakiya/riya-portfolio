@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riya Nigam — Product thinker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=EB+Garamond:ital,wght@1,400;1,500&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Ramaraja&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fdfbf7;
+        --white: #ffffff;
+        --paper: #faf5ed;
+        --sand-light: #f6efe5;
+        --stone: #eae3d5;
+        --ink: #111111;
+        --ink-charcoal: #141413;
+        --ink-muted: #4a4540;
+        --ink-soft: #8c867c;
+        --border: #111111;
+        --accent: #c85a3a;
+        --terracotta: #c85a3a;
+        --butter: #fce588;
+        --yellow: #fce588;
+        --nav-height: 68px;
+        --font-serif: 'Ramaraja', Georgia, serif;
+        --font-italic: 'EB Garamond', Georgia, serif;
+        --font-sans: 'UWT Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-hand: 'Caveat', cursive;
+        --ease-editorial: cubic-bezier(0.165, 0.84, 0.44, 1);
+        --ease-viki: cubic-bezier(0.25, 0.25, 0, 1);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* =========================================
+         TRANSPARENT STATIONARY HEADER (VIKI STYLE 01 CTAs)
+         ========================================= */
+      /* Transparent Header fades out on scroll exit & fades back in at bottom */
+      .topbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 76px;
+        background: transparent;
+        border: none;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        will-change: opacity, transform;
+      }
+
+      .topbar-inner {
+        width: 100%;
+        padding: 0 clamp(22px, 4vw, 48px);
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 20px;
+      }
+
+      /* Riya's Original Minimal Monogram + Rotating 4-Point Spark (zero copied Bauhaus shapes) */
+      .topbar-mark {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        color: var(--ink-charcoal);
+        cursor: pointer;
+        transition: color 0.22s ease;
+      }
+      .topbar-mark-mono {
+        font-family: var(--font-serif);
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        padding-top: 4px;
+      }
+      .topbar-mark-spark {
+        width: 14px;
+        height: 14px;
+        display: block;
+        transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .topbar-mark:hover {
+        color: var(--accent);
+      }
+      .topbar-mark:hover .topbar-mark-spark {
+        transform: rotate(180deg) scale(1.15);
+      }
+
+      .topbar-clock {
+        justify-self: center;
+        text-align: center;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        color: var(--ink-charcoal);
+        letter-spacing: -0.005em;
+        white-space: nowrap;
+      }
+      .topbar-clock span {
+        color: var(--ink-soft);
+      }
+
+      .nav-links {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+
+      /* Act 1 Non-Pixelated Centered Welcome Line (unaffected by cursor pixels) */
+      .hero-welcome {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 6;
+        pointer-events: none;
+        white-space: nowrap;
+        text-align: center;
+        font-family: var(--font-sans);
+        font-size: clamp(17px, 1.65vw, 22px);
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        color: var(--ink-charcoal);
+        transition: opacity 0.12s linear;
+      }
+      .hero-welcome .as-a {
+        font-family: var(--font-italic);
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.18em;
+        color: var(--accent);
+        margin-left: 2px;
+      }
+
+      /* Pure Viki Studio Raw Editorial Mono Link (Zero Box, Zero Border, Direct on Canvas) */
+      .viki-raw-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 0 5px;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        color: #282828;
+        white-space: nowrap;
+        cursor: none;
+        background-image: linear-gradient(transparent calc(100% - 1px), currentColor 1px);
+        background-repeat: no-repeat;
+        background-position: left bottom;
+        background-size: 0% 100%;
+        transition:
+          background-size 0.4s var(--ease-viki),
+          color 0.25s var(--ease-viki),
+          transform 0.16s ease-out;
+      }
+      .viki-raw-link:hover,
+      .viki-raw-link:focus-visible {
+        color: #141413;
+        background-size: 100% 100%;
+      }
+      .viki-raw-link:active {
+        transform: scale(0.97);
+      }
+
+      /* Keny Zachelin Signature Menu ■ Button (Vertical Dual-Slot Roll + 90deg Square Spin) */
+      .keny-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 4px 0;
+        background: transparent;
+        border: none;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-charcoal);
+        cursor: pointer;
+        transition: transform 0.14s ease-out;
+      }
+      .keny-menu-btn:active {
+        transform: scale(0.95);
+      }
+      .keny-menu-slot {
+        position: relative;
+        display: inline-block;
+        height: 1.2em;
+        line-height: 1.2em;
+        overflow: hidden;
+      }
+      .keny-menu-slot > span {
+        display: block;
+        transition: transform 0.36s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+      .keny-menu-slot > span:last-child {
+        position: absolute;
+        left: 0;
+        top: 100%;
+        color: var(--accent);
+      }
+      .keny-menu-btn:hover .keny-menu-slot > span,
+      .keny-menu-btn:focus-visible .keny-menu-slot > span {
+        transform: translateY(-100%);
+      }
+      .keny-menu-sq {
+        width: 7px;
+        height: 7px;
+        background: var(--ink-charcoal);
+        display: inline-block;
+        transition: transform 0.42s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.25s ease;
+      }
+      .keny-menu-btn:hover .keny-menu-sq,
+      .keny-menu-btn:focus-visible .keny-menu-sq {
+        transform: rotate(90deg);
+        background: var(--accent);
+      }
+
+      /* =========================================
+         KENY ZACHELIN PAGE-SHIFT & -2.5DEG TILT MENU
+         ========================================= */
+      .site {
+        position: relative;
+        min-height: 100vh;
+      }
+      .site-dark {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: #0e0e0e;
+        visibility: hidden;
+      }
+      .site.is-locked .site-dark {
+        visibility: visible;
+      }
+
+      .panel {
+        position: fixed;
+        inset: 0 0 0 auto;
+        z-index: 1;
+        width: min(520px, 100vw);
+        padding: 28px 40px 34px 68px;
+        display: flex;
+        flex-direction: column;
+        color: #faf5ed;
+        visibility: hidden;
+        transition: visibility 0s 0.9s;
+      }
+      .site.is-shown .panel {
+        visibility: visible;
+        transition-delay: 0s;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 2;
+        background: #fdfbf7;
+        transform-origin: 100% 0;
+        transition:
+          transform 0.9s cubic-bezier(0.7, 0, 0.2, 1),
+          box-shadow 0.9s ease;
+      }
+      .site.is-locked .shell {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        will-change: transform;
+      }
+      .site.is-shown .shell {
+        transform: translateX(-520px) rotate(-2.5deg);
+        box-shadow: 24px 0 80px rgba(0, 0, 0, 0.6);
+      }
+
+      .shell-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: transparent;
+        border: none;
+        display: none;
+        cursor: pointer;
+      }
+      .site.is-shown .shell-scrim {
+        display: block;
+      }
+
+      /* Panel Close ■ Button (Top-Right) */
+      .panel-close {
+        align-self: flex-end;
+        color: #faf5ed;
+      }
+      .panel-close .keny-menu-sq {
+        background: #faf5ed;
+      }
+      .panel-close:hover .keny-menu-sq,
+      .panel-close:focus-visible .keny-menu-sq {
+        transform: rotate(90deg);
+        background: var(--accent);
+      }
+
+      /* Panel Main Links (Staggered Entrance + Bouncing Geometric Glyph) */
+      .panel-nav {
+        margin-top: clamp(96px, 14vh, 148px);
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .panel-nav li {
+        opacity: 0;
+        transform: translateX(30px);
+        transition:
+          opacity 0.35s ease,
+          transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .site.is-shown .panel-nav li {
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity 0.55s ease calc(0.28s + var(--i, 0) * 80ms),
+          transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) calc(0.28s + var(--i, 0) * 80ms);
+      }
+      .panel-link {
+        display: inline-flex;
+        align-items: baseline;
+        font-family: var(--font-sans);
+        font-size: clamp(44px, 4.4vw, 62px);
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        color: rgba(250, 245, 237, 0.38);
+        transition: color 0.25s ease;
+      }
+      .panel-link.is-current,
+      .panel-link:hover,
+      .panel-link:focus-visible {
+        color: #faf5ed;
+      }
+      .panel-glyph {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0;
+        margin-right: 0;
+        overflow: hidden;
+        align-self: center;
+        transition:
+          width 0.4s cubic-bezier(0.3, 1.6, 0.5, 1),
+          margin-right 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .panel-glyph i {
+        display: block;
+        width: 20px;
+        height: 20px;
+        transform: scale(0) rotate(0deg);
+        transition: transform 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      .panel-link:hover .panel-glyph,
+      .panel-link:focus-visible .panel-glyph {
+        width: 22px;
+        margin-right: 12px;
+      }
+      .panel-link:hover .panel-glyph i,
+      .panel-link:focus-visible .panel-glyph i {
+        transform: scale(1) rotate(90deg);
+      }
+      .panel-num {
+        font-family: var(--font-italic);
+        font-style: italic;
+        font-weight: 400;
+        font-size: 20px;
+        letter-spacing: 0;
+        opacity: 0.5;
+        margin-left: 10px;
+      }
+
+      /* Panel Bottom 2x2 Editorial Metadata Grid */
+      .panel-foot {
+        margin-top: auto;
+        padding-top: 26px;
+        border-top: 1px solid rgba(250, 245, 237, 0.14);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 18px;
+        opacity: 0;
+        transform: translateX(24px);
+        transition: opacity 0.35s ease, transform 0.4s ease;
+      }
+      .site.is-shown .panel-foot {
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity 0.55s ease 0.54s,
+          transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.54s;
+      }
+      .panel-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .panel-meta-k {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(250, 245, 237, 0.45);
+      }
+      .panel-meta-v {
+        font-size: 13.5px;
+        line-height: 1.4;
+        color: rgba(250, 245, 237, 0.9);
+      }
+      .panel-mail {
+        font-size: 13px;
+        color: #faf5ed;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(250, 245, 237, 0.4);
+        word-break: break-word;
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+      }
+      .panel-mail:hover {
+        color: var(--butter);
+        text-decoration-color: var(--butter);
+      }
+      .viki-raw-link--dark {
+        color: #faf5ed;
+        width: fit-content;
+      }
+      .viki-raw-link--dark:hover,
+      .viki-raw-link--dark:focus-visible {
+        color: var(--butter);
+      }
+
+      @media (max-width: 767px) {
+        .panel {
+          padding: 24px 28px 28px 34px;
+        }
+        .site.is-shown .shell {
+          transform: translateX(-105%) rotate(-2.5deg);
+        }
+      }
+
+      /* Signature Viki 11x11px Square Difference Cursor (inverts pixels directly over hovered letters) */
+      .viki-diff-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 11px;
+        height: 11px;
+        background: #ffffff;
+        mix-blend-mode: difference;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0;
+        transform: translate3d(-99px, -99px, 0);
+        transition: opacity 0.12s ease;
+      }
+      .viki-diff-cursor.is-active {
+        opacity: 1;
+      }
+
+      [data-scramble] {
+        display: inline-block;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* =========================================
+         ACT 1 & ACT 2 — 340vh SCROLL CHOREOGRAPHY
+         ========================================= */
+      .hero-scroll-track {
+        position: relative;
+        height: 340vh;
+        width: 100%;
+      }
+
+      .hero-sticky {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      #storyCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 1;
+      }
+
+      /* Act 1 Whisper-Quiet Scroll Cue */
+      .scroll-cue {
+        position: absolute;
+        left: 50%;
+        bottom: 26px;
+        transform: translateX(-50%);
+        z-index: 5;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: var(--ink-soft);
+        pointer-events: none;
+        will-change: opacity, transform;
+      }
+      .scroll-cue span {
+        display: inline-block;
+        animation: gentleBob 2.4s ease-in-out infinite;
+      }
+      @keyframes gentleBob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(4px); }
+      }
+
+      /* Act 2A — Left Handwritten "that's me!" + Delicate Curved SVG Arrow */
+      .left-annotation {
+        position: absolute;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        pointer-events: none;
+        opacity: 0;
+        will-change: opacity, transform;
+      }
+      .hand-note {
+        font-family: var(--font-hand);
+        font-size: 46px;
+        font-weight: 600;
+        color: var(--accent);
+        line-height: 0.92;
+        transform: rotate(-4deg);
+        white-space: nowrap;
+      }
+      .hand-arrow {
+        width: 108px;
+        height: 48px;
+        color: var(--ink-charcoal);
+        margin-right: 4px;
+      }
+
+      /* Act 2B — Right Single Refined Sentence (Optically Centered Opposite "that's me!") */
+      .right-story {
+        position: absolute;
+        z-index: 8;
+        max-width: min(390px, calc(50vw - 190px));
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity, transform;
+      }
+      .right-lead {
+        font-size: 18.5px;
+        line-height: 1.62;
+        color: var(--ink-muted);
+      }
+      .right-lead .try-to {
+        font-family: var(--font-italic);
+        font-style: italic;
+        font-size: 1.12em;
+        color: var(--ink-soft);
+        padding: 0 2px;
+      }
+      .right-lead strong {
+        font-weight: 600;
+        color: var(--ink-charcoal);
+      }
+      .right-lead .hl-butter {
+        color: var(--ink-charcoal);
+        font-weight: 600;
+        background: linear-gradient(transparent 62%, var(--butter) 62% 94%, transparent 94%);
+        padding: 0 2px;
+      }
+      .right-lead .hl-terra {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      @media (max-width: 1040px) {
+        .left-annotation, .right-story { display: none; }
+      }
+      @media (max-width: 640px) {
+        .nav-links { gap: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="sr-only">RIYA NIGAM — Product thinker</h1>
+
+    <div class="site" id="siteRoot">
+      <div class="site-dark" aria-hidden="true"></div>
+
+      <!-- Keny Zachelin Revealed Dark Right Navigation Panel -->
+      <aside class="panel" id="menuPanel" aria-hidden="true" aria-label="Site navigation">
+        <button type="button" class="keny-menu-btn panel-close" id="menuCloseBtn">
+          <span class="keny-menu-slot">
+            <span>Close</span>
+            <span aria-hidden="true">Close</span>
+          </span>
+          <span class="keny-menu-sq" aria-hidden="true"></span>
+        </button>
+
+        <ul class="panel-nav">
+          <li style="--i: 0;">
+            <a href="#" class="panel-link is-current" data-panel-scroll="top">
+              <span class="panel-glyph" aria-hidden="true"><i style="background: #c85a3a; border-radius: 50%;"></i></span>
+              <span>Home</span>
+              <span class="panel-num">01</span>
+            </a>
+          </li>
+          <li style="--i: 1;">
+            <a href="./work-iter-3.html" class="panel-link">
+              <span class="panel-glyph" aria-hidden="true"><i style="background: #fce588; border-radius: 20px 20px 0 0;"></i></span>
+              <span>Work</span>
+              <span class="panel-num">02</span>
+            </a>
+          </li>
+          <li style="--i: 2;">
+            <a href="#about-section" class="panel-link" data-panel-scroll="#about-section">
+              <span class="panel-glyph" aria-hidden="true"><i style="background: #e8e1d5;"></i></span>
+              <span>Skills</span>
+              <span class="panel-num">03</span>
+            </a>
+          </li>
+          <li style="--i: 3;">
+            <a href="#about-section" class="panel-link" data-panel-scroll="#about-section">
+              <span class="panel-glyph" aria-hidden="true"><i style="background: #c85a3a;"></i></span>
+              <span>About</span>
+              <span class="panel-num">04</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="panel-foot">
+          <div class="panel-meta">
+            <span class="panel-meta-k">Based in</span>
+            <span class="panel-meta-v">Delhi NCR, India</span>
+          </div>
+          <div class="panel-meta">
+            <span class="panel-meta-k">Open to</span>
+            <span class="panel-meta-v">PM · AI-PM · Analytics</span>
+          </div>
+          <div class="panel-meta">
+            <span class="panel-meta-k">Say hello</span>
+            <a href="mailto:riya.nigam.2705@gmail.com" class="panel-mail">riya.nigam.2705@gmail.com</a>
+          </div>
+          <div class="panel-meta">
+            <span class="panel-meta-k">Resume</span>
+            <a
+              href="#say-hi"
+              class="viki-raw-link viki-raw-link--dark"
+              data-scramble-host
+              data-panel-scroll="#say-hi"
+            >
+              <span class="sr-only">resume</span>
+              <span data-scramble="RESUME ↗" aria-hidden="true">RESUME ↗</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Physical Shifted & Tilted Page Shell -->
+      <div class="shell" id="pageShell">
+        <button type="button" class="shell-scrim" id="shellScrim" aria-label="Close menu"></button>
+
+        <!-- ACT 1 & ACT 2: 340vh Unified Ultra-Fine Micro-Pixel Scroll Choreography -->
+        <section class="hero-scroll-track" id="scrollTrack" aria-label="Interactive pixel hero story">
+          <div class="hero-sticky" id="heroSticky">
+            <!-- Transparent Header Inside Sticky Frame: fades out on leave, fades back in at bottom -->
+            <header class="topbar" id="topbar">
+              <div class="topbar-inner">
+                <a href="#" class="topbar-mark" aria-label="Back to top">
+                  <span class="topbar-mark-mono">rn</span>
+                  <svg class="topbar-mark-spark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 2 C12.9 7.8 16.2 11.1 22 12 C16.2 12.9 12.9 16.2 12 22 C11.1 16.2 7.8 12.9 2 12 C7.8 11.1 11.1 7.8 12 2 Z"
+                      fill="#C85A3A"
+                    />
+                    <circle cx="12" cy="12" r="2.2" fill="#FCE588" />
+                  </svg>
+                </a>
+
+                <div class="topbar-clock" id="topbarClock">Delhi NCR <span>— IST</span></div>
+
+                <nav class="nav-links" aria-label="Main navigation">
+                  <a href="#say-hi" class="viki-raw-link" data-scramble-host>
+                    <span class="sr-only">resume</span>
+                    <span data-scramble="RESUME ↗" aria-hidden="true">RESUME ↗</span>
+                  </a>
+                  <button type="button" class="keny-menu-btn" id="menuOpenBtn" aria-expanded="false" aria-controls="menuPanel">
+                    <span class="keny-menu-slot">
+                      <span>Menu</span>
+                      <span aria-hidden="true">Menu</span>
+                    </span>
+                    <span class="keny-menu-sq" aria-hidden="true"></span>
+                  </button>
+                </nav>
+              </div>
+            </header>
+
+            <canvas id="storyCanvas"></canvas>
+
+            <!-- Act 1 Non-Pixelated Centered Welcome Intro (unaffected by cursor pixels) -->
+            <p class="hero-welcome" id="heroWelcome">
+              hi, welcome to my portfolio <span class="as-a">as a</span>
+            </p>
+
+            <!-- Act 1 Only: Whisper-Quiet Bottom Scroll Cue -->
+            <div class="scroll-cue" id="scrollCue"><span>(scroll ↓)</span></div>
+
+            <!-- Act 2A: Left Handwritten "that's me!" + Delicate Curved SVG Arrow -->
+        <div class="left-annotation" id="leftAnnotation" aria-hidden="true">
+          <span class="hand-note">that's me!</span>
+          <svg class="hand-arrow" viewBox="0 0 116 52" fill="none">
+            <path
+              d="M8 10 C 30 34, 66 40, 104 20"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M93 15 L 106 19.5 L 98 30.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <!-- Act 2B: Right Single Refined Sentence (Clean Semantic Breaks, Vertically Centered) -->
+        <div class="right-story" id="rightStory">
+          <p class="right-lead">
+            i <span class="try-to">(try to)</span> turn <span class="hl-butter">messy data</span><br />
+            and user behavior into<br />
+            <strong>product strategy</strong>,<br />
+            <strong>growth experiments</strong>,<br />
+            and <span class="hl-terra">ai experiences</span>.
+          </p>
+        </div>
+      </div>
+    </section>
+      </div>
+    </div>
+
+    <script>
+      // Style 01 Viki Studio Left-to-Right Fixed-Width Monospace Scramble for Header CTAs
+      (() => {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+        function runScramble(el) {
+          if (prefersReduced) return;
+          const target = el.dataset.scramble;
+          if (!target) return;
+          if (el._scrambleRaf) cancelAnimationFrame(el._scrambleRaf);
+
+          const duration = 240;
+          const start = performance.now();
+          let lastTick = 0;
+
+          function step(now) {
+            const progress = Math.min(1, (now - start) / duration);
+            if (now - lastTick >= 36 || progress === 1) {
+              lastTick = now;
+              const locked = Math.floor(progress * target.length);
+              let out = '';
+              for (let i = 0; i < target.length; i++) {
+                const ch = target[i];
+                out +=
+                  ch === ' ' || i < locked || progress === 1
+                    ? ch
+                    : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+              }
+              el.textContent = out;
+            }
+            if (progress < 1) {
+              el._scrambleRaf = requestAnimationFrame(step);
+            } else {
+              el.textContent = target;
+              el._scrambleRaf = null;
+            }
+          }
+          el._scrambleRaf = requestAnimationFrame(step);
+        }
+
+        document.querySelectorAll('[data-scramble-host]').forEach((host) => {
+          const visual = host.querySelector('[data-scramble]');
+          if (!visual) return;
+          // Lock exact monospace width so scrambling causes zero layout shift
+          visual.style.minWidth = `${visual.dataset.scramble.length}ch`;
+          host.addEventListener('mouseenter', () => runScramble(visual));
+          host.addEventListener('focus', () => runScramble(visual));
+        });
+      })();
+
+      const trackEl = document.getElementById('scrollTrack');
+      const stickyEl = document.getElementById('heroSticky');
+      const canvas = document.getElementById('storyCanvas');
+      const ctx = canvas.getContext('2d');
+      const topbarEl = document.getElementById('topbar');
+      const scrollCueEl = document.getElementById('scrollCue');
+      const heroWelcomeEl = document.getElementById('heroWelcome');
+      const leftAnnotationEl = document.getElementById('leftAnnotation');
+      const rightStoryEl = document.getElementById('rightStory');
+
+      // Ultra-Fine Propagande Grain Scale (~1.35px squares on tight 2px pitch)
+      const HEADER_H = 68;
+      const GRID = 2;
+      const PIX = 1.35;
+      const BAYER4 = [
+        [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+        [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+        [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+        [15 / 16, 7 / 16, 13 / 16, 5 / 16],
+      ];
+
+      // 6 Fixed Palette Buckets for Zero-Overhead Batched Canvas Rendering
+      const PALETTE = ['#141413', '#3C3934', '#767066', '#B2A899', '#C85A3A', '#FCE588'];
+
+      let VW = window.innerWidth;
+      let VH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Centered Floating Portrait Geometry (ZERO box / ZERO frame)
+      const portraitRect = { x: 0, y: 0, w: 340, h: 404 };
+      const bwCanvas = document.createElement('canvas');
+      bwCanvas.width = 340;
+      bwCanvas.height = 404;
+      const bwCtx = bwCanvas.getContext('2d');
+
+      const portraitImg = new Image();
+      let portraitReady = false;
+      let particles = [];
+      let nameLetters = []; // Per-character crisp solid uppercase "RIYA NIGAM" descriptors
+      let nameFontSpec = '600 21px "Hanken Grotesk", system-ui, sans-serif';
+      let mode = 'lens';
+
+      // Scroll progress
+      let rawP = 0;
+      let smoothP = 0;
+
+      // Pointer state
+      const pointer = {
+        x: -999,
+        y: -999,
+        vx: 0,
+        vy: 0,
+        active: false,
+        inPortrait: false,
+        lensX: 0,
+        lensY: 0,
+        lensAlpha: 0,
+      };
+
+      function clamp(v, a, b) {
+        return Math.max(a, Math.min(b, v));
+      }
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+      function seededRand(i) {
+        const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+        return s - Math.floor(s);
+      }
+
+      function computeLayout() {
+        VW = window.innerWidth;
+        VH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(VW * dpr);
+        canvas.height = Math.floor(VH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        portraitRect.w = Math.min(340, Math.round(VW * 0.27));
+        portraitRect.h = Math.round(portraitRect.w * (404 / 340));
+        portraitRect.x = Math.round((VW - portraitRect.w) / 2 / GRID) * GRID;
+        portraitRect.y = Math.round((VH - portraitRect.h) / 2 / GRID) * GRID - 18;
+
+        // Tight, balanced optical alignment: left "that's me!" & right copy symmetrically centered vertically
+        const midY = portraitRect.y + Math.round(portraitRect.h * 0.47);
+        const sideGap = Math.max(18, Math.min(30, VW * 0.022));
+
+        leftAnnotationEl.style.right = `${VW - portraitRect.x + sideGap}px`;
+        leftAnnotationEl.style.top = `${midY}px`;
+
+        rightStoryEl.style.left = `${portraitRect.x + portraitRect.w + sideGap}px`;
+        rightStoryEl.style.top = `${midY}px`;
+
+        pointer.lensX = portraitRect.x + portraitRect.w * 0.5;
+        pointer.lensY = portraitRect.y + portraitRect.h * 0.36;
+      }
+
+      // Sample Act 1 typography:
+      // 1) "Product" (#141413 charcoal) + "thinker" (#C85A3A terracotta italic serif) -> ultra-fine 1.35px pixels
+      // 2) "RIYA NIGAM" (uppercase crisp solid at rest, NO star) -> per-char solid layer + exact underlying 1.35px pixels
+      function sampleTextSystem() {
+        const off = document.createElement('canvas');
+        off.width = VW;
+        off.height = VH;
+        const oCtx = off.getContext('2d');
+        oCtx.clearRect(0, 0, VW, VH);
+
+        const prodSize = Math.round(clamp(VW * 0.094, 60, 128));
+        const thinkSize = Math.round(prodSize * 1.12);
+        const nameSize = Math.round(clamp(VW * 0.017, 19, 22));
+        const wordGap = Math.round(prodSize * 0.22);
+
+        oCtx.textBaseline = 'alphabetic';
+        oCtx.font = `700 ${prodSize}px "Hanken Grotesk", system-ui, sans-serif`;
+        const prodW = oCtx.measureText('Product').width;
+
+        oCtx.font = `italic 400 ${thinkSize}px "EB Garamond", Georgia, serif`;
+        const thinkW = oCtx.measureText('thinker').width;
+
+        const totalW = prodW + wordGap + thinkW;
+        const startX = Math.round((VW - totalW) / 2);
+        const baseY = Math.round(VH * 0.56);
+
+        // Draw "Product" (#141413) + "thinker" (#C85A3A)
+        oCtx.fillStyle = '#141413';
+        oCtx.font = `700 ${prodSize}px "Hanken Grotesk", system-ui, sans-serif`;
+        oCtx.fillText('Product', startX, baseY);
+
+        oCtx.fillStyle = '#C85A3A';
+        oCtx.font = `italic 400 ${thinkSize}px "EB Garamond", Georgia, serif`;
+        oCtx.fillText('thinker', startX + prodW + wordGap, baseY);
+
+        // Scan exact leftmost & topmost lit pixel of "Product" for exact flush left-alignment
+        const scan = oCtx.getImageData(0, 0, VW, VH).data;
+        let exactMinX = VW;
+        let exactMinY = VH;
+        for (let y = Math.max(0, baseY - prodSize - 16); y < Math.min(VH, baseY + 12); y += 2) {
+          for (let x = Math.max(0, startX - 16); x < Math.min(VW, startX + 70); x += 2) {
+            if (scan[(y * VW + x) * 4 + 3] > 90) {
+              if (x < exactMinX) exactMinX = x;
+              if (y < exactMinY) exactMinY = y;
+            }
+          }
+        }
+        if (exactMinX >= VW) exactMinX = startX;
+        if (exactMinY >= VH) exactMinY = baseY - prodSize * 0.72;
+
+        // Sample "Product thinker" pixels on tight 2px GRID
+        const mainPts = [];
+        for (let y = 1; y < VH - 1; y += GRID) {
+          for (let x = 1; x < VW - 1; x += GRID) {
+            const idx = (y * VW + x) * 4;
+            const a = scan[idx + 3];
+            if (a > 64) {
+              const isTerra = scan[idx] > 120;
+              mainPts.push({
+                x,
+                y,
+                cIdx: isTerra ? 4 : 0, // 4 = #C85A3A, 0 = #141413
+                nameCharIdx: -1,
+              });
+            }
+          }
+        }
+
+        // Position centered non-pixelated welcome text with generous breathing space above "Product thinker"
+        if (heroWelcomeEl) {
+          const welcomeTop = Math.round(exactMinY - Math.max(72, prodSize * 0.72));
+          heroWelcomeEl.style.top = `${welcomeTop}px`;
+        }
+
+        // No pixelated name above title — welcome text is crisp non-pixelated DOM text
+        nameLetters = [];
+        return { mainPts, namePts: [] };
+      }
+
+      // Sample Act 2 borderless floating portrait on the EXACT SAME 2px ultra-fine grid
+      function samplePortraitPoints() {
+        const pw = portraitRect.w;
+        const ph = portraitRect.h;
+        bwCanvas.width = pw;
+        bwCanvas.height = ph;
+
+        const off = document.createElement('canvas');
+        off.width = pw;
+        off.height = ph;
+        const oCtx = off.getContext('2d');
+
+        const scale = Math.min((pw * 0.96) / portraitImg.naturalWidth, (ph * 0.96) / portraitImg.naturalHeight);
+        const dw = portraitImg.naturalWidth * scale;
+        const dh = portraitImg.naturalHeight * scale;
+        const dx = (pw - dw) / 2;
+        const dy = ph - dh + 2;
+        oCtx.drawImage(portraitImg, dx, dy, dw, dh);
+
+        const imgData = oCtx.getImageData(0, 0, pw, ph);
+        const data = imgData.data;
+
+        // Crisp transparent-background B&W clarity cutout for [ RIYA · 01 ] viewfinder lens
+        const bwData = oCtx.createImageData(pw, ph);
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 24) {
+            bwData.data[i] = 0;
+            bwData.data[i + 1] = 0;
+            bwData.data[i + 2] = 0;
+            bwData.data[i + 3] = 0;
+          } else {
+            const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            const c = clamp((lum - 128) * 1.18 + 132, 16, 248);
+            bwData.data[i] = c;
+            bwData.data[i + 1] = c;
+            bwData.data[i + 2] = Math.max(0, c - 3);
+            bwData.data[i + 3] = a;
+          }
+        }
+        bwCtx.putImageData(bwData, 0, 0);
+
+        // Ultra-fine 2px Bayer-dithered micro-pixel silhouette (photographic stipple density)
+        const pts = [];
+        for (let y = 1; y < ph - 1; y += GRID) {
+          const by = Math.floor(y / GRID) & 3;
+          for (let x = 1; x < pw - 1; x += GRID) {
+            const bx = Math.floor(x / GRID) & 3;
+            const idx = (y * pw + x) * 4;
+            const a = data[idx + 3];
+            if (a > 48) {
+              const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+              const darkness = clamp(1 - lum / 250, 0, 1);
+              const bayer = BAYER4[by][bx];
+
+              // Ordered dither gives rich photographic shading while keeping total count fast (~9,500)
+              if (darkness > bayer * 0.88 + 0.04) {
+                let cIdx = 0;
+                if (darkness > 0.62) cIdx = 0; // #141413
+                else if (darkness > 0.42) cIdx = 1; // #3C3934
+                else if (darkness > 0.25) cIdx = 2; // #767066
+                else cIdx = 3; // #B2A899
+                pts.push({
+                  x: portraitRect.x + x,
+                  y: portraitRect.y + y,
+                  cIdx,
+                });
+              }
+            }
+          }
+        }
+        return pts;
+      }
+
+      function rebuildSystem() {
+        computeLayout();
+        const { mainPts, namePts } = sampleTextSystem();
+        const portPts = portraitReady ? samplePortraitPoints() : [];
+
+        // Keep ALL RIYA NIGAM dissolve pixels first, then shuffled Product thinker pixels
+        for (let i = mainPts.length - 1; i > 0; i--) {
+          const j = Math.floor(seededRand(i + 173) * (i + 1));
+          const tmp = mainPts[i];
+          mainPts[i] = mainPts[j];
+          mainPts[j] = tmp;
+        }
+        const textPts = namePts.concat(mainPts);
+
+        const total = Math.max(textPts.length, portPts.length);
+        const nextParticles = [];
+
+        for (let i = 0; i < total; i++) {
+          const r1 = seededRand(i * 3 + 1);
+          const r2 = seededRand(i * 3 + 2);
+          const r3 = seededRand(i * 3 + 3);
+
+          const hasText = i < textPts.length;
+          const hasPort = i < portPts.length;
+
+          const tp = hasText
+            ? textPts[i]
+            : {
+                x: Math.round((r1 * VW) / GRID) * GRID,
+                y: Math.round((r2 * VH) / GRID) * GRID,
+                cIdx: 3,
+                nameCharIdx: -1,
+              };
+
+          const pp = hasPort
+            ? portPts[i]
+            : {
+                x: Math.round((r1 * VW) / GRID) * GRID,
+                y: Math.round((r2 * VH) / GRID) * GRID,
+                cIdx: 3,
+              };
+
+          const midX = (tp.x + pp.x) * 0.5;
+          const midY = (tp.y + pp.y) * 0.5;
+          const dx = pp.x - tp.x;
+          const dy = pp.y - tp.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const arcAmp = (34 + r1 * 105) * (r3 > 0.5 ? 1 : -1);
+
+          nextParticles.push({
+            ax: tp.x,
+            ay: tp.y,
+            aCIdx: tp.cIdx,
+            aAlpha: hasText ? 1 : 0,
+            nameCharIdx: tp.nameCharIdx,
+            bx: pp.x,
+            by: pp.y,
+            bCIdx: pp.cIdx,
+            bAlpha: hasPort ? 1 : 0,
+            cx: midX + (-dy / len) * arcAmp,
+            cy: midY + (dx / len) * arcAmp,
+            delay: r2 * 0.22,
+            phase: r1 * Math.PI * 2,
+            sparkIdx: r3 > 0.56 ? 4 : r3 > 0.28 ? 5 : 0, // 4 = terracotta, 5 = butter, 0 = charcoal
+            ox: 0,
+            oy: 0,
+            vx: 0,
+            vy: 0,
+            hot: 0,
+            _x: tp.x,
+            _y: tp.y,
+          });
+        }
+        particles = nextParticles;
+      }
+
+      portraitImg.src = '/riya-cutout.png';
+      portraitImg.onload = () => {
+        portraitReady = true;
+        rebuildSystem();
+      };
+
+      rebuildSystem();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => rebuildSystem());
+      }
+      window.addEventListener('resize', () => rebuildSystem());
+
+      // Scroll Progress (frozen while Keny page-shift menu is locked so tilt never jitters canvas!)
+      function readScrollProgress() {
+        const site = document.getElementById('siteRoot');
+        if (site && site.classList.contains('is-locked')) return;
+        const rect = trackEl.getBoundingClientRect();
+        const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+        rawP = clamp(-rect.top / scrollable, 0, 1);
+      }
+      readScrollProgress();
+      window.addEventListener('scroll', readScrollProgress, { passive: true });
+
+      // Pointer Handling
+      stickyEl.addEventListener('mousemove', (e) => {
+        const rect = stickyEl.getBoundingClientRect();
+        const nx = e.clientX - rect.left;
+        const ny = e.clientY - rect.top;
+        pointer.vx = pointer.active ? nx - pointer.x : 0;
+        pointer.vy = pointer.active ? ny - pointer.y : 0;
+        pointer.x = nx;
+        pointer.y = ny;
+        pointer.active = true;
+
+        pointer.inPortrait =
+          nx >= portraitRect.x &&
+          nx <= portraitRect.x + portraitRect.w &&
+          ny >= portraitRect.y &&
+          ny <= portraitRect.y + portraitRect.h;
+      });
+
+      stickyEl.addEventListener('mouseleave', () => {
+        pointer.active = false;
+        pointer.inPortrait = false;
+      });
+
+      stickyEl.addEventListener('click', (e) => {
+        if (e.target.closest('button, a')) return;
+        const rect = stickyEl.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        const allowShock = smoothP < 0.35;
+        if (!allowShock) return;
+
+        // Also dissolve nearby RIYA NIGAM letters on click
+        if (smoothP < 0.2) {
+          for (let k = 0; k < nameLetters.length; k++) {
+            if (Math.hypot(nameLetters[k].cx - cx, nameLetters[k].cy - cy) < 90) {
+              nameLetters[k].dissolve = 1;
+            }
+          }
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          const dx = pt._x - cx;
+          const dy = pt._y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 105 && dist > 0.1) {
+            const imp = (1 - dist / 105) * 11;
+            pt.vx += (dx / dist) * imp;
+            pt.vy += (dy / dist) * imp;
+            pt.hot = 1;
+          }
+        }
+      });
+
+      // Ultra-Fine Flowing Ambient Background Wave (1.4px Propagande micro-dots on 8px wave grid)
+      function drawAmbientWave(ts, p) {
+        const t = ts * 0.00042 + p * 2.1;
+        const cell = 8;
+        const cols = Math.ceil(VW / cell);
+        const rows = Math.ceil(VH / cell);
+        const mx = pointer.active ? pointer.x / Math.max(1, VW) - 0.5 : 0;
+        const my = pointer.active ? pointer.y / Math.max(1, VH) - 0.5 : 0;
+
+        const curve1X = new Float32Array(cols);
+        for (let gx = 0; gx < cols; gx++) {
+          const nx = gx / cols;
+          curve1X[gx] = 0.54 + 0.18 * Math.sin(nx * 3.1 - t + mx * 1.4) + (nx - 0.5) * 0.22;
+        }
+        const curve2Y = new Float32Array(rows);
+        for (let gy = 0; gy < rows; gy++) {
+          const ny = gy / rows;
+          curve2Y[gy] = 0.48 + 0.15 * Math.cos(ny * 2.9 + t * 0.8 + my * 1.4) - (ny - 0.5) * 0.36;
+        }
+
+        // Batch into 2 crisp color passes for max 60fps speed
+        const stoneXY = [];
+        const terraXY = [];
+
+        for (let gy = 0; gy < rows; gy++) {
+          const ny = gy / rows;
+          const c2 = curve2Y[gy];
+          const bRow = BAYER4[gy & 3];
+          for (let gx = 0; gx < cols; gx++) {
+            const d1 = ny - curve1X[gx];
+            const band1 = d1 * d1 < 0.062 ? Math.exp(-(d1 * d1) / 0.019) : 0;
+            const d2 = gx / cols - c2;
+            const band2 = d2 * d2 < 0.052 ? Math.exp(-(d2 * d2) / 0.016) * 0.72 : 0;
+            const intensity = band1 + band2 * 0.64;
+            if (intensity < 0.14) continue;
+            if (intensity > bRow[gx & 3] * 0.94) {
+              if (intensity > 0.78) {
+                terraXY.push(gx * cell, gy * cell);
+              } else {
+                stoneXY.push(gx * cell, gy * cell);
+              }
+            }
+          }
+        }
+
+        ctx.fillStyle = 'rgba(166, 156, 140, 0.27)';
+        for (let i = 0; i < stoneXY.length; i += 2) {
+          ctx.fillRect(stoneXY[i], stoneXY[i + 1], 1.4, 1.4);
+        }
+        ctx.fillStyle = 'rgba(200, 90, 58, 0.16)';
+        for (let i = 0; i < terraXY.length; i += 2) {
+          ctx.fillRect(terraXY[i], terraXY[i + 1], 1.4, 1.4);
+        }
+      }
+
+      // Draw Crisp Floating Square [ RIYA · 01 ] Clarity Viewfinder Lens
+      function drawViewfinderLens(alpha) {
+        if (alpha <= 0.02 || !portraitReady) return;
+        const LENS = 134;
+        const half = LENS / 2;
+        const lx = clamp(pointer.lensX - half, portraitRect.x + 4, portraitRect.x + portraitRect.w - LENS - 4);
+        const ly = clamp(pointer.lensY - half, portraitRect.y + 18, portraitRect.y + portraitRect.h - LENS - 4);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx, ly, LENS, LENS);
+        ctx.clip();
+        ctx.drawImage(bwCanvas, portraitRect.x, portraitRect.y, portraitRect.w, portraitRect.h);
+        ctx.restore();
+
+        ctx.strokeStyle = '#141413';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(lx, ly, LENS, LENS);
+
+        const b = 10;
+        ctx.strokeStyle = '#C85A3A';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly + b); ctx.lineTo(lx, ly); ctx.lineTo(lx + b, ly);
+        ctx.moveTo(lx + LENS - b, ly); ctx.lineTo(lx + LENS, ly); ctx.lineTo(lx + LENS, ly + b);
+        ctx.moveTo(lx, ly + LENS - b); ctx.lineTo(lx, ly + LENS); ctx.lineTo(lx + b, ly + LENS);
+        ctx.moveTo(lx + LENS - b, ly + LENS); ctx.lineTo(lx + LENS, ly + LENS); ctx.lineTo(lx + LENS, ly + LENS - b);
+        ctx.stroke();
+
+        ctx.fillStyle = '#141413';
+        ctx.fillRect(lx, ly - 17, 78, 17);
+        ctx.fillStyle = '#FAF5ED';
+        ctx.font = '500 9px "IBM Plex Mono", monospace';
+        ctx.fillText('[ RIYA · 01 ]', lx + 6, ly - 5);
+
+        ctx.restore();
+      }
+
+      // Sync Minimal DOM Overlays Across Scroll Acts
+      function updateDOMChoreography(p) {
+        if (topbarEl) {
+          const topAlpha = 1 - smoothstep(0.03, 0.12, p);
+          const bottomAlpha = smoothstep(0.86, 0.96, p);
+          const headerAlpha = Math.max(topAlpha, bottomAlpha);
+          topbarEl.style.opacity = headerAlpha.toFixed(3);
+          topbarEl.style.transform = `translateY(${(-((1 - headerAlpha) * 10)).toFixed(2)}px)`;
+          topbarEl.style.pointerEvents = headerAlpha > 0.5 ? 'auto' : 'none';
+        }
+
+        const cueAlpha = 1 - smoothstep(0.02, 0.14, p);
+        scrollCueEl.style.opacity = cueAlpha.toFixed(3);
+
+        if (heroWelcomeEl) {
+          const welcomeAlpha = 1 - smoothstep(0.06, 0.18, p);
+          heroWelcomeEl.style.opacity = welcomeAlpha.toFixed(3);
+          heroWelcomeEl.style.transform = `translate(-50%, ${(-((1 - welcomeAlpha) * 14)).toFixed(2)}px)`;
+        }
+
+        // Act 2A: Left "that's me!"
+        const act2AT = smoothstep(0.48, 0.58, p);
+        leftAnnotationEl.style.opacity = act2AT.toFixed(3);
+        leftAnnotationEl.style.transform = `translate(${((1 - act2AT) * -22).toFixed(2)}px, -50%)`;
+
+        // Act 2B: Right Single Refined Sentence (optically centered opposite "that's me!")
+        const act2BT = smoothstep(0.7, 0.84, p);
+        rightStoryEl.style.opacity = act2BT.toFixed(3);
+        rightStoryEl.style.transform = `translate(${((1 - act2BT) * 24).toFixed(2)}px, -50%)`;
+        rightStoryEl.style.pointerEvents = act2BT > 0.5 ? 'auto' : 'none';
+      }
+
+      // Color bucket scratch buffers (reused every frame to avoid GC pauses)
+      const buckets = PALETTE.map(() => []);
+
+      // Main 60fps Loop
+      function render(ts) {
+        const diff = rawP - smoothP;
+        if (Math.abs(diff) < 0.0006) smoothP = rawP;
+        else smoothP += diff * (Math.abs(diff) > 0.12 ? 0.36 : 0.22);
+
+        updateDOMChoreography(smoothP);
+
+        ctx.fillStyle = '#FDFBF7';
+        ctx.fillRect(0, 0, VW, VH);
+
+        // 1. Living ambient ultra-fine micro-dot wave
+        drawAmbientWave(ts, smoothP);
+
+        // 2. Update & draw crisp solid uppercase "RIYA NIGAM" (zero dots at rest -> dissolves on hover & scroll!)
+        const scrollNameDissolve = smoothstep(0.08, 0.16, smoothP);
+        if (scrollNameDissolve < 0.99) {
+          ctx.font = nameFontSpec;
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = '#141413';
+
+          for (let k = 0; k < nameLetters.length; k++) {
+            const L = nameLetters[k];
+            if (pointer.active && smoothP < 0.2) {
+              const dist = Math.hypot(pointer.x - L.cx, pointer.y - L.cy);
+              if (dist < 46) {
+                L.dissolve = Math.min(1, L.dissolve + (1 - dist / 46) * 0.55 + 0.35);
+              } else {
+                L.dissolve = Math.max(0, L.dissolve - 0.022);
+              }
+            } else {
+              L.dissolve = Math.max(0, L.dissolve - 0.026);
+            }
+
+            const effDissolve = Math.max(L.dissolve, scrollNameDissolve);
+            const solidAlpha = Math.max(0, 1 - effDissolve * 1.25);
+            if (solidAlpha > 0.02) {
+              ctx.globalAlpha = solidAlpha;
+              ctx.fillText(L.ch, L.x, L.y);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // 3. Global morph parameter (Act 1 -> Act 2 across p = 0.16 -> 0.50)
+        const morphGlobal = clamp((smoothP - 0.16) / 0.34, 0, 1);
+        const canRipple = pointer.active && smoothP < 0.38;
+        const rippleRadius = 54;
+        const rippleRadSq = rippleRadius * rippleRadius;
+
+        // Clarity lens bounds (lens-only mode on portrait)
+        const showLens = smoothP >= 0.48 && pointer.inPortrait;
+        pointer.lensAlpha += ((showLens ? 1 : 0) - pointer.lensAlpha) * 0.22;
+        if (pointer.inPortrait) {
+          pointer.lensX += (pointer.x - pointer.lensX) * 0.24;
+          pointer.lensY += (pointer.y - pointer.lensY) * 0.24;
+        }
+        const LENS = 134;
+        const lx = clamp(pointer.lensX - LENS / 2, portraitRect.x + 4, portraitRect.x + portraitRect.w - LENS - 4);
+        const ly = clamp(pointer.lensY - LENS / 2, portraitRect.y + 18, portraitRect.y + portraitRect.h - LENS - 4);
+        const maskLens = pointer.lensAlpha > 0.5;
+
+        // Reset color buckets
+        for (let b = 0; b < buckets.length; b++) buckets[b].length = 0;
+
+        // 4. Unified Ultra-Fine 1.35px Micro-Particles (Batched by Color for Locked 60fps!)
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          const localT = smoothstep(pt.delay, 0.78 + pt.delay, morphGlobal);
+          const inv = 1 - localT;
+
+          // If this is a RIYA NIGAM pixel, stay hidden while its solid letter is crisp at rest!
+          let nameVis = 1;
+          if (pt.nameCharIdx !== -1 && morphGlobal < 0.05) {
+            const L = nameLetters[pt.nameCharIdx];
+            const dVal = L ? Math.max(L.dissolve, scrollNameDissolve) : scrollNameDissolve;
+            if (dVal < 0.05 && pt.hot < 0.05 && Math.abs(pt.ox) < 0.2 && Math.abs(pt.oy) < 0.2) {
+              continue;
+            }
+            nameVis = clamp(dVal * 1.4, 0, 1);
+          }
+
+          let bx = inv * inv * pt.ax + 2 * inv * localT * pt.cx + localT * localT * pt.bx;
+          let by = inv * inv * pt.ay + 2 * inv * localT * pt.cy + localT * localT * pt.by;
+
+          // Subtle breathing micro-motion on "Product thinker" in Act 1
+          if (morphGlobal < 0.18 && pt.nameCharIdx === -1) {
+            const breath = (1 - morphGlobal * 5.5) * 0.35;
+            bx += Math.sin(ts * 0.0018 + pt.phase) * breath;
+            by += Math.cos(ts * 0.0015 + pt.phase) * breath;
+          }
+
+          // Interactive cursor ripple / dissolve scatter
+          if (canRipple) {
+            const dx = bx + pt.ox - pointer.x;
+            const dy = by + pt.oy - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < rippleRadSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const f = 1 - dist / rippleRadius;
+              const boost = pt.nameCharIdx !== -1 ? 4.4 : 3.2;
+              pt.vx += (dx / dist) * f * boost + pointer.vx * 0.08 * f;
+              pt.vy += (dy / dist) * f * boost + pointer.vy * 0.08 * f;
+              pt.hot = Math.min(1, pt.hot + 0.42);
+            }
+          }
+
+          pt.vx += -pt.ox * 0.12;
+          pt.vy += -pt.oy * 0.12;
+          pt.vx *= 0.82;
+          pt.vy *= 0.82;
+          pt.ox += pt.vx;
+          pt.oy += pt.vy;
+          pt.hot *= 0.91;
+
+          const drawX = bx + pt.ox;
+          const drawY = by + pt.oy;
+          pt._x = drawX;
+          pt._y = drawY;
+
+          const alpha = (pt.aAlpha * inv + pt.bAlpha * localT) * nameVis;
+          if (alpha <= 0.08) continue;
+
+          if (maskLens && drawX >= lx && drawX <= lx + LENS && drawY >= ly && drawY <= ly + LENS) {
+            continue;
+          }
+
+          let cIdx = localT < 0.5 ? pt.aCIdx : pt.bCIdx;
+          if (pt.hot > 0.22) {
+            cIdx = pt.hot > 0.42 ? pt.sparkIdx : 4;
+          } else if (localT > 0.14 && localT < 0.86 && pt.phase > 4.95) {
+            cIdx = 4;
+          }
+
+          buckets[cIdx].push(drawX, drawY);
+        }
+
+        // Flush all 6 ultra-fine micro-pixel color buckets in 6 minimal state switches!
+        for (let b = 0; b < buckets.length; b++) {
+          const arr = buckets[b];
+          if (!arr.length) continue;
+          ctx.fillStyle = PALETTE[b];
+          for (let j = 0; j < arr.length; j += 2) {
+            ctx.fillRect(arr[j], arr[j + 1], PIX, PIX);
+          }
+        }
+
+        // 5. [ RIYA · 01 ] Clarity Viewfinder Lens
+        drawViewfinderLens(pointer.lensAlpha);
+
+        pointer.vx *= 0.6;
+        pointer.vy *= 0.6;
+
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+
+      /* Viki 11x11px Square Difference Cursor over raw mono nav links */
+      (() => {
+        const diffCursor = document.createElement('div');
+        diffCursor.className = 'viki-diff-cursor';
+        diffCursor.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(diffCursor);
+
+        document.querySelectorAll('.viki-raw-link').forEach((link) => {
+          link.addEventListener('mouseenter', (e) => {
+            diffCursor.style.transform = `translate3d(${e.clientX - 5.5}px, ${e.clientY - 5.5}px, 0)`;
+            diffCursor.classList.add('is-active');
+          });
+          link.addEventListener('mousemove', (e) => {
+            diffCursor.style.transform = `translate3d(${e.clientX - 5.5}px, ${e.clientY - 5.5}px, 0)`;
+          });
+          link.addEventListener('mouseleave', () => {
+            diffCursor.classList.remove('is-active');
+          });
+        });
+
+        /* Keny-style live Delhi NCR IST clock + Editorial Menu Overlay */
+        const clockEl = document.getElementById('topbarClock');
+        const tickClock = () => {
+          if (!clockEl) return;
+          const now = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(new Date());
+          clockEl.innerHTML = `Delhi NCR <span>— ${now} IST</span>`;
+        };
+        tickClock();
+        setInterval(tickClock, 15000);
+
+        const site = document.getElementById('siteRoot');
+        const shell = document.getElementById('pageShell');
+        const panel = document.getElementById('menuPanel');
+        const scrim = document.getElementById('shellScrim');
+        const openBtn = document.getElementById('menuOpenBtn');
+        const closeBtn = document.getElementById('menuCloseBtn');
+
+        let isMenuOpen = false;
+        let savedScrollY = 0;
+        let closeTimer = null;
+
+        const openMenu = () => {
+          if (isMenuOpen || !site || !shell || !panel) return;
+          clearTimeout(closeTimer);
+          isMenuOpen = true;
+          savedScrollY = window.scrollY;
+
+          document.documentElement.style.overflow = 'hidden';
+          site.classList.add('is-locked');
+          shell.scrollTop = savedScrollY;
+
+          panel.setAttribute('aria-hidden', 'false');
+          if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (isMenuOpen) site.classList.add('is-shown');
+            });
+          });
+        };
+
+        const closeMenu = (scrollTarget = null) => {
+          if (!isMenuOpen || !site || !shell || !panel) return;
+          isMenuOpen = false;
+          site.classList.remove('is-shown');
+          panel.setAttribute('aria-hidden', 'true');
+          if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+
+          const finishUnlock = () => {
+            clearTimeout(closeTimer);
+            shell.removeEventListener('transitionend', onEnd);
+            if (isMenuOpen) return;
+            site.classList.remove('is-locked');
+            document.documentElement.style.overflow = '';
+            window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+
+            if (scrollTarget === 'top') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (typeof scrollTarget === 'string' && scrollTarget.startsWith('#')) {
+              const el = document.querySelector(scrollTarget);
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }
+          };
+
+          const onEnd = (e) => {
+            if (e.target === shell && e.propertyName === 'transform') {
+              finishUnlock();
+            }
+          };
+          shell.addEventListener('transitionend', onEnd);
+          closeTimer = setTimeout(finishUnlock, 920);
+        };
+
+        if (openBtn) openBtn.addEventListener('click', openMenu);
+        if (closeBtn) closeBtn.addEventListener('click', () => closeMenu());
+        if (scrim) scrim.addEventListener('click', () => closeMenu());
+
+        document.querySelectorAll('[data-panel-scroll]').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeMenu(link.dataset.panelScroll);
+          });
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isMenuOpen) closeMenu();
+        });
+      })();
+    </script>
+  </body>
+</html>
