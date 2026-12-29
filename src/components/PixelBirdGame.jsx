@@ -349,6 +349,8 @@ export default function PixelBirdGame() {
     apiRef.current = { startGame, exitGame };
 
     const updateScrollAlpha = () => {
+      const site = document.getElementById('siteRoot');
+      if (site && site.classList.contains('is-locked')) return;
       const track = document.getElementById('scrollTrack');
       if (!track) return;
       const rect = track.getBoundingClientRect();
@@ -402,7 +404,10 @@ export default function PixelBirdGame() {
 
     const frame = (ts) => {
       rafId = requestAnimationFrame(frame);
-      if (scrollAlpha <= 0.01) return;
+      if (scrollAlpha <= 0.01) {
+        ctx.clearRect(0, 0, vw, vh);
+        return;
+      }
       const dt = lastTs ? clamp((ts - lastTs) / 16.667, 0.25, 2.0) : 1;
       lastTs = ts;
 

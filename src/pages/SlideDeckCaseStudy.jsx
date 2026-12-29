@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { portfolioData } from '../data/portfolio';
 import VikiLink from '../components/VikiLink';
@@ -36,6 +37,7 @@ export default function SlideDeckCaseStudy({ project }) {
 
   const trackRef = useRef(null);
   const stageRef = useRef(null);
+  const railRef = useRef(null);
   const slotRefs = useRef([]);
   const veilRefs = useRef([]);
   const activeIdxRef = useRef(0);
@@ -204,6 +206,7 @@ export default function SlideDeckCaseStudy({ project }) {
       const slots = slotRefs.current;
       const veils = veilRefs.current;
       stage.style.transform = '';
+      if (railRef.current) railRef.current.classList.remove('is-visible');
       for (let i = 0; i < totalSlides; i++) {
         if (slots[i]) {
           slots[i].style.transform = '';
@@ -228,6 +231,12 @@ export default function SlideDeckCaseStudy({ project }) {
       const { vh, maxScroll, activeRange } = getTrackMetrics();
       const trackRect = track.getBoundingClientRect();
       const scrolled = -trackRect.top;
+
+      const rail = railRef.current;
+      if (rail) {
+        const showRail = scrolled >= -2;
+        rail.classList.toggle('is-visible', showRail);
+      }
 
       // Bulletproof transform-pinned stage synced frame-for-frame with Lenis on gsap.ticker
       const pinnedY = clamp(scrolled, 0, maxScroll);
@@ -404,12 +413,32 @@ export default function SlideDeckCaseStudy({ project }) {
       {/* Intro Header */}
       <header className="sdeck-intro">
         <div className="sdeck-intro-top">
-          <VikiLink
+          <Link
             to="/work"
-            label="← BACK TO WORK GALLERY"
-            srLabel="Back to Work gallery"
-            className="sdeck-back-link"
-          />
+            className="sdeck-back-btn"
+            data-cta-cursor=""
+            aria-label="Back to work gallery"
+          >
+            <svg
+              className="sdeck-back-chevron"
+              viewBox="0 0 10 16"
+              width="10"
+              height="16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <polyline
+                points="8.5,1.5 2,8 8.5,14.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+              />
+            </svg>
+            <span className="sdeck-back-label" aria-hidden="true">
+              back to work gallery
+            </span>
+          </Link>
           <span className="sdeck-read-time">{readTimeLabel}</span>
         </div>
 
@@ -457,7 +486,7 @@ export default function SlideDeckCaseStudy({ project }) {
       >
         <div ref={stageRef} className="sdeck-stage">
           {/* Minimal Right-Edge Vertical Scroll Progress Rail */}
-          <aside className="sdeck-rail" aria-label="Slide navigation">
+          <aside ref={railRef} className="sdeck-rail" aria-label="Slide navigation">
             {slides.map((slide, idx) => (
               <button
                 key={slide.index}
@@ -486,7 +515,7 @@ export default function SlideDeckCaseStudy({ project }) {
                 className="sdeck-card"
                 role="button"
                 tabIndex={idx === activeIdx ? 0 : -1}
-                data-no-cta-cursor=""
+                data-cta-cursor=""
                 aria-label={`Zoom slide ${slide.index}: ${slide.label}`}
                 onClick={() => openLightbox(idx)}
                 onKeyDown={(e) => {

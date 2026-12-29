@@ -31,19 +31,51 @@
   margin-bottom: 14px;
 }
 
-.viki-raw-link.sdeck-back-link,
-.sdeck-back-link,
-.sdeck-back-link:hover,
-.sdeck-back-link:focus-visible,
-.sdeck-back-link .viki-raw-text {
-  color: var(--rd-ink, #141413) !important;
-  font-size: 11px !important;
-  letter-spacing: 0.08em !important;
+.sdeck-back-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  min-width: 28px;
+  color: var(--rd-ink, #141413);
+  text-decoration: none;
   text-shadow: 0 0 10px rgba(253, 251, 247, 0.6);
 }
 
-.sdeck-back-link::after {
-  background: var(--rd-ink, #141413) !important;
+.sdeck-back-chevron {
+  display: block;
+  flex-shrink: 0;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+}
+
+.sdeck-back-label {
+  font-family: var(--font-code, 'Space Mono', monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  padding-left: 0;
+  transform: translateX(-6px);
+  transition:
+    max-width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    padding-left 240ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sdeck-back-btn:hover .sdeck-back-chevron,
+.sdeck-back-btn:focus-visible .sdeck-back-chevron {
+  transform: translateX(-2px);
+}
+
+.sdeck-back-btn:hover .sdeck-back-label,
+.sdeck-back-btn:focus-visible .sdeck-back-label {
+  max-width: 220px;
+  opacity: 1;
+  padding-left: 8px;
+  transform: translateX(0);
 }
 
 .sdeck-read-time {
@@ -162,7 +194,7 @@
   position: absolute;
   right: clamp(16px, 2.2vw, 30px);
   top: 50%;
-  transform: translateY(-50%);
+  transform: translateY(-50%) translateX(8px);
   z-index: 35;
   display: flex;
   flex-direction: column;
@@ -171,7 +203,15 @@
   padding: 0;
   border: 0;
   background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sdeck-rail.is-visible {
+  opacity: 1;
   pointer-events: auto;
+  transform: translateY(-50%) translateX(0);
 }
 
 .sdeck-rail-tick {

@@ -305,6 +305,7 @@ export default function SiteShell({ children }) {
       window.__lenis.stop();
     }
 
+    siteRef.current?.classList.add('is-locked');
     document.documentElement.style.overflow = 'hidden';
     setIsLocked(true);
 
