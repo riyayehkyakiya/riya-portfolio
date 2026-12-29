@@ -543,6 +543,7 @@ export default function WorkSection() {
 
   const [listOpen, setListOpen] = useState(false);
   const [listVisible, setListVisible] = useState(false);
+  const [hoveredListSlug, setHoveredListSlug] = useState(null);
 
   // Refs bridging React UI state into the Three.js rAF & pointer handlers
   const uiStateRef = useRef({ overlayOpen: false, listOpen: false });
@@ -687,12 +688,14 @@ export default function WorkSection() {
   const openListView = () => {
     setOverlayVisible(false);
     setOverlayIdx(null);
+    setHoveredListSlug(null);
     setListOpen(true);
     requestAnimationFrame(() => setListVisible(true));
   };
 
   const closeListView = (focusLast = true) => {
     setListVisible(false);
+    setHoveredListSlug(null);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(() => setListOpen(false), reduced ? 0 : 300);
     if (focusLast && galleryApiRef.current) {
@@ -1767,26 +1770,85 @@ export default function WorkSection() {
                 type="button"
                 className="wg-list-back"
                 data-cta-cursor=""
+                aria-label="Back to gallery"
                 onClick={() => closeListView(true)}
               >
-                ← BACK TO GALLERY
+                <svg
+                  className="wg-list-back-chevron"
+                  viewBox="0 0 10 16"
+                  width="10"
+                  height="16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <polyline
+                    points="8.5,1.5 2,8 8.5,14.5"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                  />
+                </svg>
+                <span className="wg-list-back-label" aria-hidden="true">
+                  back to gallery
+                </span>
               </button>
             </div>
-            <div className="wg-list" role="list">
-              {projects.map((p, idx) => (
-                <button
-                  key={p.slug}
-                  type="button"
-                  role="listitem"
-                  className="wg-list-row"
-                  data-cta-cursor=""
-                  onClick={() => openProjectOverlay(idx)}
-                >
-                  <span className="wg-list-dot" aria-hidden="true" />
-                  <span className="wg-list-title">{p.displayTitle}</span>
-                  <span className="wg-list-tagline">{p.cardRole || p.bannerRole}</span>
-                </button>
-              ))}
+            <div className="wg-list-body">
+              <div className="wg-list" role="list">
+                {projects.map((p, idx) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    role="listitem"
+                    className="wg-list-row"
+                    data-cta-cursor=""
+                    onMouseEnter={() => setHoveredListSlug(p.slug)}
+                    onMouseLeave={() =>
+                      setHoveredListSlug((prev) => (prev === p.slug ? null : prev))
+                    }
+                    onFocus={() => setHoveredListSlug(p.slug)}
+                    onBlur={() =>
+                      setHoveredListSlug((prev) => (prev === p.slug ? null : prev))
+                    }
+                    onClick={() => openProjectOverlay(idx)}
+                  >
+                    <span className="wg-list-dot" aria-hidden="true" />
+                    <span className="wg-list-title">{p.displayTitle}</span>
+                    <span className="wg-list-tagline">{p.cardRole || p.bannerRole}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="wg-list-stage" aria-hidden="true">
+                {projects
+                  .filter((p) => p.listHoverMockups?.length)
+                  .map((p) => (
+                    <div
+                      key={p.slug}
+                      className={`wg-list-mockups ${hoveredListSlug === p.slug ? 'is-visible' : ''}`}
+                    >
+                      <div className="wg-list-phones">
+                        {p.listHoverMockups.slice(0, 2).map((mockup, mIdx) => (
+                          <img
+                            key={mockup.src}
+                            src={mockup.src}
+                            alt={mockup.alt || ''}
+                            loading="eager"
+                            decoding="async"
+                            className={`wg-list-phone ${mIdx === 0 ? 'wg-list-phone--back' : 'wg-list-phone--front'}`}
+                          />
+                        ))}
+                      </div>
+                      <div className="wg-list-mockups-caption">
+                        {p.listHoverMockups
+                          .slice(0, 2)
+                          .map((m) => m.caption)
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </div>
+                    </div>
+                  ))}
+              </div>
             </div>
           </div>
         </section>

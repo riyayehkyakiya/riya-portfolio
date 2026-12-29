@@ -376,6 +376,18 @@ export const portfolioData = {
         url: 'https://www.figma.com/proto/MJqMmLIfXsopkKKK4nV3do/splitwise?page-id=0%3A1&node-id=39-15388&p=f&viewport=-687%2C-29%2C0.07&t=aXXqvolSK5Til2wy-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=39%3A15050',
         ctaLabel: 'VIEW PROTOTYPE ↗',
       },
+      listHoverMockups: [
+        {
+          src: asset('/splitwise/mockup-settle.png'),
+          alt: 'Splitwise Settle Balance UPI handoff screen',
+          caption: '01 SETTLE HANDOFF',
+        },
+        {
+          src: asset('/splitwise/mockup-pulse.png'),
+          alt: 'Splitwise Monthly Flat Pulse retention screen',
+          caption: '02 MONTHLY FLAT PULSE',
+        },
+      ],
       metadata: [
         { label: 'ROLE', value: 'Product Manager' },
         { label: 'FOCUS', value: 'Retention · Habit Loops · India Market' },
