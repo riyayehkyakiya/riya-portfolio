@@ -268,9 +268,7 @@ const LATTICE_FRAG = `#version 300 es
     float thresh = mix(0.20, 0.86, h);
     float cellPresent = 1.0 - smoothstep(thresh - 0.05, thresh + 0.05, trail.r);
 
-    float edgeBand = smoothstep(0.08, 0.28, trail.r) * (1.0 - smoothstep(0.34, 0.68, trail.r));
     vec3 clearedCol = baseGrad - vec3(0.034, 0.032, 0.028) * trail.r;
-    clearedCol = mix(clearedCol, mix(clearedCol, warmTerraMist - vec3(0.04, 0.05, 0.05), 0.45), edgeBand * 0.32);
 
     float halfDot = uDotSize * 0.5;
     vec2 distFromCenter = abs(localPx - uCellSize * 0.5);
@@ -574,10 +572,7 @@ export default function AmbientPixelCanvas({ subtle = false, pageKind = 'content
         const ang = Math.random() * Math.PI * 2;
         const rad = 4 + Math.random() * 13;
         const spd = 0.45 + Math.random() * 1.9;
-        const r = Math.random();
-        let color = '#FDFBF7';
-        if (r < 0.07) color = '#C85A3A';
-        else if (r < 0.12) color = '#FCE588';
+        const color = '#FDFBF7';
 
         crumbs.push({
           x: x + Math.cos(ang) * rad,

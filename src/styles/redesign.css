@@ -2045,9 +2045,13 @@ body [role='radio'] {
 @media (min-width: 1081px) {
   .ab-col-center {
     position: sticky;
-    top: calc(var(--nav-height) + 18px);
+    top: var(--nav-height);
+    min-height: calc(100vh - var(--nav-height));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     align-self: start;
-    padding-top: 10px;
+    padding: 16px 0 36px;
   }
 }
 
