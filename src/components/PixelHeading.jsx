@@ -6,8 +6,6 @@ const PAD_X = 28;
 const PAD_Y = 22;
 const REPEL_RADIUS = 68;
 const INK_COLOR = '#141413';
-const TERRA_COLOR = '#C85A3A';
-const BUTTER_COLOR = '#FCE588';
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -62,8 +60,7 @@ function measureTrackedText(ctx, text, tracking) {
 /**
  * Interactive movable micro-pixel page heading matching the Hero particle craft.
  * Renders a screen-reader `<h1>` alongside a Canvas2D particle field sampled in
- * Cabinet Grotesk 700 (#141413) with pointer-repel spring physics and subtle
- * terracotta/butter ember glints on displacement.
+ * Cabinet Grotesk 700 (#141413) with pointer-repel spring physics.
  */
 export default function PixelHeading({ text, id, align = 'left', className = '' }) {
   const canvasRef = useRef(null);
@@ -174,7 +171,6 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
             const hx = PAD_X + x;
             const hy = PAD_Y + y;
             const r1 = seededRand(seedIdx * 3.17 + 1);
-            const r2 = seededRand(seedIdx * 7.13 + 2);
             seedIdx += 1;
             nextParticles.push({
               hx,
@@ -183,9 +179,7 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
               y: hy,
               vx: 0,
               vy: 0,
-              hot: 0,
               phase: r1 * Math.PI * 2,
-              isTerra: r2 > 0.42,
             });
           }
         }
@@ -264,7 +258,6 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
           const imp = (1 - u) * (1 - u) * 7.8;
           pt.vx += (dx / d) * imp;
           pt.vy += (dy / d) * imp;
-          pt.hot = Math.min(1, pt.hot + (1 - u) * 0.92);
         }
       }
     };
@@ -284,9 +277,6 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
 
     let lastTs = 0;
     const radSq = REPEL_RADIUS * REPEL_RADIUS;
-    const inkBatch = [];
-    const terraBatch = [];
-    const butterBatch = [];
 
     const render = (ts) => {
       if (disposed) return;
@@ -307,9 +297,8 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
         localY < canvasH + REPEL_RADIUS;
 
       const damp = Math.pow(0.8, dt);
-      inkBatch.length = 0;
-      terraBatch.length = 0;
-      butterBatch.length = 0;
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = INK_COLOR;
 
       for (let i = 0; i < particles.length; i += 1) {
         const pt = particles[i];
@@ -330,7 +319,6 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
               pt.vx += pointer.vx * u * 0.065 * dt;
               pt.vy += pointer.vy * u * 0.065 * dt;
             }
-            pt.hot = Math.min(1, pt.hot + u * 0.32 * dt);
           }
         }
 
@@ -340,40 +328,13 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
         pt.vy *= damp;
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
-        pt.hot = Math.max(0, pt.hot - 0.042 * dt);
 
-        if (pt.hot >= 0.22) {
-          if (pt.isTerra) terraBatch.push(pt.x, pt.y);
-          else butterBatch.push(pt.x, pt.y);
-        } else {
-          inkBatch.push(pt.x, pt.y);
-        }
+        ctx.fillRect(pt.x, pt.y, GRID_STEP, GRID_STEP);
       }
 
       if (!isMoving) {
         pointer.vx *= 0.8;
         pointer.vy *= 0.8;
-      }
-
-      ctx.clearRect(0, 0, canvasW, canvasH);
-
-      ctx.fillStyle = INK_COLOR;
-      for (let i = 0; i < inkBatch.length; i += 2) {
-        ctx.fillRect(inkBatch[i], inkBatch[i + 1], GRID_STEP, GRID_STEP);
-      }
-
-      if (terraBatch.length) {
-        ctx.fillStyle = TERRA_COLOR;
-        for (let i = 0; i < terraBatch.length; i += 2) {
-          ctx.fillRect(terraBatch[i], terraBatch[i + 1], GRID_STEP, GRID_STEP);
-        }
-      }
-
-      if (butterBatch.length) {
-        ctx.fillStyle = BUTTER_COLOR;
-        for (let i = 0; i < butterBatch.length; i += 2) {
-          ctx.fillRect(butterBatch[i], butterBatch[i + 1], GRID_STEP, GRID_STEP);
-        }
       }
     };
 
