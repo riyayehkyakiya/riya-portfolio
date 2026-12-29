@@ -405,7 +405,6 @@ export default function SlideDeckCaseStudy({ project }) {
 
   const headingText = (project.deckHeadline || project.title).replace(/\s*—\s*/g, ': ');
   const readTimeLabel = (project.readTime || '~4 min read').toUpperCase();
-  const pmFocusLabel = (project.pmFocus || 'Retention & Habit Loops').toUpperCase();
   const activeLightboxSlide = lightboxIdx !== null ? slides[lightboxIdx] : null;
 
   return (
@@ -441,14 +440,6 @@ export default function SlideDeckCaseStudy({ project }) {
           </Link>
           <span className="sdeck-read-time">{readTimeLabel}</span>
         </div>
-
-        <p className="sdeck-eyebrow">
-          <span className="sdeck-eyebrow-kicker">PM FOCUS</span>
-          <span className="sdeck-eyebrow-sep" aria-hidden="true">
-            ·
-          </span>
-          <span className="sdeck-eyebrow-topic">{pmFocusLabel}</span>
-        </p>
 
         <div className="sdeck-heading-row">
           <div className="sdeck-heading-wrap">
