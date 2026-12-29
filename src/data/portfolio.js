@@ -359,7 +359,7 @@ export const portfolioData = {
       orderLabel: '04',
       duration: '2026',
       basis: 'product teardown',
-      title: 'splitwise retention',
+      title: 'splitwise D30 retention',
       cardRole: 'product teardown · retention',
       theme: 'terracotta',
       accentHex: '#1CC29F',
