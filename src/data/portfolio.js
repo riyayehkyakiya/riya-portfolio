@@ -512,9 +512,9 @@ export const portfolioData = {
     title: 'about',
     subtitle: 'a little bit more about me :)',
     paragraphs: [
-      "i've lived in a few different cities growing up—currently based in delhi ncr—and somehow picked up a little habit, favorite food spot, or memory from each one. right now i'm wrapping up my final semester of mechanical engineering at iit roorkee, soaking in my last months on campus and figuring out what's next.",
+      "i've lived in a few different cities growing up and somehow picked up a little habit, favorite food spot, or memory from each one. right now i'm wrapping up my final semester of mechanical engineering at iit roorkee, soaking in my last months on campus and figuring out what's next.",
       "outside of work, you'll usually find me curating playlists for oddly specific moods, doodling in the margins, experimenting in the kitchen, or hunting down good coffee and new places to eat. i keep a running digital diary of places, people, and small moments—and have a habit of turning an ordinary day into a photo dump.",
-      "i'm the person who takes ownership very seriously, dresses up for any excuse (and occasionally invents one), and still overthinks a movie ending three days later. still learning, building things, and making the most of it all :)",
+      "i'm the person who takes ownership very seriously and still overthinks a movie ending three days later. still learning, building things, and making the most of it all :)",
     ],
     polaroids: [
       {
