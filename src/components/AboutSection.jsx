@@ -210,7 +210,7 @@ export default function AboutSection() {
             offset={0}
             tilts={LEFT_TILTS}
             onSelect={setSelectedPhotoIdx}
-            label="Personal photo garland — left"
+            label="Personal photo garland (left)"
             spineRef={leftSpineRef}
             registerCard={registerCard}
             side="left"
@@ -237,7 +237,7 @@ export default function AboutSection() {
             offset={3}
             tilts={RIGHT_TILTS}
             onSelect={setSelectedPhotoIdx}
-            label="Personal photo garland — right"
+            label="Personal photo garland (right)"
             spineRef={rightSpineRef}
             registerCard={registerCard}
             side="right"

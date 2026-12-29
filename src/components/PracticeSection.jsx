@@ -25,7 +25,7 @@ const PRACTICE_STEPS = [
     verb: 'Size the opportunity with data',
     italic: 'model before roadmapping',
     summary:
-      'Build clean schemas and deduplicated impact models before committing engineering time — zero double-counting, honest denominators.',
+      'Build clean schemas and deduplicated impact models before committing engineering time, with zero double-counting and honest denominators.',
     proof: 'Olist 99,441-order Star Schema · PixelPay 10,800 RICE',
     skills: [
       'SQL',
@@ -43,7 +43,7 @@ const PRACTICE_STEPS = [
     verb: 'Test small and fast',
     italic: 'match unit to mechanism',
     summary:
-      'Pair the right experiment design — Seller RCT, Lane DiD, or a clickable AI prototype — to validate the riskiest assumption cheaply.',
+      'Pair the right experiment design (Seller RCT, Lane DiD, or a clickable AI prototype) to validate the riskiest assumption cheaply.',
     proof: 'Aura live prototype · Olist 6-week unit-matched tests',
     skills: [
       'A/B Experimentation',
@@ -140,7 +140,7 @@ export default function PracticeSection() {
           {/* Part A: 4-Beat Operating Loop */}
           <ol
             className={`pr-loop-list ${activeId ? 'has-focus' : ''}`}
-            aria-label="How I work — four-step product loop"
+            aria-label="How I work: four-step product loop"
           >
             {PRACTICE_STEPS.map((step) => {
               const isSelected = activeId === step.id;

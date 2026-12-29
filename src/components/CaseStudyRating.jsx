@@ -7,7 +7,7 @@ const RATING_PREFIX = 'riya-portfolio-rating:';
 const RESPONSE_COPY = {
   1: 'appreciate the honesty! tell me what felt off →',
   2: 'thanks for reading! would love to know how to sharpen this →',
-  3: 'thanks for stopping by — always open to feedback :)',
+  3: 'thanks for stopping by, always open to feedback :)',
   4: 'so glad you enjoyed reading this! :)',
   5: 'thank you!! genuinely made my day :)',
 };
@@ -252,7 +252,7 @@ export default function CaseStudyRating({ slug, title, variant = 'box' }) {
       {rating > 0 && (
         <div className="case-rating-thanks" role="status">
           <span className="case-rating-note">
-            {rating}/5 — {RESPONSE_COPY[rating]}
+            {rating}/5 · {RESPONSE_COPY[rating]}
           </span>
           <a
             href={`mailto:${email}?subject=${mailSubject}`}

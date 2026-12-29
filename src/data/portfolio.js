@@ -68,7 +68,7 @@ export const portfolioData = {
       { text: '.', accent: null },
     ],
     secondaryLine:
-      'obsessed with the "why" behind user behavior—bridging analytics, experimentation, and thoughtful product craft.',
+      'obsessed with the "why" behind user behavior, bridging analytics, experimentation, and thoughtful product craft.',
   },
 
   workSection: {
@@ -117,7 +117,7 @@ export const portfolioData = {
           'Interactive demo live at https://vibe-adapt.vercel.app/.',
       },
       introParagraph:
-        'Aura is a concept AI layer for Spotify that translates subtle listener mood, time-of-day context, and natural-language intent into adaptive playlists—solving decision fatigue without breaking listener trust.',
+        'Aura is a concept AI layer for Spotify that translates subtle listener mood, time-of-day context, and natural-language intent into adaptive playlists, solving decision fatigue without breaking listener trust.',
       highlightedPhrases: ['adaptive playlists', 'decision fatigue'],
       methods: [
         'AI Product Strategy',
@@ -136,7 +136,7 @@ export const portfolioData = {
           id: 'problem',
           heading: 'Problem & User Signal',
           body: [
-            'Listeners often open Spotify knowing the feeling they want—late-night deep focus, rainy commute reset, post-workout wind-down—but existing algorithmic mixes either feel repetitive or require too many manual skips to calibrate.',
+            'Listeners often open Spotify knowing the feeling they want (late-night deep focus, rainy commute reset, post-workout wind-down), yet existing algorithmic mixes either feel repetitive or require too many manual skips to calibrate.',
             'Draft placeholder: Replace this paragraph with your exact user interview quotes, behavioral drop-off observations, or survey insights that motivated Aura.',
           ],
           callout: {
@@ -203,7 +203,7 @@ export const portfolioData = {
         { label: 'METHODS', value: 'A/B Testing · Paywall & Funnel Design' },
       ],
       introParagraph:
-        'A core PM growth and monetization case study for PixelPay—diagnosing funnel drop-off, designing structured A/B experiments, and aligning value-moment paywalls to lift conversion without hurting retention.',
+        'A core PM growth and monetization case study for PixelPay, diagnosing funnel drop-off, designing structured A/B experiments, and aligning value-moment paywalls to lift conversion without hurting retention.',
       highlightedPhrases: ['funnel drop-off', 'structured A/B experiments', 'value-moment paywalls'],
       methods: [
         'Funnel Diagnosis',
@@ -222,12 +222,12 @@ export const portfolioData = {
           id: 'diagnosis',
           heading: 'Context & Funnel Diagnosis',
           body: [
-            'PixelPay saw strong top-of-funnel acquisition, yet a steep drop between first wallet setup and repeat high-intent transactions—limiting both paid tier upgrades and organic referrals.',
+            'PixelPay saw strong top-of-funnel acquisition, yet a steep drop between first wallet setup and repeat high-intent transactions, limiting both paid tier upgrades and organic referrals.',
             'Draft placeholder: Swap in your exact PixelPay funnel conversion numbers, user segments, and root-cause breakdown here.',
           ],
           callout: {
             label: 'KEY BOTTLENECK',
-            text: 'Users hit monetization prompts before experiencing their first "aha" payout moment—creating friction too early in the lifecycle.',
+            text: 'Users hit monetization prompts before experiencing their first "aha" payout moment, creating friction too early in the lifecycle.',
           },
         },
         {
@@ -301,7 +301,7 @@ export const portfolioData = {
         { label: 'IMPACT', value: 'R$70.1K/yr Line A · Late 6.79% → 5.66%' },
       ],
       introParagraph:
-        'An end-to-end marketplace leakage investigation across 99,441 Olist orders—engineering a zero-explosion MySQL 8.0 Star Schema, isolating a 6.73× Day +1 SLA cliff and 135 chronic bad sellers, and sizing R$70.1K/yr in Base-Case GMV protected (Line A, cutting late rate 6.79% → 5.66%) via a deduplicated live Excel & Power BI simulator.',
+        'An end-to-end marketplace leakage investigation across 99,441 Olist orders, engineering a zero-explosion MySQL 8.0 Star Schema, isolating a 6.73× Day +1 SLA cliff and 135 chronic bad sellers, and sizing R$70.1K/yr in Base-Case GMV protected (Line A, cutting late rate 6.79% → 5.66%) via a deduplicated live Excel & Power BI simulator.',
       highlightedPhrases: [
         'MySQL 8.0 Star Schema',
         '6.73× Day +1 SLA cliff',
@@ -371,7 +371,7 @@ export const portfolioData = {
       pmFocus: 'Retention & Habit Loops',
       deckHeadline: 'Splitwise: Solving Post-Settlement Retention',
       deckSubtitle:
-        'A product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger—complete with product solutions, wireframes, and a roadmap to rebuild D30 retention.',
+        'A product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger, complete with product solutions, wireframes, and a roadmap to rebuild D30 retention.',
       liveDemo: {
         url: 'https://www.figma.com/proto/MJqMmLIfXsopkKKK4nV3do/splitwise?page-id=0%3A1&node-id=39-15388&p=f&viewport=-687%2C-29%2C0.07&t=aXXqvolSK5Til2wy-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=39%3A15050',
         ctaLabel: 'VIEW PROTOTYPE ↗',
@@ -454,7 +454,7 @@ export const portfolioData = {
           tabLabel: 'Overview',
           heading: 'Post-Settlement Retention Teardown',
           body: [
-            'Splitwise owns the split step but loses users at settlement when groups switch to external UPI apps and never return—collapsing D30 retention.',
+            'Splitwise owns the split step but loses users at settlement when groups switch to external UPI apps and never return, collapsing D30 retention.',
           ],
         },
       ],
@@ -513,7 +513,7 @@ export const portfolioData = {
     subtitle: 'a little bit more about me :)',
     paragraphs: [
       "i've lived in a few different cities growing up and somehow picked up a little habit, favorite food spot, or memory from each one. right now i'm wrapping up my final semester of mechanical engineering at iit roorkee, soaking in my last months on campus and figuring out what's next.",
-      "outside of work, you'll usually find me curating playlists for oddly specific moods, doodling in the margins, experimenting in the kitchen, or hunting down good coffee and new places to eat. i keep a running digital diary of places, people, and small moments—and have a habit of turning an ordinary day into a photo dump.",
+      "outside of work, you'll usually find me curating playlists for oddly specific moods, doodling in the margins, experimenting in the kitchen, or hunting down good coffee and new places to eat. i keep a running digital diary of places, people, and small moments, and have a habit of turning an ordinary day into a photo dump.",
       "i'm the person who takes ownership very seriously and still overthinks a movie ending three days later. still learning, building things, and making the most of it all :)",
     ],
     polaroids: [

@@ -515,14 +515,14 @@ export default function SiteShell({ children }) {
                 to="/"
                 id="navbar-brand-star"
                 label="RIYA NIGAM"
-                srLabel="Riya Nigam — Back to top"
+                srLabel="Riya Nigam · Back to top"
                 className={`rd-topbar-mark ${isCatchingStar ? 'is-catching' : ''}`}
                 onClick={handleBrandClick}
               />
 
               {isHome ? (
                 <div className="rd-topbar-clock">
-                  Delhi NCR <span>— {istTime} IST</span>
+                  Delhi NCR <span>· {istTime} IST</span>
                 </div>
               ) : (
                 <div aria-hidden="true" />
@@ -569,7 +569,7 @@ export default function SiteShell({ children }) {
       {showResumeNotice && (
         <div className="rd-resume-toast" role="status">
           <div>
-            <strong>resume link ready</strong> — drop your PDF into <code>public/resume.pdf</code>{' '}
+            <strong>resume link ready</strong>: drop your PDF into <code>public/resume.pdf</code>{' '}
             and set <code>resumeUrl: &apos;/resume.pdf&apos;</code> in{' '}
             <code>src/data/portfolio.js</code>.
           </div>

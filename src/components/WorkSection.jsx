@@ -463,7 +463,7 @@ const PROJECT_LENSES = {
       Overview:
         'Blends natural-language mood prompts with tactile familiarity sliders and explainable track rationales so listeners stay in the driver’s seat across a 4-phase 40-min recovery arc.',
       'Problem & Signal':
-        'Listeners open Spotify knowing the feeling they want—late-night deep focus, rainy commute reset—but existing algorithmic mixes feel repetitive or require 5+ manual skips to calibrate.',
+        'Listeners open Spotify knowing the feeling they want (late-night deep focus, rainy commute reset), yet existing algorithmic mixes feel repetitive or require 5+ manual skips to calibrate.',
       'Metrics & Impact':
         'Targets 15–20% early skip-rate reduction (first 5 tracks), ≥ 4.2/5 golden eval relevance score, and < 1.8s P95 playlist generation latency with graceful cached fallback.',
     },
@@ -485,13 +485,13 @@ const PROJECT_LENSES = {
       Overview:
         'Sequenced low-risk onboarding activation fixes ahead of value-moment Pro paywalls (₹149/mo) so everyday transfers stay frictionless while power users upgrade.',
       'Problem & Signal':
-        'Strong top-of-funnel acquisition paired with a steep D3–D7 drop between first wallet setup and repeat high-intent payouts—users hit monetization walls before their first "aha" payout.',
+        'Strong top-of-funnel acquisition paired with a steep D3–D7 drop between first wallet setup and repeat high-intent payouts, as users hit monetization walls before their first "aha" payout.',
       'Metrics & Impact':
         'RICE-prioritized 3-experiment roadmap (top bet RICE 10,800) targeting +6 pp D7 retention lift and free-to-paid conversion with strict KYC drop-off and > 1.5% churn kill-criteria.',
     },
     callout: {
       label: 'KEY BOTTLENECK',
-      text: 'Users hit monetization prompts before experiencing their first "aha" payout moment—creating friction too early in the lifecycle.',
+      text: 'Users hit monetization prompts before experiencing their first "aha" payout moment, creating friction too early in the lifecycle.',
     },
     deliverablesSummary:
       'End-to-end activation-to-paid funnel teardown, RICE-scored experiment backlog (E1 Guided First Transfer, E2 Value-Moment Paywall, E3 Tiered Cashback Bundles), and retention-safe pricing specs.',

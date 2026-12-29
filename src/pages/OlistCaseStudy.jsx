@@ -43,7 +43,7 @@ const HYGIENE_TRAPS = [
     label: '151.7× Geo & Grain',
     badge: '15.08M → 99,441 rows',
     problem:
-      'Raw geolocation stores 1,000,163 coordinate pings across just 19,015 zip prefixes—joining it raw explodes customers to 15.08M rows (151.7× inflation). Worse, order_items (9,803 multi-item / 1,278 multi-seller), order_payments (2,961 multi-pay), and order_reviews (547 multi-review / 789 shared review_ids) are all 1-to-many against order_id.',
+      'Raw geolocation stores 1,000,163 coordinate pings across just 19,015 zip prefixes; joining it raw explodes customers to 15.08M rows (151.7× inflation). Worse, order_items (9,803 multi-item / 1,278 multi-seller), order_payments (2,961 multi-pay), and order_reviews (547 multi-review / 789 shared review_ids) are all 1-to-many against order_id.',
     fix:
       'Deduplicated dim_geolocation to exact 19,015 zip prefixes (AVG lat/lng + deterministic ROW_NUMBER() canonical city/state), pre-aggregated items, payments, and reviews to order_id in CTEs before joining orders_mart, and kept order_items_mart (112,650 rows) separate for distortion-free Seller/Category Paretos.',
     result:
@@ -55,7 +55,7 @@ const HYGIENE_TRAPS = [
     label: '00:00:00 Midnight Trap',
     badge: '1,292 false lates fixed',
     problem:
-      '100% of Olist order_estimated_delivery_date timestamps sit at 00:00:00 midnight. A raw timestamp comparison (delivered_ts > estimated_ts) falsely penalizes 1,292 same-day deliveries—inflating the Late Rate from 6.77% (6,534 / 96,470) to 8.11% (7,826).',
+      '100% of Olist order_estimated_delivery_date timestamps sit at 00:00:00 midnight. A raw timestamp comparison (delivered_ts > estimated_ts) falsely penalizes 1,292 same-day deliveries, inflating the Late Rate from 6.77% (6,534 / 96,470) to 8.11% (7,826).',
     fix:
       'Enforced strict calendar-day SLA grain in MySQL: DATEDIFF(DATE(order_delivered_customer_date), DATE(order_estimated_delivery_date)) >= 1, separating genuine misses from afternoon same-day arrivals.',
     result:
@@ -67,7 +67,7 @@ const HYGIENE_TRAPS = [
     label: 'Ingestion & Hidden Leakage',
     badge: 'R$154.4K/yr recovered',
     problem:
-      'A raw byte audit of order_reviews caught 3,852 embedded CRLF newlines, 298 emojis, and 7 literal backslashes—including :\\" on row 77,918 that breaks MySQL default escaping. Separately, 603 of 609 unavailable orders had NO order_items rows yet carried R$126.5K in payments, while 2 Portuguese categories lacked English translations.',
+      'A raw byte audit of order_reviews caught 3,852 embedded CRLF newlines, 298 emojis, and 7 literal backslashes, including :\\" on row 77,918 that breaks MySQL default escaping. Separately, 603 of 609 unavailable orders had NO order_items rows yet carried R$126.5K in payments, while 2 Portuguese categories lacked English translations.',
     fix:
       "Loaded all 9 CSVs via utf8mb4 + ESCAPED BY '' (99,224/99,224 reviews intact), added a payment_value fallback for pre-delivery leakage, flagged partial boundary months (is_full_month = 1 for 2017-01..2018-08), and mapped pc_gamer, portable_kitchen_appliances, and NULL → unknown_category.",
     result:
@@ -176,7 +176,7 @@ const HYPOTHESES = [
     id: 'h1',
     tab: 'H1: Day +1 Cliff',
     kicker: 'PLOT TWIST 01 · THE DAY +1 SLA CLIFF (n = 95,824 REVIEWED)',
-    headline: '6.66% late orders trigger 32.46% of all 1–2★ reviews — and trust breaks on Day +1',
+    headline: '6.66% late orders trigger 32.46% of all 1–2★ reviews, and trust breaks on Day +1',
     pills: [
       { label: 'Late DSAT: 62.42% (6.73× On-Time)', hl: true },
       { label: 'Day 0 → +1 Jump: 12.42% → 19.63%', hl: true },
@@ -184,7 +184,7 @@ const HYPOTHESES = [
       { label: 'Late GMV at Risk: R$619.0K', hl: false },
     ],
     body:
-      'I expected frustration to build slowly over a week. Instead, buyer patience fell off a literal cliff the morning after the promised date: DSAT jumped +7.21 pp on Day +1 alone (12.42% → 19.63%), then exploded from 9.27% (On-Time) → 32.13% (1–3d) → 67.68% (4–7d) → 80.15% (8–14d) → 78.35% (15+d). Overall, late deliveries suffer 62.42% DSAT—6.73× the On-Time baseline—putting R$619.0K of delivered GMV directly into 1–2★ territory.',
+      'I expected frustration to build slowly over a week. Instead, buyer patience fell off a literal cliff the morning after the promised date: DSAT jumped +7.21 pp on Day +1 alone (12.42% → 19.63%), then exploded from 9.27% (On-Time) → 32.13% (1–3d) → 67.68% (4–7d) → 80.15% (8–14d) → 78.35% (15+d). Overall, late deliveries suffer 62.42% DSAT (6.73× the On-Time baseline), putting R$619.0K of delivered GMV directly into 1–2★ territory.',
     defense:
       'Because satisfaction snaps right at Day +1, rescuing even short 1–3 day misses on high-volume corridors protects far more trust than chasing rare 30-day outliers.',
     chartIds: ['c1'],
@@ -193,7 +193,7 @@ const HYPOTHESES = [
     id: 'h2',
     tab: 'H2: Blame & Hidden Tax',
     kicker: 'PLOT TWIST 02 · 4-WAY BLAME SPLIT, CARRIER SHOCK & HIDDEN SELLER TAX',
-    headline: 'Carriers cause 77.6% of late orders — but padded ETAs hide 4,110 angry seller delays',
+    headline: 'Carriers cause 77.6% of late orders, yet padded ETAs hide 4,110 angry seller delays',
     pills: [
       { label: 'Carrier-Only: 77.64% (5,073)', hl: true },
       { label: 'Seller-Only: 12.63% (825) · Both: 9.72% (635)', hl: false },
@@ -201,7 +201,7 @@ const HYPOTHESES = [
       { label: 'Hidden Seller Tax: +5.58 pp DSAT', hl: true },
     ],
     body:
-      'Splitting all 6,534 late orders by seller handoff vs. transit allowance pointed straight at linehaul: Carrier-Only caused 77.64% (5,073), Seller-Only 12.63% (825), and Both Delayed 9.72% (635). The Feb–Mar 2018 logistics shock alone hit 18.96% peak late rate—driving 34.51% of all full-month late orders on just 14.09% of volume (87.18% Carrier-Only). Then came the twist: Olist pads delivery estimates by a median -12 days, which hides 4,110 late seller dispatches that still arrived On-Time—yet those buyers STILL leave 14.59% DSAT vs. 9.01% clean On-Time (+5.58 pp) after staring at days of dead tracking.',
+      'Splitting all 6,534 late orders by seller handoff vs. transit allowance pointed straight at linehaul: Carrier-Only caused 77.64% (5,073), Seller-Only 12.63% (825), and Both Delayed 9.72% (635). The Feb–Mar 2018 logistics shock alone hit 18.96% peak late rate, driving 34.51% of all full-month late orders on just 14.09% of volume (87.18% Carrier-Only). Then came the twist: Olist pads delivery estimates by a median -12 days, which hides 4,110 late seller dispatches that still arrived On-Time, yet those buyers STILL leave 14.59% DSAT vs. 9.01% clean On-Time (+5.58 pp) after staring at days of dead tracking.',
     defense:
       'Ignoring On-Time orders with late seller handoffs misses a massive, silent pool of preventable 1–2★ reviews sitting right under Olist’s padded ETAs.',
     chartIds: ['c2'],
@@ -210,7 +210,7 @@ const HYPOTHESES = [
     id: 'h3',
     tab: 'H3: SP → RJ Lane',
     kicker: 'PLOT TWIST 03 · ONE LANE BREAKING THE MAP (70 LANES ≥100 ORDERS)',
-    headline: 'Interstate shipping is 1.78× riskier — and SP → RJ alone drives 17.63% of all late orders',
+    headline: 'Interstate shipping is 1.78× riskier, and SP → RJ alone drives 17.63% of all late orders',
     pills: [
       { label: 'Interstate Late: 8.05% vs 4.51% (1.78×)', hl: true },
       { label: 'SP → RJ: 1,152 Late (17.63% of Olist)', hl: true },
@@ -218,16 +218,16 @@ const HYPOTHESES = [
       { label: 'SP → RJ Risk: R$240.8K GMV', hl: false },
     ],
     body:
-      'Interstate orders make up 64.04% of Olist’s volume, take nearly twice as long (median 12.75d vs. 6.54d intrastate), and generate 76.08% of all late deliveries. Narrowing to the 70 qualifying lanes with ≥100 orders (covering 94.6% of volume) revealed extreme concentration: one single corridor—São Paulo to Rio de Janeiro (SP → RJ)—accounts for 17.63% of every late order on the entire marketplace (1,152 late, 14.13% late rate, 20.14% DSAT, 84.6% Carrier-Only, R$240.8K GMV at risk).',
+      'Interstate orders make up 64.04% of Olist’s volume, take nearly twice as long (median 12.75d vs. 6.54d intrastate), and generate 76.08% of all late deliveries. Narrowing to the 70 qualifying lanes with ≥100 orders (covering 94.6% of volume) revealed extreme concentration: one single corridor, São Paulo to Rio de Janeiro (SP → RJ), accounts for 17.63% of every late order on the entire marketplace (1,152 late, 14.13% late rate, 20.14% DSAT, 84.6% Carrier-Only, R$240.8K GMV at risk).',
     defense:
-      'Instead of renegotiating logistics across 410 routes, adding alternate 3PL capacity on just the Top 10 interstate lanes—anchored by SP → RJ and SP → BA—captures the bulk of carrier leakage.',
+      'Instead of renegotiating logistics across 410 routes, adding alternate 3PL capacity on just the Top 10 interstate lanes (anchored by SP → RJ and SP → BA) captures the bulk of carrier leakage.',
     chartIds: ['c3'],
   },
   {
     id: 'h4',
     tab: 'H4: Freight Paradox',
     kicker: 'PLOT TWIST 04 · SIMPSON’S PARADOX INSIDE ON-TIME FREIGHT (n = 89,443)',
-    headline: 'Unstratified freight looked harmless — controlling by price tier exposed a ~3× DSAT jump',
+    headline: 'Unstratified freight looked harmless; controlling by price tier exposed a ~3× DSAT jump',
     pills: [
       { label: 'Strict On-Time Control: n = 89,443', hl: false },
       { label: 'Mid-Ticket R$50–150: 7.82% → 22.30% (~3×)', hl: true },
@@ -235,7 +235,7 @@ const HYPOTHESES = [
       { label: 'Simpson’s Paradox Resolved', hl: false },
     ],
     body:
-      'To test whether steep shipping fees anger buyers even when delivery is On-Time, I filtered strictly to On-Time orders. At first, the aggregate curve looked weirdly flat—even dipping in the 50–100% freight band—because cheap <R$50 items (which carry lower baseline DSAT) flooded that bucket. Once I stratified by Item Price Tier, Simpson’s Paradox vanished: On-Time DSAT climbed strictly monotonically in every single tier. On mid-ticket orders (R$50–150), DSAT jumped nearly 3× (7.82% → 22.30%) when freight crossed 100%, and >R$150 orders hit 21.65% DSAT at 50–100% freight.',
+      'To test whether steep shipping fees anger buyers even when delivery is On-Time, I filtered strictly to On-Time orders. At first, the aggregate curve looked weirdly flat (even dipping in the 50–100% freight band) because cheap <R$50 items (which carry lower baseline DSAT) flooded that bucket. Once I stratified by Item Price Tier, Simpson’s Paradox vanished: On-Time DSAT climbed strictly monotonically in every single tier. On mid-ticket orders (R$50–150), DSAT jumped nearly 3× (7.82% → 22.30%) when freight crossed 100%, and >R$150 orders hit 21.65% DSAT at 50–100% freight.',
     defense:
       'A naive marketplace-wide freight cap would waste subsidy on R$15 trinkets. Targeting only Clean On-Time orders with freight >50% AND item price ≥R$50 isolates real price-shock friction.',
     chartIds: ['c4'],
@@ -252,9 +252,9 @@ const HYPOTHESES = [
       { label: 'Warm One-Time ≤90d: 11,603 (R$1.62M)', hl: false },
     ],
     body:
-      'Bad supply is heavily concentrated: 13.40% of sellers (398) drive 80% of late orders, and just 135 Chronic Bad Sellers (≥20 delivered orders & ≥15% late OR ≥20% DSAT = 4.55% of active) generate 18.07% of late orders (1,181) and 20.37% of all 1–2★ reviews (2,500, R$366.4K at risk). Worst high-volume categories: office_furniture (21.95% DSAT), unknown_category (17.44%), and bed_bath_table (16.03%). On retention, excluding 6,209 <30d Aug-2018 buyers (n = 88,781, ≤2018-07-31) yields 3.21% mature repeat, 1.88× LTV (R$254.82 vs. R$135.87), and a 29.0-day median to 2nd order. On fixed 90-day mature cohorts (≤2018-05-31, n = 74,807), Late & 1–2★ cuts 90-day repeat by -25.7% (2.296% → 1.706%—whereas On-Time & 1–2★ sits at 2.698%, reflecting replacement reorders). Rule-based RFM flags 11,603 Warm One-Time (≤90d) buyers (R$1.62M) as the cleanest CRM pool.',
+      'Bad supply is heavily concentrated: 13.40% of sellers (398) drive 80% of late orders, and just 135 Chronic Bad Sellers (≥20 delivered orders & ≥15% late OR ≥20% DSAT = 4.55% of active) generate 18.07% of late orders (1,181) and 20.37% of all 1–2★ reviews (2,500, R$366.4K at risk). Worst high-volume categories: office_furniture (21.95% DSAT), unknown_category (17.44%), and bed_bath_table (16.03%). On retention, excluding 6,209 <30d Aug-2018 buyers (n = 88,781, ≤2018-07-31) yields 3.21% mature repeat, 1.88× LTV (R$254.82 vs. R$135.87), and a 29.0-day median to 2nd order. On fixed 90-day mature cohorts (≤2018-05-31, n = 74,807), Late & 1–2★ cuts 90-day repeat by -25.7% (2.296% → 1.706%, whereas On-Time & 1–2★ sits at 2.698%, reflecting replacement reorders). Rule-based RFM flags 11,603 Warm One-Time (≤90d) buyers (R$1.62M) as the cleanest CRM pool.',
     defense:
-      'Catching the On-Time & 1–2★ replacement-reorder bump (2.698%) and right-censoring bias kept me from drawing a sloppy causal claim—and proved SLA fixes must pair with CRM reactivation.',
+      'Catching the On-Time & 1–2★ replacement-reorder bump (2.698%) and right-censoring bias kept me from drawing a sloppy causal claim, and proved SLA fixes must pair with CRM reactivation.',
     chartIds: ['c5', 'c6'],
   },
 ];
@@ -314,7 +314,7 @@ const EXPERIMENTS = [
     title: 'Seller-Level Stratified 50/50 RCT',
     duration: '4 Weeks · Stratified by Order-Volume Tier & Seller State (incl. 135 Watchlist)',
     whyUnit:
-      'Randomizing at the order level leaks immediately—once a seller gets T-24h breach alerts or ranking penalties, their warehouse workflow shifts across ALL their orders. Stratifying by seller volume tier and state keeps treatment and control clean.',
+      'Randomizing at the order level leaks immediately: once a seller gets T-24h breach alerts or ranking penalties, their warehouse workflow shifts across ALL their orders. Stratifying by seller volume tier and state keeps treatment and control clean.',
     mechanics:
       'Automated T-24h dispatch breach alerts, tiered Buy-Box ranking demotion for repeat handoff misses, and structured remediation plans for the 135 Chronic Bad Sellers watchlist.',
     tradeoff:
@@ -334,7 +334,7 @@ const EXPERIMENTS = [
     title: 'Lane-Level Difference-in-Differences (DiD) Pilot',
     duration: '6 Weeks · Treatment: SP → RJ & SP → BA vs. Matched Control: SP → ES & SP → CE',
     whyUnit:
-      'You cannot run a naive 50/50 buyer A/B test on an interstate highway like SP → RJ—treatment and control parcels share the same origin hubs and linehaul trucks, creating hub spillover that violates SUTVA. Matched SP-origin control lanes isolate true 3PL lift.',
+      'You cannot run a naive 50/50 buyer A/B test on an interstate highway like SP → RJ; treatment and control parcels share the same origin hubs and linehaul trucks, creating hub spillover that violates SUTVA. Matched SP-origin control lanes isolate true 3PL lift.',
     mechanics:
       'Shift overflow volume on SP → RJ and SP → BA (64.7% of Pool 1 alone) off single-carrier dependency onto alternate regional 3PLs, paired with dynamic ETA buffers during congestion spikes.',
     tradeoff:
@@ -354,7 +354,7 @@ const EXPERIMENTS = [
     title: 'Buyer-Level 50/50 Search & Checkout A/B Test',
     duration: '4 Weeks · Eligible Sessions Hitting Freight/Price > 50% on ≥R$50 Items',
     whyUnit:
-      'Unlike carrier hubs or seller warehouses, search re-ranking and checkout cart-bundling nudges run cleanly inside the buyer’s session—making a standard 50/50 buyer-level split interference-free.',
+      'Unlike carrier hubs or seller warehouses, search re-ranking and checkout cart-bundling nudges run cleanly inside the buyer’s session, making a standard 50/50 buyer-level split interference-free.',
     mechanics:
       'Boost local / same-state sellers in search ranking and trigger lightweight bundle nudges whenever freight exceeds 50% of item price on ≥R$50 tickets.',
     tradeoff:
@@ -631,7 +631,7 @@ export default function OlistCaseStudy() {
             }`}
           >
             {/* ===============================================================
-                TAB 01 — ACT 1: PROBLEM & DATA HYGIENE
+                TAB 01 · ACT 1: PROBLEM & DATA HYGIENE
                 =============================================================== */}
             {activeTabIdx === 0 && (
               <>
@@ -687,10 +687,10 @@ export default function OlistCaseStudy() {
 
                 <p className="dossier-body">
                   Before pulling a single chart, I modeled all 9 raw relational CSVs into a
-                  governed <strong>MySQL 8.0 Star Schema</strong>—<code>orders_mart</code> (99,441
+                  governed <strong>MySQL 8.0 Star Schema</strong> (<code>orders_mart</code> (99,441
                   rows), <code>order_items_mart</code> (112,650 rows), <code>dim_customers</code>{' '}
                   (96,096 buyers), <code>dim_sellers</code> (3,095 sellers), and{' '}
-                  <code>dim_geolocation</code> (19,015 zips)—passing{' '}
+                  <code>dim_geolocation</code> (19,015 zips)), passing{' '}
                   <span className="dossier-hl">25/25 automated QA assertions</span> with{' '}
                   <strong>$0.00 GMV variance</strong>.
                 </p>
@@ -731,10 +731,10 @@ export default function OlistCaseStudy() {
 
                 <div className="olist-footnote-strip">
                   <span>
-                    <strong>Quiet Footnote — Separate Pre-Delivery Leakage:</strong> Outside the
+                    <strong>Quiet Footnote · Separate Pre-Delivery Leakage:</strong> Outside the
                     delivered SLA scope, <strong>canceled + unavailable</strong> orders leak an
                     additional <strong>R$154.4K/yr</strong> across the 20 full operating months
-                    (1,182 orders; R$269.7K across 1,234 full-dataset orders)—tracked separately as
+                    (1,182 orders; R$269.7K across 1,234 full-dataset orders), tracked separately as
                     an inventory-sync track.
                   </span>
                 </div>
@@ -823,7 +823,7 @@ export default function OlistCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 02 — ACT 2: ROOT CAUSES (5 PLOT TWISTS + LIGHTBOX)
+                TAB 02 · ACT 2: ROOT CAUSES (5 PLOT TWISTS + LIGHTBOX)
                 =============================================================== */}
             {activeTabIdx === 1 && (
               <>
@@ -833,7 +833,7 @@ export default function OlistCaseStudy() {
 
                 <p className="dossier-body">
                   Once the Star Schema stopped lying, I tested six operational hypotheses in Python
-                  directly on the verified marts—and ran into five genuinely surprising plot twists
+                  directly on the verified marts, and ran into five genuinely surprising plot twists
                   along the way. Click through each hypothesis below, or toggle{' '}
                   <strong>view all 7 charts</strong> to scan the full visual evidence board:
                 </p>
@@ -955,7 +955,7 @@ export default function OlistCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 03 — ACT 3: IMPACT SIZING, LIVE SIMULATOR & POWER BI
+                TAB 03 · ACT 3: IMPACT SIZING, LIVE SIMULATOR & POWER BI
                 =============================================================== */}
             {activeTabIdx === 2 && (
               <>
@@ -975,7 +975,7 @@ export default function OlistCaseStudy() {
                     expected Carrier Rerouting to be the #1 dollar lever. Weighting by ticket size
                     flipped the story: seller-delayed orders carry{' '}
                     <span className="dossier-hl">1.5–1.7× higher GMV</span> (R$197–R$224 vs. R$134
-                    on Top-10 carrier lanes)—making{' '}
+                    on Top-10 carrier lanes), making{' '}
                     <strong>Seller Dispatch SLA 60.4% of annualized GMV protected</strong>{' '}
                     (R$42.3K/yr) vs. Carriers at <strong>37.3%</strong> (R$26.1K/yr).
                   </p>
@@ -988,7 +988,7 @@ export default function OlistCaseStudy() {
                   <strong>20 full months</strong> (<code>2017-01..2018-08</code>, annualized ×
                   12/20). Equally important: I refused to inflate repeat revenue. On a durable-goods
                   marketplace with 3.2% baseline repeat, honest 90-day cohort math yields{' '}
-                  <strong>R$252/yr</strong> in incremental retained repeat GMV—kept{' '}
+                  <strong>R$252/yr</strong> in incremental retained repeat GMV, kept{' '}
                   <span className="dossier-hl">strictly separate from Line A</span> and{' '}
                   <strong>never summed together</strong>.
                 </p>
@@ -1152,7 +1152,7 @@ export default function OlistCaseStudy() {
                   {/* Live Lever Share Breakdown Bars */}
                   <div className="olist-bars-box">
                     <div className="dossier-card-kicker" style={{ marginBottom: 10 }}>
-                      Line A GMV Protected — Live Lever Breakdown
+                      Line A GMV Protected · Live Lever Breakdown
                     </div>
                     <div className="olist-bar-row">
                       <span>P1 · Seller Dispatch SLA (L2)</span>
@@ -1257,7 +1257,7 @@ export default function OlistCaseStudy() {
                         <strong>76 DAX measures</strong> powering Page 1 (Executive Leakage &amp;
                         SLA Cliff), Page 2 (Route 2×2, 135 Chronic Sellers &amp; Freight Friction),
                         and Page 3 (Live 3-Slider What-If Simulator using native{' '}
-                        <code>TREATAS</code>—matching Excel cent-for-cent).
+                        <code>TREATAS</code>, matching Excel cent-for-cent).
                       </p>
                     </div>
                   </div>
@@ -1273,7 +1273,7 @@ export default function OlistCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 04 — ACT 4: ACTION PLAN, EXPERIMENTS & GUARDRAILS
+                TAB 04 · ACT 4: ACTION PLAN, EXPERIMENTS & GUARDRAILS
                 =============================================================== */}
             {activeTabIdx === 3 && (
               <>
@@ -1288,7 +1288,7 @@ export default function OlistCaseStudy() {
                     ACT 04 · MARKETPLACE TRADE-OFFS &amp; EXPERIMENT UNIT MATCHING
                   </div>
                   <p className="dossier-thesis-text">
-                    Diagnosis is only half the job—shipping ops changes inside a live two-sided
+                    Diagnosis is only half the job; shipping ops changes inside a live two-sided
                     marketplace can easily backfire. You can&apos;t run a naive 50/50 buyer A/B test
                     on an interstate highway like <strong>SP → RJ</strong> without hub spillover,
                     and you can&apos;t squeeze sellers on dispatch SLA without watching cancellations
@@ -1395,7 +1395,7 @@ export default function OlistCaseStudy() {
                 </h3>
 
                 <p className="dossier-body">
-                  Every lever gets an experiment unit matched to its true interference boundary—and
+                  Every lever gets an experiment unit matched to its true interference boundary, and
                   pre-registered 7-day stop-loss guardrails so we abort before hurting supply or
                   conversion. Switch between P1, P2, and P3 below:
                 </p>

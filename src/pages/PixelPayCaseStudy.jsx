@@ -34,7 +34,7 @@ const MERCHANTS = [
       '“Even when it worked, the settlement took three days. My cash flow... I need money fast.”',
     jtbd: 'When a customer wants to pay digitally at my shop, I want the transaction to complete instantly, so I can look competent and not lose the sale to cash.',
     implication:
-      'Speed and reliability at the counter protect merchant reputation—and slow settlement directly threatens daily inventory cash flow.',
+      'Speed and reliability at the counter protect merchant reputation, and slow settlement directly threatens daily inventory cash flow.',
   },
   {
     id: 'rashida',
@@ -96,7 +96,7 @@ const SUMMARY_STATES = [
     ],
     ruleTitle: 'Empty-Day Edge Case',
     ruleText:
-      'Instead of showing a blank screen or a confusing error when a shop is closed, the summary explicitly shows ₹0 with a reassuring empty-state message—building daily habit trust.',
+      'Instead of showing a blank screen or a confusing error when a shop is closed, the summary explicitly shows ₹0 with a reassuring empty-state message, building daily habit trust.',
     techNote: 'Must still generate a valid 0-value record for audit continuity',
   },
   {
@@ -123,7 +123,7 @@ const SUMMARY_STATES = [
     label: 'Offline / Outdated',
     dateLabel: 'Last synced: 14 Aug, 7:05 AM',
     banner:
-      'No internet connection — showing your last saved summary. Totals may be outdated. Tap to retry.',
+      'No internet connection: showing your last saved summary. Totals may be outdated. Tap to retry.',
     gross: '₹14,850',
     txCount: 'Cached snapshot (14 Aug)',
     rows: [
@@ -142,7 +142,7 @@ const CRISIS_STEPS = [
   {
     num: 'STEP 01',
     title: 'Rollback First',
-    subtitle: 'Stop exposure immediately — never wait for full RCA.',
+    subtitle: 'Stop exposure immediately; never wait for full RCA.',
     trigger:
       'Trigger threshold: ≥10 verified incorrect-total reports within 15 minutes, OR affected transaction rate exceeds 0.5%.',
     owner: 'Engineering Lead owns rollback execution · PM coordinates containment.',
@@ -157,7 +157,7 @@ const CRISIS_STEPS = [
     title: 'Diagnose Safely',
     subtitle: 'Find the root cause after user harm is contained.',
     trigger:
-      'Principle: Financial trust is fragile—diagnosing while bad totals stay live compounds damage.',
+      'Principle: Financial trust is fragile; diagnosing while bad totals stay live compounds damage.',
     owner: 'Engineering + QA + PM audit calculation & sync pipelines.',
     actions: [
       'Inspect overnight batch logs, compare recent releases, and isolate affected merchant segments.',
@@ -350,7 +350,7 @@ export default function PixelPayCaseStudy() {
             }`}
           >
             {/* ===============================================================
-                TAB 01 — DISCOVERY & STRATEGY (WEEKS 1–3)
+                TAB 01 · DISCOVERY & STRATEGY (WEEKS 1–3)
                 =============================================================== */}
             {activeTabIdx === 0 && (
               <>
@@ -372,7 +372,7 @@ export default function PixelPayCaseStudy() {
 
                 <p className="dossier-body">
                   In Weeks 1 to 3, I resisted jumping straight into feature ideas. First, I
-                  drew a clear <strong>ownership boundary</strong>—owning the merchant
+                  drew a clear <strong>ownership boundary</strong>, owning the merchant
                   journey strictly up to their <em>first successful payment</em>, separating
                   direct PM ownership from cross-functional influence. Next, I went behind
                   the funnel numbers to hear merchants in their own words and translated
@@ -424,7 +424,7 @@ export default function PixelPayCaseStudy() {
 
                 <p className="dossier-body">
                   Using an open-ended interview prompt (<em>&ldquo;Walk me through the last
-                  time you tried to collect a payment using PixelPay—from setup to when you
+                  time you tried to collect a payment using PixelPay, from setup to when you
                   stopped&rdquo;</em>), I interviewed three small business owners. Click any
                   merchant below to hear what surfaced:
                 </p>
@@ -457,7 +457,7 @@ export default function PixelPayCaseStudy() {
                   <div className="dossier-quote-strip">
                     <div>{activeMerchant.quote}</div>
                     <div className="dossier-quote-meta">
-                      — {activeMerchant.name}, {activeMerchant.role} · {activeMerchant.city}
+                      {activeMerchant.name}, {activeMerchant.role} · {activeMerchant.city}
                     </div>
                   </div>
 
@@ -483,7 +483,7 @@ export default function PixelPayCaseStudy() {
                   <p className="dossier-thesis-text">
                     Merchants weren&apos;t leaving only because of app bugs.{' '}
                     <strong>Delayed settlement &amp; invisible cash flow</strong> forced them
-                    into personal savings—making <em>settlement confidence</em> and clear
+                    into personal savings, making <em>settlement confidence</em> and clear
                     value reporting the real retention unlock.
                   </p>
                 </aside>
@@ -550,7 +550,7 @@ export default function PixelPayCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 02 — PRIORITISE & DEFINE (WEEKS 4–5)
+                TAB 02 · PRIORITISE & DEFINE (WEEKS 4–5)
                 =============================================================== */}
             {activeTabIdx === 1 && (
               <>
@@ -563,8 +563,8 @@ export default function PixelPayCaseStudy() {
                 <p className="dossier-body">
                   In Weeks 4 and 5, strategy met real engineering constraints. I scored six
                   candidate initiatives using RICE, defended SMB focus against a loud
-                  single-client enterprise ask, and translated the winning bet—
-                  <span className="dossier-hl">Day-End Summary</span>—into an
+                  single-client enterprise ask, and translated the winning bet (
+                  <span className="dossier-hl">Day-End Summary</span>) into an
                   edge-case-complete PRD built around our target kirana persona,{' '}
                   <strong>Asha Sharma</strong>.
                 </p>
@@ -654,7 +654,7 @@ export default function PixelPayCaseStudy() {
                         Arjun · Enterprise Stakeholder
                       </div>
                       <p>
-                        &ldquo;We have a ₹40 lakh enterprise deal waiting—can we pause the
+                        &ldquo;We have a ₹40 lakh enterprise deal waiting, can we pause the
                         SMB roadmap and build custom invoicing right now?&rdquo;
                       </p>
                     </div>
@@ -868,7 +868,7 @@ export default function PixelPayCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 03 — CRAFT & VALIDATE (WEEKS 6–7)
+                TAB 03 · CRAFT & VALIDATE (WEEKS 6–7)
                 =============================================================== */}
             {activeTabIdx === 2 && (
               <>
@@ -880,7 +880,7 @@ export default function PixelPayCaseStudy() {
 
                 <p className="dossier-body">
                   In Weeks 6 and 7, I shifted from <em>what</em> we were building to{' '}
-                  <em>how it feels</em> in a bustling kirana shop—and how we would know
+                  <em>how it feels</em> in a bustling kirana shop, and how we would know
                   objectively if it worked. Good payment UX never leaves a merchant
                   guessing; and good experimentation pre-registers success and rollback
                   rules <em>before</em> shipping.
@@ -1012,7 +1012,7 @@ export default function PixelPayCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 04 — SHIP, PROTECT & GROW (WEEKS 8–9)
+                TAB 04 · SHIP, PROTECT & GROW (WEEKS 8–9)
                 =============================================================== */}
             {activeTabIdx === 3 && (
               <>
@@ -1024,15 +1024,15 @@ export default function PixelPayCaseStudy() {
 
                 <p className="dossier-body">
                   In Weeks 8 and 9, the simulator returned a{' '}
-                  <span className="dossier-hl">+6 pp D7 retention lift</span>—greenlighting
+                  <span className="dossier-hl">+6 pp D7 retention lift</span>, greenlighting
                   a five-phase rollout (<em>QA → 5–10% Soft Launch → 100% Rollout →
                   Monitoring → Retro</em>). Then came the ultimate PM stress test: a live
-                  calculation crisis—followed by designing sustainable monetisation with{' '}
+                  calculation crisis, followed by designing sustainable monetisation with{' '}
                   <strong>PixelPay Pro</strong>.
                 </p>
 
                 <h3 className="dossier-section-label">
-                  <span>Week 8: Crisis Playbook — 200 Wrong-Total Reports</span>
+                  <span>Week 8: Crisis Playbook · 200 Wrong-Total Reports</span>
                   <span className="dossier-tag">Simulator Scenario</span>
                 </h3>
 
@@ -1159,7 +1159,7 @@ export default function PixelPayCaseStudy() {
                       <span className="dossier-hl">3.31 : 1</span>
                     </div>
                     <div className="dossier-stat-desc">
-                      Above 3:1 viability benchmark—pending live WTP validation.
+                      Above 3:1 viability benchmark, pending live WTP validation.
                     </div>
                   </div>
                 </div>

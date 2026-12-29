@@ -506,7 +506,7 @@ export default function SlideDeckCaseStudy({ project }) {
                 <div className="sdeck-slide-media">
                   <img
                     src={slide.src}
-                    alt={`${project.title} — Slide ${slide.index}: ${slide.label}`}
+                    alt={`${project.title}: Slide ${slide.index} (${slide.label})`}
                     className="sdeck-slide-img"
                     loading={idx < 2 ? 'eager' : 'lazy'}
                     decoding="async"
@@ -584,7 +584,7 @@ export default function SlideDeckCaseStudy({ project }) {
             >
               <img
                 src={activeLightboxSlide.src}
-                alt={`${project.title} — Slide ${activeLightboxSlide.index}: ${activeLightboxSlide.label}`}
+                alt={`${project.title}: Slide ${activeLightboxSlide.index} (${activeLightboxSlide.label})`}
                 className="sdeck-lightbox-img"
                 style={{
                   transform: isZoomed

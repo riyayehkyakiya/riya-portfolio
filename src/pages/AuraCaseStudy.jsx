@@ -32,7 +32,7 @@ const PERSONAS = [
     role: 'Students & knowledge workers',
     age: 'Age 22–35',
     prompt: '“Exhausted, two deadlines left, and every vocal playlist breaks my concentration.”',
-    pain: 'Needs cognitive regulation — sudden vocals or tempo spikes derail deep work.',
+    pain: 'Needs cognitive regulation: sudden vocals or tempo spikes derail deep work.',
     normalNarration:
       'Aura built a 40-min cognitive lock-in arc: holding space with low-distraction warmth before removing vocals entirely for deep focus.',
     recalNarration:
@@ -49,7 +49,7 @@ const PERSONAS = [
     name: 'Emotional Listeners',
     role: 'Expressive listeners',
     age: 'Age 18–30',
-    prompt: '“Late-night calm — I don’t want upbeat pop yet, I want songs that actually get how tonight feels.”',
+    prompt: '“Late-night calm: I don’t want upbeat pop yet, I want songs that actually get how tonight feels.”',
     pain: 'Processes feelings through music; needs lyrical resonance and familiar emotional anchors.',
     normalNarration:
       'Aura started with familiar lyrical anchors that validate the mood before gently brightening acoustic warmth over 4 phases.',
@@ -67,7 +67,7 @@ const PERSONAS = [
     name: 'Recovery Users',
     role: 'Burnout, stress & anxiety',
     age: 'Age 25–40',
-    prompt: '“It’s 11pm after a brutal week — I need to decompress, not hunt through 20 playlists.”',
+    prompt: '“It’s 11pm after a brutal week, I need to decompress, not hunt through 20 playlists.”',
     pain: 'High cognitive & emotional exhaustion; needs gradual decompression, not a static playlist.',
     normalNarration:
       'Midnight Recovery Session (40 min · 4 phases): meets high stress with structured rhythm, then steps down energy toward near-rest.',
@@ -92,26 +92,26 @@ const AI_LAYERS = [
   {
     num: '02',
     name: 'Composition',
-    happens: 'A complete 4-phase emotional session arc is composed before playback begins while the user sees a calm breathing orb—never feeling raw wait time.',
+    happens: 'A complete 4-phase emotional session arc is composed before playback begins while the user sees a calm breathing orb, never feeling raw wait time.',
     aiRole: 'Gen-AI selects the 4-phase progression, track types, BPM curve, and exact lyrical density per phase (deciding when lyrics help vs. hurt).',
   },
   {
     num: '03',
     name: 'Runtime',
-    happens: 'Music plays seamlessly like native Spotify—zero pop-ups, zero surveys, zero sliders demanding attention while the user is working or resting.',
+    happens: 'Music plays seamlessly like native Spotify: zero pop-ups, zero surveys, zero sliders demanding attention while the user is working or resting.',
     aiRole: 'AI agent passively observes signals Spotify already collects: skip timing, dwell duration, repeat behaviour, and early exits (no mic or biometrics).',
   },
   {
     num: '04',
     name: 'Recalibration',
     happens: 'If the user’s state shifts mid-session or tracks miss the mark, the remaining phases adjust silently and narrate the change in one plain sentence.',
-    aiRole: 'Agent reasons over behavioral drift within 2 minutes and re-sequences remaining phases—understanding without turning the UI into a data dashboard.',
+    aiRole: 'Agent reasons over behavioral drift within 2 minutes and re-sequences remaining phases, understanding without turning the UI into a data dashboard.',
   },
   {
     num: '05',
     name: 'Reflection',
     happens: 'The session wraps with a quiet reflection card (e.g., Focus Time 42m · Effectiveness 87% · 3 Adaptations) and a 1-tap check-in ("Calmer / Focused / Reset").',
-    aiRole: 'Generates a grounded summary from actual session behavior and writes to Emotional Session History—compounding accuracy for every future session.',
+    aiRole: 'Generates a grounded summary from actual session behavior and writes to Emotional Session History, compounding accuracy for every future session.',
   },
 ];
 
@@ -137,7 +137,7 @@ const RISKS = [
     label: 'Latency',
     risk: 'Live LLM inference slows session start and breaks Spotify’s instant-playback expectation.',
     mitigation:
-      'Session composition happens once before playback behind a calm visual orb animation—users feel an intentional breath rather than a loading spinner.',
+      'Session composition happens once before playback behind a calm visual orb animation, so users feel an intentional breath rather than a loading spinner.',
     principle: 'Mask inference latency with intentional ritual UX.',
   },
   {
@@ -145,7 +145,7 @@ const RISKS = [
     label: 'User Trust',
     risk: 'If the AI shifts music mid-session without explanation, users feel confused or out of control.',
     mitigation:
-      'Every AI recalibration is narrated in one plain, human sentence—giving effortless clarity without overwhelming listeners with charts or a data dashboard.',
+      'Every AI recalibration is narrated in one plain, human sentence, giving effortless clarity without overwhelming listeners with charts or a data dashboard.',
     principle: 'Explainability in one sentence, never a dashboard.',
   },
   {
@@ -161,7 +161,7 @@ const RISKS = [
     label: 'Adoption',
     risk: 'Users don’t immediately understand how Aura differs from static mood playlists or AI DJ.',
     mitigation:
-      'Aura lives right on the Spotify Home screen with a 1-tap "How do you want to feel?" card and preset chips—so the product teaches itself through immediate use.',
+      'Aura lives right on the Spotify Home screen with a 1-tap "How do you want to feel?" card and preset chips, so the product teaches itself through immediate use.',
     principle: 'Zero-friction home entry beats educational onboarding tours.',
   },
 ];
@@ -345,7 +345,7 @@ export default function AuraCaseStudy() {
             }`}
           >
             {/* ===============================================================
-                TAB 01 — PROBLEM & WHY GEN-AI NOW
+                TAB 01 · PROBLEM & WHY GEN-AI NOW
                 =============================================================== */}
             {activeTabIdx === 0 && (
               <>
@@ -367,10 +367,10 @@ export default function AuraCaseStudy() {
 
                 <p className="dossier-body">
                   Music affects cognition and emotion differently depending on mental
-                  state—lyrics comfort in some moments and actively shatter focus in others.
+                  state: lyrics comfort in some moments and actively shatter focus in others.
                   Yet Spotify treats every listening session identically. When users feel
                   burnt out, anxious, or stuck trying to focus, they are forced to manually
-                  hunt through static playlists—or leave Spotify altogether for Calm or
+                  hunt through static playlists, or leave Spotify altogether for Calm or
                   Endel.
                 </p>
 
@@ -382,7 +382,7 @@ export default function AuraCaseStudy() {
                     </div>
                     <div className="dossier-stat-val">640M+</div>
                     <div className="dossier-stat-desc">
-                      Users worldwide—functional growth plateaued; needs a new emotional
+                      Users worldwide; functional growth plateaued; needs a new emotional
                       value proposition.
                     </div>
                   </div>
@@ -483,7 +483,7 @@ export default function AuraCaseStudy() {
                     <h4 className="dossier-card-title">Understands right now</h4>
                     <p>
                       Understands that <em>right now, at 11pm, after a brutal day</em>, you
-                      need music that first holds space for how you feel—and only then
+                      need music that first holds space for how you feel, and only then
                       gradually lifts you.
                     </p>
                   </div>
@@ -521,7 +521,7 @@ export default function AuraCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 02 — USERS & THE 4-PHASE AURA FLOW
+                TAB 02 · USERS & THE 4-PHASE AURA FLOW
                 =============================================================== */}
             {activeTabIdx === 1 && (
               <>
@@ -535,7 +535,7 @@ export default function AuraCaseStudy() {
                   Aura is designed around three listening mindsets where static playlists
                   break down. Select any persona below to inspect how Aura composes a{' '}
                   <span className="dossier-hl">4-phase emotional arc</span> with deliberate
-                  lyrical density—then hit <strong>simulate 2 skips</strong> to watch it
+                  lyrical density, then hit <strong>simulate 2 skips</strong> to watch it
                   recalibrate silently mid-session:
                 </p>
 
@@ -567,7 +567,7 @@ export default function AuraCaseStudy() {
                   <div className="dossier-quote-strip">
                     <div>{activePersona.prompt}</div>
                     <div className="dossier-quote-meta">
-                      — {activePersona.name} · Core pain: {activePersona.pain}
+                      {activePersona.name} · Core pain: {activePersona.pain}
                     </div>
                   </div>
 
@@ -637,7 +637,7 @@ export default function AuraCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 03 — 5-LAYER SYSTEM & BUSINESS IMPACT
+                TAB 03 · 5-LAYER SYSTEM & BUSINESS IMPACT
                 =============================================================== */}
             {activeTabIdx === 2 && (
               <>
@@ -712,7 +712,7 @@ export default function AuraCaseStudy() {
                     <div className="dossier-card-kicker">02 · Zero Friction</div>
                     <h4 className="dossier-card-title">No Biometrics Needed</h4>
                     <p>
-                      Uses skip, dwell, and exit signals Spotify already collects—zero mic,
+                      Uses skip, dwell, and exit signals Spotify already collects, with zero mic,
                       wearables, or invasive permissions.
                     </p>
                   </div>
@@ -742,7 +742,7 @@ export default function AuraCaseStudy() {
                     </div>
                     <div className="dossier-impact-copy">
                       Free-to-Premium conversion plateaued at <strong>~35%</strong> on a
-                      purely functional pitch. Aura adds an emotional value proposition—and{' '}
+                      purely functional pitch. Aura adds an emotional value proposition, and{' '}
                       <span className="dossier-hl">
                         every 1% lift ≈ 3.8M subscribers ≈ $500M ARR
                       </span>{' '}
@@ -775,7 +775,7 @@ export default function AuraCaseStudy() {
                     </div>
                     <div className="dossier-impact-copy">
                       Converts passive background play into <strong>intentional listening
-                      sessions</strong>—driving longer duration, lower skip rates, and
+                      sessions</strong>, driving longer duration, lower skip rates, and
                       richer behavioral signals.
                     </div>
                   </div>
@@ -784,7 +784,7 @@ export default function AuraCaseStudy() {
             )}
 
             {/* ===============================================================
-                TAB 04 — AI RISKS & LIVE PROTOTYPE
+                TAB 04 · AI RISKS & LIVE PROTOTYPE
                 =============================================================== */}
             {activeTabIdx === 3 && (
               <>
@@ -930,7 +930,7 @@ export default function AuraCaseStudy() {
                           lineHeight: 1.5,
                         }}
                       >
-                        Describe your state — Aura shapes a 4-phase session that adapts as
+                        Describe your state, and Aura shapes a 4-phase session that adapts as
                         you listen.
                       </div>
                       <div className="dossier-proto-chips">

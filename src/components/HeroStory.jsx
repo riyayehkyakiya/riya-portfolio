@@ -1620,7 +1620,7 @@ export default function HeroStory({ footerRef }) {
       aria-label="Interactive pixel hero story"
     >
       <h1 className="sr-only">
-        RIYA NIGAM — Where product rigor meets a designer&rsquo;s eye. Hi, I&rsquo;m Riya.
+        RIYA NIGAM: Where product rigor meets a designer&rsquo;s eye. Hi, I&rsquo;m Riya.
       </h1>
 
       <div className="rd-hero-sticky" id="heroSticky" ref={stickyRef}>
