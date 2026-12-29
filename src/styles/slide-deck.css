@@ -31,16 +31,19 @@
   margin-bottom: 14px;
 }
 
+.viki-raw-link.sdeck-back-link,
 .sdeck-back-link,
 .sdeck-back-link:hover,
 .sdeck-back-link:focus-visible,
 .sdeck-back-link .viki-raw-text {
-  color: var(--rd-accent, #c85a3a) !important;
+  color: var(--rd-ink, #141413) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
   text-shadow: 0 0 10px rgba(253, 251, 247, 0.6);
 }
 
 .sdeck-back-link::after {
-  background: var(--rd-accent, #c85a3a) !important;
+  background: var(--rd-ink, #141413) !important;
 }
 
 .sdeck-read-time {
@@ -48,7 +51,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #524f49;
+  color: var(--rd-ink, #141413);
   text-shadow: 0 0 10px rgba(253, 251, 247, 0.65);
 }
 
@@ -60,6 +63,7 @@
   gap: 8px;
   font-family: var(--font-code, 'Space Mono', monospace);
   font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -71,11 +75,13 @@
 }
 
 .sdeck-eyebrow-sep {
-  color: rgba(20, 20, 19, 0.28);
+  color: rgba(20, 20, 19, 0.42);
+  font-weight: 700;
 }
 
 .sdeck-eyebrow-topic {
-  color: #524f49;
+  color: #2b2926;
+  font-weight: 700;
   text-shadow: 0 0 10px rgba(253, 251, 247, 0.65);
 }
 
@@ -151,17 +157,17 @@
   max-width: 70ch;
 }
 
-/* ── Minimal Right-Edge Vertical Progress Rail (inside pinned stage) ───── */
+/* ── Minimal Right-Edge Pixel Progress Rail (inside pinned stage) ──────── */
 .sdeck-rail {
   position: absolute;
-  right: clamp(14px, 2vw, 28px);
+  right: clamp(16px, 2.2vw, 30px);
   top: 50%;
   transform: translateY(-50%);
   z-index: 35;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -170,25 +176,26 @@
 
 .sdeck-rail-tick {
   position: relative;
-  width: 2px;
-  height: 12px;
+  width: 4px;
+  height: 4px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: rgba(20, 20, 19, 0.32);
+  border-radius: 0;
+  background: rgba(20, 20, 19, 0.24);
   cursor: pointer;
-  transition: background-color 200ms ease, height 220ms ease, transform 200ms ease;
+  transition: background-color 180ms ease, width 180ms ease, height 180ms ease, transform 180ms ease;
 }
 
-/* Generous invisible hit area for razor-thin vertical ticks */
+/* Generous invisible hit area for minimal pixel squares */
 .sdeck-rail-tick::before {
   content: '';
   position: absolute;
-  inset: -4px -10px;
+  inset: -6px -12px;
 }
 
 .sdeck-rail-tick:hover {
-  background: rgba(20, 20, 19, 0.52);
+  background: rgba(20, 20, 19, 0.68);
+  transform: scale(1.35);
 }
 
 .sdeck-rail-tick::after {
@@ -198,7 +205,7 @@
   top: 50%;
   transform: translateY(-50%) translateX(4px);
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--rd-ink, #141413);
   color: var(--rd-bg, #fdfbf7);
   font-family: var(--font-code, 'Space Mono', monospace);
@@ -218,8 +225,10 @@
 }
 
 .sdeck-rail-tick.is-active {
-  height: 22px;
+  width: 6px;
+  height: 6px;
   background: var(--rd-accent, #c85a3a);
+  transform: none;
 }
 
 /* ── 3D Reverse-Stacked Peel-Away Scroll Track & Stage ─────────────────── */
@@ -466,7 +475,7 @@
   max-width: 1140px;
   width: 88vw;
   margin: 0 auto;
-  padding: 56px 0 48px;
+  padding: 40px 0 8px;
 }
 
 .sdeck-closing-nav {
@@ -475,8 +484,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(20, 20, 19, 0.11);
+  padding: 0 0 28px;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.12);
 }
 
 /* ── Mobile Fallback (Clean Vertical Stack) ────────────────────────────── */

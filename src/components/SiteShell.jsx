@@ -155,6 +155,16 @@ export default function SiteShell({ children }) {
     const finePointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const CTA_SELECTOR =
       '.viki-raw-link, [data-cta-cursor], a[href], button:not(:disabled):not([data-no-cta-cursor]), [role="button"]:not([data-no-cta-cursor])';
+    const lastPos = { x: -999, y: -999 };
+
+    const resolveCta = (el) => {
+      if (!el || typeof el.closest !== 'function') return null;
+      const noCta = el.closest('[data-no-cta-cursor]');
+      const cta = el.closest(CTA_SELECTOR);
+      if (!cta) return null;
+      if (noCta && (noCta === cta || cta.contains(noCta))) return null;
+      return cta;
+    };
 
     const deactivate = () => {
       activeCursorLinkRef.current = null;
@@ -166,8 +176,10 @@ export default function SiteShell({ children }) {
         deactivate();
         return;
       }
-      const cta = e.target?.closest?.(CTA_SELECTOR);
-      if (cta && !cta.hasAttribute('data-no-cta-cursor')) {
+      lastPos.x = e.clientX;
+      lastPos.y = e.clientY;
+      const cta = resolveCta(e.target);
+      if (cta) {
         if (activeCursorLinkRef.current !== cta) {
           activeCursorLinkRef.current = cta;
           cursorEl.classList.add('is-active');
@@ -178,13 +190,31 @@ export default function SiteShell({ children }) {
       }
     };
 
+    const syncUnderPointer = () => {
+      if (!activeCursorLinkRef.current) return;
+      if (lastPos.x < 0 || lastPos.y < 0) {
+        deactivate();
+        return;
+      }
+      const el = document.elementFromPoint(lastPos.x, lastPos.y);
+      if (!resolveCta(el)) {
+        deactivate();
+      }
+    };
+
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', deactivate);
     document.addEventListener('mouseleave', deactivate);
+    window.addEventListener('scroll', syncUnderPointer, { passive: true });
+    window.addEventListener('wheel', syncUnderPointer, { passive: true });
+    window.addEventListener('blur', deactivate);
     return () => {
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', deactivate);
       document.removeEventListener('mouseleave', deactivate);
+      window.removeEventListener('scroll', syncUnderPointer);
+      window.removeEventListener('wheel', syncUnderPointer);
+      window.removeEventListener('blur', deactivate);
     };
   }, []);
 

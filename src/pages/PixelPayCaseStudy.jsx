@@ -325,6 +325,7 @@ export default function PixelPayCaseStudy() {
           {activeTabIdx > 0 && (
             <button
               type="button"
+              data-no-cta-cursor=""
               className="dossier-edge-zone dossier-edge-zone--left"
               aria-label={`Previous chapter: ${TABS[activeTabIdx - 1].label}`}
               title={`← Previous: ${TABS[activeTabIdx - 1].num} ${TABS[activeTabIdx - 1].label}`}
@@ -334,6 +335,7 @@ export default function PixelPayCaseStudy() {
           {activeTabIdx < TABS.length - 1 && (
             <button
               type="button"
+              data-no-cta-cursor=""
               className="dossier-edge-zone dossier-edge-zone--right"
               aria-label={`Next chapter: ${TABS[activeTabIdx + 1].label}`}
               title={`Next: ${TABS[activeTabIdx + 1].num} ${TABS[activeTabIdx + 1].label} →`}

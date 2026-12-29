@@ -371,7 +371,7 @@ export const portfolioData = {
       pmFocus: 'Retention & Habit Loops',
       deckHeadline: 'Splitwise: Solving Post-Settlement Retention',
       deckSubtitle:
-        'An 8-slide product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger—and how habitual tracking + seamless closure rebuilds D30 retention.',
+        'A product teardown diagnosing why young adults in shared urban housing churn after settling a trip or month-end ledger—complete with product solutions, wireframes, and a roadmap to rebuild D30 retention.',
       liveDemo: {
         url: 'https://www.figma.com/proto/MJqMmLIfXsopkKKK4nV3do/splitwise?page-id=0%3A1&node-id=39-15388&p=f&viewport=-687%2C-29%2C0.07&t=aXXqvolSK5Til2wy-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=39%3A15050',
         ctaLabel: 'VIEW PROTOTYPE ↗',
@@ -379,15 +379,15 @@ export const portfolioData = {
       metadata: [
         { label: 'ROLE', value: 'Product Manager' },
         { label: 'FOCUS', value: 'Retention · Habit Loops · India Market' },
-        { label: 'DELIVERABLE', value: '8-Slide Teardown + Wireframes + Roadmap' },
+        { label: 'DELIVERABLE', value: 'Product Teardown + Solutions + Roadmap' },
         { label: 'FORMAT', value: 'Interactive 3D Slide Deck' },
       ],
       introParagraph:
-        'Despite strong adoption for short-term group expense tracking, Splitwise loses users the moment a trip or shared-living ledger settles. This 8-slide teardown sizes India’s 40.6M co-living wedge, unpacks Play Store pain themes, and maps wireframes, prioritization, and guardrail metrics.',
+        'Despite strong adoption for short-term group expense tracking, Splitwise loses users the moment a trip or shared-living ledger settles. This product teardown sizes India’s 40.6M co-living wedge, unpacks Play Store pain themes, and proposes product solutions, wireframes, prioritization, and guardrail metrics.',
       highlights: [
         { metric: '40.6M', label: 'India co-living TAM' },
         { metric: '75%', label: 'Informal shared spend' },
-        { metric: '8 Slides', label: 'End-to-end teardown' },
+        { metric: 'End-to-End', label: 'Teardown & solutions' },
       ],
       methods: [
         'Market Sizing',

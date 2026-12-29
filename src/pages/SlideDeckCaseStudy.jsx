@@ -236,6 +236,8 @@ export default function SlideDeckCaseStudy({ project }) {
       // Pull Card 1 gently up toward the intro at scroll=0, then glide to dead-center when pinned
       const enterRatio = clamp(trackRect.top / Math.max(180, vh * 0.3), 0, 1);
       const targetEnterPx = -enterRatio * Math.min(96, vh * 0.11);
+      // Lenis already smooths scroll — keep enter offset frame-accurate so it never lags behind peel
+      smoothEnterPx = targetEnterPx;
       const targetNorm = clamp(scrolled / activeRange, 0, 1);
 
       const segFloat = targetNorm * totalTransitions;
@@ -254,7 +256,6 @@ export default function SlideDeckCaseStudy({ project }) {
       if (immediate || prefersReduced) {
         masterProg = targetEffective;
         cardProgs.fill(targetEffective);
-        smoothEnterPx = targetEnterPx;
         smoothDwell = 0;
         smoothVel = 0;
       } else {
@@ -262,15 +263,26 @@ export default function SlideDeckCaseStudy({ project }) {
         masterProg += (targetEffective - masterProg) * (1 - Math.pow(1 - 0.22, dtRatio));
         const instVel = (masterProg - prevMaster) / Math.max(0.25, dtRatio);
         smoothVel += (instVel - smoothVel) * (1 - Math.pow(1 - 0.18, dtRatio));
-        smoothEnterPx += (targetEnterPx - smoothEnterPx) * (1 - Math.pow(1 - 0.2, dtRatio));
         smoothDwell += (targetDwell - smoothDwell) * (1 - Math.pow(1 - 0.24, dtRatio));
 
         const leadFloor = Math.floor(masterProg);
         for (let i = 0; i < totalSlides; i++) {
           const depth = Math.max(0, i - leadFloor);
-          const layerAlpha =
-            depth === 0 ? 0.24 : depth === 1 ? 0.155 : depth === 2 ? 0.12 : 0.095;
+          const scrollingUp = masterProg < cardProgs[i];
+          const layerAlpha = scrollingUp
+            ? 0.24
+            : depth === 0
+              ? 0.24
+              : depth === 1
+                ? 0.155
+                : depth === 2
+                  ? 0.12
+                  : 0.095;
           cardProgs[i] += (masterProg - cardProgs[i]) * (1 - Math.pow(1 - layerAlpha, dtRatio));
+          // Enforce strict stack ordering so card i can NEVER overtake or peek above card i-1
+          if (i > 0 && cardProgs[i] > cardProgs[i - 1]) {
+            cardProgs[i] = cardProgs[i - 1];
+          }
         }
       }
 
@@ -295,7 +307,7 @@ export default function SlideDeckCaseStudy({ project }) {
         } else if (delta < 0) {
           const p = -delta;
           // Continuous exit trajectory starting from dwell anticipation (-10px, +10px Z, +1.6deg, 1.005 scale)
-          const exitY = -(1.14 * vh) * Math.pow(p, 1.06) - 10 * (1 - p * 0.2);
+          const exitY = -(1.14 * vh) * Math.pow(p, 1.06) - 10 * (1 - p * 0.2) + smoothEnterPx * (1 - p);
           const zPx = prefersReduced ? 0 : 10 * (1 - p) + Math.sin(p * Math.PI) * 56;
           const velBlendX = frontVelX + (peelVelX - frontVelX) * Math.min(1, p * 3);
           const sideSign = i % 2 === 0 ? 1 : -1;
@@ -474,7 +486,7 @@ export default function SlideDeckCaseStudy({ project }) {
                 className="sdeck-card"
                 role="button"
                 tabIndex={idx === activeIdx ? 0 : -1}
-                data-cta-cursor=""
+                data-no-cta-cursor=""
                 aria-label={`Zoom slide ${slide.index}: ${slide.label}`}
                 onClick={() => openLightbox(idx)}
                 onKeyDown={(e) => {

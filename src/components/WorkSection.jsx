@@ -1277,6 +1277,9 @@ export default function WorkSection() {
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) return;
       e.preventDefault();
+      hoveredMesh = null;
+      stageEl.classList.remove('is-hovering');
+      stageEl.removeAttribute('data-cta-cursor');
       if (mode === 'focus' || mode === 'glide-to-focus') stepBackToWalk();
       const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
       targetTh += -dy * 0.0016;

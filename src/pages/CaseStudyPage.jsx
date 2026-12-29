@@ -225,6 +225,7 @@ function GenericDossierCaseStudy({ slug }) {
           {activeTabIdx > 0 && (
             <button
               type="button"
+              data-no-cta-cursor=""
               className="dossier-edge-zone dossier-edge-zone--left"
               aria-label={`Previous chapter: ${tabs[activeTabIdx - 1].label}`}
               title={`← Previous: ${tabs[activeTabIdx - 1].num} ${tabs[activeTabIdx - 1].label}`}
@@ -234,6 +235,7 @@ function GenericDossierCaseStudy({ slug }) {
           {activeTabIdx < tabs.length - 1 && (
             <button
               type="button"
+              data-no-cta-cursor=""
               className="dossier-edge-zone dossier-edge-zone--right"
               aria-label={`Next chapter: ${tabs[activeTabIdx + 1].label}`}
               title={`Next: ${tabs[activeTabIdx + 1].num} ${tabs[activeTabIdx + 1].label} →`}

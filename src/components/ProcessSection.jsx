@@ -132,7 +132,7 @@ export default function ProcessSection() {
                 <button
                   type="button"
                   className="pr-col-trigger"
-                  data-cta-cursor=""
+                  data-no-cta-cursor=""
                   aria-expanded={isActive}
                   aria-controls={`pr-panel-${stage.id}`}
                   onClick={() => setActiveIndex(index)}
