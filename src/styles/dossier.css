@@ -61,7 +61,7 @@
   padding: 4px 11px;
   border: 1px solid rgba(17, 17, 17, 0.18);
   border-radius: 999px;
-  background-color: var(--bg);
+  background-color: rgba(253, 251, 247, 0.88);
   color: var(--ink-muted);
   line-height: 1.35;
 }
@@ -74,6 +74,7 @@
   letter-spacing: -0.03em;
   margin: 0 0 12px 0;
   color: var(--ink);
+  text-shadow: 0 0 10px rgba(253, 251, 247, 0.65);
 }
 
 .dossier-meta-line {
@@ -82,7 +83,8 @@
   align-items: center;
   gap: 10px;
   font-size: 13.5px;
-  color: var(--ink-muted);
+  color: #4a4540;
+  text-shadow: 0 0 10px rgba(253, 251, 247, 0.65);
 }
 
 .dossier-meta-dot {
@@ -250,7 +252,8 @@
 .dossier-progress-readout {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
+  color: #4a4540;
+  text-shadow: 0 0 10px rgba(253, 251, 247, 0.65);
   padding-bottom: 10px;
   white-space: nowrap;
 }
@@ -918,6 +921,7 @@
   padding: 26px 4px;
   border-top: 1px solid rgba(17, 17, 17, 0.14);
   border-bottom: 1px solid rgba(17, 17, 17, 0.14);
+  text-shadow: 0 0 10px rgba(253, 251, 247, 0.65);
   transition: border-color 0.25s ease;
 }
 

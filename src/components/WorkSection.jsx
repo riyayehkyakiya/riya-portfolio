@@ -36,62 +36,42 @@ uniform float uTime;
 uniform float uDpr;
 uniform vec2 uViewport;
 uniform vec2 uPointer;
+uniform float uPointerActive;
 uniform float uWalkPhase;
 
-float bayer4(vec2 cell) {
-  float x = floor(mod(cell.x, 4.0));
-  float y = floor(mod(cell.y, 4.0));
-  if (y < 0.5) {
-    if (x < 0.5) return 0.0 / 16.0;
-    else if (x < 1.5) return 8.0 / 16.0;
-    else if (x < 2.5) return 2.0 / 16.0;
-    else return 10.0 / 16.0;
-  } else if (y < 1.5) {
-    if (x < 0.5) return 12.0 / 16.0;
-    else if (x < 1.5) return 4.0 / 16.0;
-    else if (x < 2.5) return 14.0 / 16.0;
-    else return 6.0 / 16.0;
-  } else if (y < 2.5) {
-    if (x < 0.5) return 3.0 / 16.0;
-    else if (x < 1.5) return 11.0 / 16.0;
-    else if (x < 2.5) return 1.0 / 16.0;
-    else return 9.0 / 16.0;
-  } else {
-    if (x < 0.5) return 15.0 / 16.0;
-    else if (x < 1.5) return 7.0 / 16.0;
-    else if (x < 2.5) return 13.0 / 16.0;
-    else return 5.0 / 16.0;
-  }
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
 vec3 evalOuterWall(float t) {
-  vec3 c0 = vec3(0.9725, 0.9608, 0.9412); // #F8F5F0
-  vec3 c1 = vec3(0.9922, 0.9843, 0.9686); // #FDFBF7
-  vec3 c2 = vec3(0.9804, 0.9686, 0.9490); // #FAF7F2
-  vec3 c3 = vec3(0.9529, 0.9333, 0.9020); // #F3EEE6
+  vec3 c0 = vec3(0.9255, 0.9059, 0.8706); // #ECE7DE
+  vec3 c1 = vec3(0.9529, 0.9373, 0.9059); // #F3EFE7
+  vec3 c2 = vec3(0.9373, 0.9176, 0.8824); // #EFEAE1
+  vec3 c3 = vec3(0.9059, 0.8824, 0.8431); // #E7E1D7
   vec3 col;
   if (t < 0.20) col = mix(c0, c1, t / 0.20);
   else if (t < 0.65) col = c1;
   else if (t < 0.88) col = mix(c1, c2, (t - 0.65) / 0.23);
   else col = mix(c2, c3, clamp((t - 0.88) / 0.12, 0.0, 1.0));
 
-  // Subtle architectural cornice & baseboard shadow
   float coveAo = 1.0 - smoothstep(0.0, 0.11, t);
   float corniceLine = 1.0 - smoothstep(0.0, 0.018, t);
-  col = mix(col, vec3(0.8980, 0.8784, 0.8471), coveAo * 0.18 + corniceLine * 0.16);
+  col = mix(col, vec3(0.8706, 0.8471, 0.8078), coveAo * 0.18 + corniceLine * 0.18);
 
   float baseAo = smoothstep(0.86, 1.0, t);
   float baseboard = smoothstep(0.972, 0.996, t);
-  col = mix(col, vec3(0.8784, 0.8549, 0.8196), baseAo * 0.26);
-  col = mix(col, vec3(0.7647, 0.7373, 0.6980), baseboard * 0.28);
+  col = mix(col, vec3(0.8510, 0.8235, 0.7843), baseAo * 0.24);
+  col = mix(col, vec3(0.7529, 0.7216, 0.6745), baseboard * 0.28);
   return col;
 }
 
 vec3 evalInnerWall(float t) {
-  vec3 c0 = vec3(0.9765, 0.9647, 0.9451); // #F9F6F1
-  vec3 c1 = vec3(0.9961, 0.9922, 0.9804); // #FEFDFB
-  vec3 c2 = vec3(0.9882, 0.9765, 0.9569); // #FCF9F4
-  vec3 c3 = vec3(0.9569, 0.9412, 0.9137); // #F4F0E9
+  vec3 c0 = vec3(0.9333, 0.9137, 0.8824); // #EEE9E1
+  vec3 c1 = vec3(0.9608, 0.9451, 0.9176); // #F5F1EA
+  vec3 c2 = vec3(0.9451, 0.9294, 0.8941); // #F1EDE4
+  vec3 c3 = vec3(0.9137, 0.8902, 0.8549); // #E9E3DA
   vec3 col;
   if (t < 0.30) col = mix(c0, c1, t / 0.30);
   else if (t < 0.80) col = mix(c1, c2, (t - 0.30) / 0.50);
@@ -99,20 +79,19 @@ vec3 evalInnerWall(float t) {
 
   float coveAo = 1.0 - smoothstep(0.0, 0.11, t);
   float corniceLine = 1.0 - smoothstep(0.0, 0.018, t);
-  col = mix(col, vec3(0.9020, 0.8824, 0.8510), coveAo * 0.16 + corniceLine * 0.14);
+  col = mix(col, vec3(0.8745, 0.8510, 0.8118), coveAo * 0.16 + corniceLine * 0.16);
 
   float baseAo = smoothstep(0.86, 1.0, t);
   float baseboard = smoothstep(0.972, 0.996, t);
-  col = mix(col, vec3(0.8824, 0.8588, 0.8235), baseAo * 0.24);
-  col = mix(col, vec3(0.7686, 0.7412, 0.7020), baseboard * 0.26);
+  col = mix(col, vec3(0.8549, 0.8275, 0.7882), baseAo * 0.22);
+  col = mix(col, vec3(0.7569, 0.7255, 0.6784), baseboard * 0.26);
   return col;
 }
 
 vec3 evalFloor(float rt, float angle, float fogFactor) {
-  // Quiet museum pale warm-stone walkway
-  vec3 apron = vec3(0.9725, 0.9608, 0.9333);      // #F8F5EE
-  vec3 pathOuter = vec3(0.9569, 0.9373, 0.9020);  // #F4EFE6
-  vec3 pathCenter = vec3(0.9412, 0.9176, 0.8784); // #F0EAE0
+  vec3 apron = vec3(0.9294, 0.9137, 0.8824);      // #EDE9E1
+  vec3 pathOuter = vec3(0.9176, 0.8980, 0.8627);  // #EAE5DC
+  vec3 pathCenter = vec3(0.9020, 0.8784, 0.8392); // #E6E0D6
 
   float inPath = smoothstep(0.075, 0.115, rt) * (1.0 - smoothstep(0.885, 0.925, rt));
   float centerWeight = 1.0 - clamp(abs(rt - 0.5) * 2.3, 0.0, 1.0);
@@ -121,27 +100,24 @@ vec3 evalFloor(float rt, float angle, float fogFactor) {
 
   float detailFade = pow(1.0 - fogFactor, 1.35);
 
-  // Delicate hairline inlay borders near inner & outer edges (rt ~ 0.08 & 0.92)
   float innerBorder = 1.0 - smoothstep(0.0, 0.007, abs(rt - 0.082));
   float outerBorder = 1.0 - smoothstep(0.0, 0.007, abs(rt - 0.918));
   float borderMask = clamp(innerBorder + outerBorder, 0.0, 1.0);
-  vec3 inlayCol = vec3(0.7529, 0.7216, 0.6745);
-  col = mix(col, inlayCol, borderMask * 0.45 * detailFade);
+  vec3 inlayCol = vec3(0.7412, 0.7098, 0.6627);
+  col = mix(col, inlayCol, borderMask * 0.42 * detailFade);
 
-  // Subtle radial expansion-joint / perspective cadence lines (72 bays around ring)
   float jointPhase = fract((angle + 3.14159265) * (72.0 / 6.2831853));
   float jointDist = min(jointPhase, 1.0 - jointPhase);
   float jointLine = 1.0 - smoothstep(0.0, 0.018, jointDist);
   float jointSpan = smoothstep(0.03, 0.085, rt) * (1.0 - smoothstep(0.915, 0.97, rt));
-  col = mix(col, vec3(0.8196, 0.7922, 0.7490), jointLine * jointSpan * 0.30 * detailFade);
+  col = mix(col, vec3(0.8039, 0.7765, 0.7333), jointLine * jointSpan * 0.28 * detailFade);
 
-  // Floor-wall contact ambient occlusion along inner (rt ~ 0) & outer (rt ~ 1) edges
   float innerAo = 1.0 - smoothstep(0.0, 0.13, rt);
   float outerAo = smoothstep(0.87, 1.0, rt);
   float edgeAo = clamp(innerAo + outerAo, 0.0, 1.0);
   float edgeCrease = clamp((1.0 - smoothstep(0.0, 0.022, rt)) + smoothstep(0.978, 1.0, rt), 0.0, 1.0);
-  col = mix(col, vec3(0.8627, 0.8353, 0.7922), edgeAo * 0.28);
-  col = mix(col, vec3(0.7412, 0.7098, 0.6627), edgeCrease * 0.32);
+  col = mix(col, vec3(0.8431, 0.8157, 0.7725), edgeAo * 0.28);
+  col = mix(col, vec3(0.7294, 0.6980, 0.6510), edgeCrease * 0.30);
 
   return col;
 }
@@ -150,6 +126,7 @@ void main() {
   float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
   float angle = atan(vWorldPos.z, vWorldPos.x);
   float rt = clamp((length(vWorldPos.xz) - 12.2) / 5.8, 0.0, 1.0);
+
   vec3 surfaceCol;
   if (uSurfaceType < 0.5) {
     surfaceCol = evalOuterWall(clamp(1.0 - vUv.y, 0.0, 1.0));
@@ -159,122 +136,91 @@ void main() {
     surfaceCol = evalFloor(rt, angle, fogFactor);
   } else {
     float ceilEdge = clamp((1.0 - smoothstep(0.0, 0.12, rt)) + smoothstep(0.88, 1.0, rt), 0.0, 1.0);
-    surfaceCol = mix(vec3(0.9922, 0.9843, 0.9686), vec3(0.9569, 0.9412, 0.9137), ceilEdge * 0.22);
+    surfaceCol = mix(vec3(0.9529, 0.9373, 0.9059), vec3(0.9176, 0.8980, 0.8627), ceilEdge * 0.28);
   }
 
-  vec3 col = mix(surfaceCol, vec3(0.9922, 0.9843, 0.9686), fogFactor); // #FDFBF7
+  // Soft Warm Studio cloud waves + delicate terracotta mist along architectural surfaces
+  vec3 warmTerraMist = vec3(0.9255, 0.8706, 0.8392); // #ECDFD6
+  float cloud = 0.5 + 0.28 * sin(angle * 5.0 - uTime * 0.14 + vWorldPos.y * 0.32)
+              + 0.22 * cos(angle * 3.0 + uTime * 0.10 - rt * 2.4);
+  surfaceCol = mix(surfaceCol, vec3(0.8980, 0.8745, 0.8314), smoothstep(0.45, 0.95, cloud) * 0.34);
+  surfaceCol = mix(surfaceCol, warmTerraMist, smoothstep(0.66, 0.98, cloud) * 0.16);
 
-  // 3D World-Space Surface-Anchored Moving Pixel Fields (Walls, Floor, Ceiling)
-  float depthFade = mix(1.0, 0.15, fogFactor);
-  vec3 stoneCol = vec3(0.6510, 0.6118, 0.5490); // #A69C8C
-  vec3 terraCol = vec3(0.7843, 0.3529, 0.2275); // #C85A3A
+  vec3 fogCol = vec3(0.9608, 0.9490, 0.9216); // #F5F2EB
+  vec3 col = mix(surfaceCol, fogCol, fogFactor);
+
+  // 3D World-Space Warm Studio Viki 3:5 Micro-Squares (distinct per wall, floor, ceiling)
+  float depthFade = mix(1.0, 0.08, fogFactor);
+
+  // Thin screen-space cursor dispersal wake (aspect-corrected radius 0.034)
+  vec2 screenUv = gl_FragCoord.xy / max(uViewport * uDpr, vec2(1.0));
+  float aspect = uViewport.x / max(uViewport.y, 1.0);
+  vec2 pUv = vec2(uPointer.x + 0.5, 0.5 - uPointer.y);
+  vec2 diff = (screenUv - pUv) * vec2(aspect, 1.0);
+  float cursorWake = (1.0 - smoothstep(0.010, 0.034, length(diff))) * uPointerActive;
+
+  vec2 cellIdx = vec2(0.0);
+  float sqMask = 0.0;
+  float surfaceAtten = 1.0;
 
   if (uSurfaceType < 1.5) {
-    // Curved Outer Wall (R = 18.0) & Inner Wall (R = 12.2) — ultra-fine micro-pixels
-    float wallRadius = uSurfaceType < 0.5 ? 18.0 : 12.2;
-    float tileSize = uSurfaceType < 0.5 ? 0.054998 : 0.055152;
-    float wallDrift = uTime * 0.32 + uWalkPhase * 0.4;
-    vec2 wallCoord = vec2(angle * wallRadius - wallDrift, vWorldPos.y);
-    vec2 cellPos = wallCoord / tileSize;
-    vec2 cellIdx = floor(cellPos);
+    // Exact integer wrap around ring circumference 2*PI*R for zero seam at +/-PI
+    float cellsAround = uSurfaceType < 0.5 ? 3132.0 : 2124.0;
+    float wallCircum = uSurfaceType < 0.5 ? (6.2831853 * 18.0) : (6.2831853 * 12.2);
+    float tileY = wallCircum / cellsAround;
+    float uNorm = (angle + 3.14159265) / 6.2831853;
+    float driftCells = (uTime * 0.16 + uWalkPhase * 0.65) / tileY;
+    vec2 cellPos = vec2(uNorm * cellsAround - driftCells, vWorldPos.y / tileY);
+    cellIdx = floor(cellPos);
     vec2 cellUv = fract(cellPos);
-
     vec2 dSq = abs(cellUv - 0.5);
     float sq = max(dSq.x, dSq.y);
-    float edge = clamp(0.020 + vFogDepth * 0.005, 0.020, 0.11);
-    float dotMask = 1.0 - smoothstep(0.068, 0.068 + edge, sq);
-
-    if (dotMask > 0.01) {
-      float hy = clamp(vWorldPos.y / 6.2, 0.0, 1.0);
-      float waveT = uTime * 0.32 + uWalkPhase * 0.4;
-      float c1 = 0.54 + 0.17 * sin(angle * 6.0 - waveT + uPointer.x * 1.1) + 0.07 * cos(angle * 10.0 + waveT * 0.5);
-      float c2 = 0.40 + 0.15 * cos(angle * 4.0 + waveT * 0.72 + uPointer.y * 0.9);
-      float d1 = hy - c1;
-      float d2 = hy - c2;
-      float band1 = exp(-(d1 * d1) / 0.022);
-      float band2 = exp(-(d2 * d2) / 0.018) * 0.68;
-      float vertTrim = smoothstep(0.04, 0.13, hy) * (1.0 - smoothstep(0.87, 0.96, hy));
-      float intensity = (band1 + band2 * 0.58) * vertTrim;
-
-      if (intensity >= 0.15 && intensity > bayer4(cellIdx) * 0.94) {
-        if (intensity > 0.80) {
-          col = mix(col, terraCol, 0.24 * depthFade * dotMask);
-        } else {
-          col = mix(col, stoneCol, 0.32 * depthFade * dotMask);
-        }
-      }
-    }
+    float aa = clamp(0.035 + vFogDepth * 0.010, 0.035, 0.16);
+    sqMask = 1.0 - smoothstep(0.30 - aa * 0.5, 0.30 + aa * 0.5, sq);
+    float hy = clamp(vWorldPos.y / 6.2, 0.0, 1.0);
+    surfaceAtten = smoothstep(0.025, 0.09, hy) * (1.0 - smoothstep(0.91, 0.975, hy));
   } else if (uSurfaceType < 2.5) {
-    // 3D Floor Plane (vWorldPos.xz) — flat perspective ultra-fine micro-pixels
-    float floorSpin = uTime * 0.014 + uWalkPhase * 0.10;
+    float floorSpin = uTime * 0.008 + uWalkPhase * 0.05;
     float cs = cos(floorSpin);
     float sn = sin(floorSpin);
     vec2 floorCoord = vec2(
       vWorldPos.x * cs - vWorldPos.z * sn,
       vWorldPos.x * sn + vWorldPos.z * cs
     );
-    vec2 cellPos = floorCoord / 0.068;
-    vec2 cellIdx = floor(cellPos);
+    vec2 cellPos = floorCoord / 0.044;
+    cellIdx = floor(cellPos);
     vec2 cellUv = fract(cellPos);
-
     vec2 dSq = abs(cellUv - 0.5);
     float sq = max(dSq.x, dSq.y);
-    float edge = clamp(0.022 + vFogDepth * 0.006, 0.022, 0.12);
-    float dotMask = 1.0 - smoothstep(0.072, 0.072 + edge, sq);
-
-    if (dotMask > 0.01) {
-      float waveT = uTime * 0.22 + uWalkPhase * 0.24;
-      float r1 = rt - (0.50 + 0.22 * sin(angle * 5.0 - waveT + uPointer.x * 0.7));
-      float r2 = rt - (0.46 + 0.18 * cos(angle * 8.0 + waveT * 0.65));
-      float band1 = exp(-(r1 * r1) / 0.042);
-      float band2 = exp(-(r2 * r2) / 0.030) * 0.62;
-      float edgeTrim = smoothstep(0.05, 0.16, rt) * (1.0 - smoothstep(0.84, 0.95, rt));
-      float intensity = (band1 + band2 * 0.54) * edgeTrim;
-
-      if (intensity >= 0.16 && intensity > bayer4(cellIdx) * 0.96) {
-        if (intensity > 0.82) {
-          col = mix(col, terraCol, 0.20 * depthFade * dotMask);
-        } else {
-          col = mix(col, stoneCol, 0.30 * depthFade * dotMask);
-        }
-      }
-    }
+    float aa = clamp(0.040 + vFogDepth * 0.012, 0.040, 0.18);
+    sqMask = 1.0 - smoothstep(0.29 - aa * 0.5, 0.29 + aa * 0.5, sq);
+    surfaceAtten = smoothstep(0.03, 0.10, rt) * (1.0 - smoothstep(0.90, 0.97, rt)) * 0.92;
   } else {
-    // 3D Ceiling Plane (vWorldPos.xz) — sparser ultra-fine micro-pixels
-    float ceilSpin = -uTime * 0.010 - uWalkPhase * 0.06;
+    float ceilSpin = -uTime * 0.006 - uWalkPhase * 0.03;
     float cs = cos(ceilSpin);
     float sn = sin(ceilSpin);
     vec2 ceilCoord = vec2(
       vWorldPos.x * cs - vWorldPos.z * sn,
       vWorldPos.x * sn + vWorldPos.z * cs
-    ) + vec2(-uTime * 0.08, uTime * 0.11);
-    vec2 cellPos = ceilCoord / 0.095;
-    vec2 cellIdx = floor(cellPos);
+    ) + vec2(-uTime * 0.05, uTime * 0.07);
+    vec2 cellPos = ceilCoord / 0.056;
+    cellIdx = floor(cellPos);
     vec2 cellUv = fract(cellPos);
-
     vec2 dSq = abs(cellUv - 0.5);
     float sq = max(dSq.x, dSq.y);
-    float edge = clamp(0.022 + vFogDepth * 0.006, 0.022, 0.12);
-    float dotMask = 1.0 - smoothstep(0.062, 0.062 + edge, sq);
-
-    if (dotMask > 0.01) {
-      float waveT = uTime * 0.20 - uWalkPhase * 0.18;
-      float r1 = rt - (0.50 + 0.20 * cos(angle * 4.0 + waveT - uPointer.y * 0.6));
-      float r2 = rt - (0.52 + 0.16 * sin(angle * 7.0 - waveT * 0.58));
-      float band1 = exp(-(r1 * r1) / 0.036);
-      float band2 = exp(-(r2 * r2) / 0.026) * 0.52;
-      float edgeTrim = smoothstep(0.06, 0.18, rt) * (1.0 - smoothstep(0.82, 0.94, rt));
-      float intensity = (band1 + band2 * 0.45) * 0.84 * edgeTrim;
-
-      if (intensity >= 0.18 && intensity > bayer4(cellIdx) * 1.02) {
-        if (intensity > 0.78) {
-          col = mix(col, terraCol, 0.18 * depthFade * dotMask);
-        } else {
-          col = mix(col, stoneCol, 0.26 * depthFade * dotMask);
-        }
-      }
-    }
+    float aa = clamp(0.040 + vFogDepth * 0.012, 0.040, 0.18);
+    sqMask = 1.0 - smoothstep(0.27 - aa * 0.5, 0.27 + aa * 0.5, sq);
+    surfaceAtten = smoothstep(0.04, 0.12, rt) * (1.0 - smoothstep(0.88, 0.96, rt)) * 0.85;
   }
+
+  float h = hash12(cellIdx);
+  float thresh = mix(0.18, 0.88, h);
+  float cellPresent = 1.0 - smoothstep(thresh - 0.06, thresh + 0.06, cursorWake);
+
+  float localLift = 0.044 * depthFade * surfaceAtten;
+  vec3 squareCol = clamp(col + vec3(localLift, localLift * 0.985, localLift * 0.95), 0.0, 0.996);
+  vec3 wakeCol = col - vec3(0.028, 0.026, 0.022) * cursorWake * depthFade;
+  col = mix(wakeCol, squareCol, sqMask * cellPresent);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -313,7 +259,7 @@ void main() {
   mono = mix(vec3(0.5), mono, 0.94);
   vec3 col = mix(mono, tex.rgb, clamp(uColorMix, 0.0, 1.0));
   float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
-  col = mix(col, vec3(0.9922, 0.9843, 0.9686), fogFactor); // #FDFBF7
+  col = mix(col, vec3(0.9608, 0.9490, 0.9216), fogFactor); // #F5F2EB
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -780,8 +726,8 @@ export default function WorkSection() {
     renderer.toneMapping = THREE.NoToneMapping;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#FDFBF7');
-    scene.fog = new THREE.Fog('#FDFBF7', 10, 46);
+    scene.background = new THREE.Color('#F5F2EB');
+    scene.fog = new THREE.Fog('#F5F2EB', 10, 46);
 
     const camera = new THREE.PerspectiveCamera(56, 16 / 9, 0.05, 100);
 
@@ -790,6 +736,7 @@ export default function WorkSection() {
       uDpr: { value: renderer.getPixelRatio() },
       uViewport: { value: new THREE.Vector2(stageEl.clientWidth || window.innerWidth, stageEl.clientHeight || window.innerHeight) },
       uPointer: { value: new THREE.Vector2(0, 0) },
+      uPointerActive: { value: 0 },
       uWalkPhase: { value: 0 },
     };
 
@@ -822,6 +769,7 @@ export default function WorkSection() {
           uDpr: sharedUniforms.uDpr,
           uViewport: sharedUniforms.uViewport,
           uPointer: sharedUniforms.uPointer,
+          uPointerActive: sharedUniforms.uPointerActive,
           uWalkPhase: sharedUniforms.uWalkPhase,
         },
         side,
@@ -1246,6 +1194,7 @@ export default function WorkSection() {
       const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
       const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
       sharedUniforms.uPointer.value.set(nx, ny);
+      sharedUniforms.uPointerActive.value = 1;
 
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) {
@@ -1320,6 +1269,7 @@ export default function WorkSection() {
       stageEl.classList.remove('is-hovering');
       stageEl.removeAttribute('data-cta-cursor');
       sharedUniforms.uPointer.value.set(0, 0);
+      sharedUniforms.uPointerActive.value = 0;
       hidePill();
     };
 

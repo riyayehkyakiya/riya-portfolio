@@ -170,7 +170,7 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
         for (let x = 0; x < textW; x += GRID_STEP) {
           const sx = Math.min(ow - 1, Math.round(x * SAMPLE_SCALE));
           const alpha = scan[(rowOffset + sx) * 4 + 3];
-          if (alpha > 64) {
+          if (alpha > 40) {
             const hx = PAD_X + x;
             const hy = PAD_Y + y;
             const r1 = seededRand(seedIdx * 3.17 + 1);

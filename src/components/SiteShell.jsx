@@ -96,6 +96,13 @@ export default function SiteShell({ children }) {
     normalizedPath === '/practice' ||
     normalizedPath === '/about';
   const isHome = !isSectionRoute && !isCaseStudyRoute;
+  const pageKind = isHome
+    ? 'home'
+    : isCaseStudyRoute
+      ? 'case-study'
+      : normalizedPath === '/work'
+        ? 'work'
+        : 'content';
   const activeNav = getActiveNav(normalizedPath);
 
   const siteRef = useRef(null);
@@ -458,7 +465,7 @@ export default function SiteShell({ children }) {
           />
 
           {/* Shared Living Moving-Pixel Halftone Wave Across All Sections */}
-          <AmbientPixelCanvas subtle={isCaseStudyRoute} />
+          <AmbientPixelCanvas subtle={isCaseStudyRoute} pageKind={pageKind} />
 
           {/* Transparent Editorial Topbar */}
           <header

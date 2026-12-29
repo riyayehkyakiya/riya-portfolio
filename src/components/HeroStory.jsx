@@ -175,7 +175,7 @@ void main() {
 
   // 4-neighbor dilation so trails bloom softly like ink in water
   float maxDensity = max(c.r, max(max(nL.r, nR.r), max(nU.r, nD.r)));
-  float density = mix(c.r, maxDensity, 0.28);
+  float density = mix(c.r, maxDensity, 0.18);
 
   // Average neighbor velocity weighted by density
   vec2 avgVel = (c.gb * 2.0 + nL.gb + nR.gb + nU.gb + nD.gb) / 6.0;
@@ -196,7 +196,7 @@ void main() {
     vec2 a = uPrevMouse * aspectVec;
     vec2 b = uCurrMouse * aspectVec;
     float d = sdSegment(p, a, b);
-    float radius = mix(0.026, 0.058, clamp(uMouseSpeed * 0.09, 0.0, 1.0));
+    float radius = mix(0.020, 0.044, clamp(uMouseSpeed * 0.07, 0.0, 1.0));
     float stamp = smoothstep(radius, radius * 0.12, d) * uMouseActive;
     if (stamp > 0.001) {
       density = max(density, stamp * 0.96);
@@ -819,7 +819,7 @@ export default function HeroStory({ footerRef }) {
         const rowOffset = (gy - scanYMin) * ow;
         for (let gx = sampleStep; gx < ow - sampleStep; gx += sampleStep) {
           const idx = (rowOffset + gx) * 4;
-          if (scan[idx + 3] > 44) {
+          if (scan[idx + 3] > 34) {
             const isTerra = scan[idx] > 110;
             pts.push({
               x: gx / SAMPLE_SCALE,
@@ -888,7 +888,7 @@ export default function HeroStory({ footerRef }) {
         const rowOffset = (gy - scanYMin) * ow;
         for (let gx = sampleStep; gx < ow - sampleStep; gx += sampleStep) {
           const idx = (rowOffset + gx) * 4;
-          if (scan[idx + 3] > 44) {
+          if (scan[idx + 3] > 34) {
             const isTerra = scan[idx] > 110;
             pts.push({
               x: gx / SAMPLE_SCALE,
@@ -1470,7 +1470,7 @@ export default function HeroStory({ footerRef }) {
           gl.uniform1i(pl.uTrailTex, 0);
           gl.uniform2f(pl.uResolution, vw, vh);
           gl.uniform1f(pl.uDpr, dpr);
-          gl.uniform1f(pl.uPointSize, 1.24);
+          gl.uniform1f(pl.uPointSize, 1.28);
           gl.uniform1f(pl.uTime, timeSec);
           gl.uniform1f(pl.uMorph12, morph12);
           gl.uniform1f(pl.uMorph23, morph23);
