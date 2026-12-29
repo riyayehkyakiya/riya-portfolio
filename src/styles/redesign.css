@@ -2064,11 +2064,12 @@ body [role='radio'] {
     position: sticky;
     top: var(--nav-height);
     min-height: calc(100vh - var(--nav-height));
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-self: start;
-    padding: 16px 0 36px;
+    padding: 0 0 var(--nav-height);
   }
 }
 
