@@ -666,8 +666,11 @@ export default function AmbientPixelCanvas({ subtle = false, pageKind = 'content
       contentCalm += (targetCalmFor(configRef.current.pageKind) - contentCalm) * mixLerp;
       subtleMix += ((configRef.current.subtle ? 1.0 : 0.0) - subtleMix) * mixLerp;
 
-      const targetScroll = window.scrollY / Math.max(1, vh);
-      smoothScroll += (targetScroll - smoothScroll) * (1 - Math.pow(1 - 0.08, dt));
+      const shellLocked = Boolean(document.getElementById('siteRoot')?.classList.contains('is-locked'));
+      if (!shellLocked) {
+        const targetScroll = window.scrollY / Math.max(1, vh);
+        smoothScroll += (targetScroll - smoothScroll) * (1 - Math.pow(1 - 0.08, dt));
+      }
 
       const menuOpen = isMenuOpen();
       const pointerLive = pointer.active && !menuOpen;

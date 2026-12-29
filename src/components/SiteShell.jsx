@@ -107,6 +107,7 @@ export default function SiteShell({ children }) {
 
   const siteRef = useRef(null);
   const shellRef = useRef(null);
+  const scrollRef = useRef(null);
   const topbarRef = useRef(null);
   const diffCursorRef = useRef(null);
   const savedScrollYRef = useRef(0);
@@ -309,7 +310,10 @@ export default function SiteShell({ children }) {
 
     requestAnimationFrame(() => {
       if (shellRef.current) {
-        shellRef.current.scrollTop = savedScrollYRef.current;
+        shellRef.current.scrollTop = 0;
+      }
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = savedScrollYRef.current;
       }
       requestAnimationFrame(() => {
         if (isOpenRef.current) {
@@ -331,8 +335,8 @@ export default function SiteShell({ children }) {
 
       if (isRouteChange) {
         savedScrollYRef.current = 0;
-        if (shell) {
-          shell.scrollTop = 0;
+        if (scrollRef.current) {
+          scrollRef.current.scrollTop = 0;
         }
         navigate(targetPath);
       }
@@ -345,6 +349,9 @@ export default function SiteShell({ children }) {
         isLockedRef.current = false;
         setIsLocked(false);
         document.documentElement.style.overflow = '';
+        if (scrollRef.current) {
+          scrollRef.current.scrollTop = 0;
+        }
 
         const restoreY = isRouteChange ? 0 : savedScrollYRef.current;
         window.scrollTo({ top: restoreY, behavior: 'instant' });
@@ -548,8 +555,10 @@ export default function SiteShell({ children }) {
             </div>
           </header>
 
-          {/* Main Route Content */}
-          <div className="rd-shell-content">{children}</div>
+          {/* Main Route Content (scrolls independently when shell is locked) */}
+          <div ref={scrollRef} className="rd-shell-scroll">
+            <div className="rd-shell-content">{children}</div>
+          </div>
         </div>
       </div>
 
