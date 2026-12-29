@@ -6,16 +6,28 @@ import VikiLink from '../components/VikiLink';
 import PixelHeading from '../components/PixelHeading';
 import '../styles/slide-deck.css';
 
-const HOLD_FRAC = 0.34;
+const HOLD_FRAC = 0.14;
 
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function easeOutSine(t) {
+  return Math.sin((clamp(t, 0, 1) * Math.PI) / 2);
+}
+
+// Blended sine + quadratic ease-in-out so peel starts smoothly without a dead-zone freeze
+function easePeel(t) {
+  const x = clamp(t, 0, 1);
+  const sine = 0.5 - 0.5 * Math.cos(Math.PI * x);
+  const quad = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  return 0.55 * sine + 0.45 * quad;
 }
 
 /**
  * Reusable 3D Reverse-Stacked Peel-Away Slide Deck Case Study
- * Driven by GSAP quickTo smooth scrubbed interpolation over a transform-pinned stage,
- * with PixelHeading intro, minimal right-edge progress rail, and click-to-zoom lightbox.
+ * Driven by a single frame-locked GSAP ticker engine with cascading per-layer inertia,
+ * subtle Z-lift arc, velocity-reactive tilt, PixelHeading intro, and click-to-zoom lightbox.
  */
 export default function SlideDeckCaseStudy({ project }) {
   const slides = project?.slides || [];
@@ -38,8 +50,8 @@ export default function SlideDeckCaseStudy({ project }) {
   const currentIdx = projects.findIndex((p) => p.slug === project.slug);
   const nextProject = projects[(currentIdx + 1) % projects.length];
 
-  // Dynamic track height (~72vh per slide transition + stage + final hold)
-  const trackHeightVh = Math.max(240, Math.round(totalTransitions * 72 + 145));
+  // Dynamic track height (~62vh per slide transition + stage + final hold)
+  const trackHeightVh = Math.max(220, Math.round(totalTransitions * 62 + 130));
 
   const getTrackMetrics = useCallback(() => {
     const track = trackRef.current;
@@ -64,11 +76,14 @@ export default function SlideDeckCaseStudy({ project }) {
       if (!track) return;
       const trackAbsTop = track.getBoundingClientRect().top + window.scrollY;
       const { activeRange } = getTrackMetrics();
-      const holdOffset = clamped < totalTransitions ? (HOLD_FRAC * 0.35) / totalTransitions : 0.02;
+      const holdOffset = clamped < totalTransitions ? (HOLD_FRAC * 0.4) / totalTransitions : 0.02;
       const targetFrac = Math.min(1, clamped / totalTransitions + holdOffset);
       const targetY = trackAbsTop + targetFrac * activeRange;
       if (window.__lenis?.scrollTo) {
-        window.__lenis.scrollTo(targetY, { duration: 0.75 });
+        window.__lenis.scrollTo(targetY, {
+          duration: 0.68,
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+        });
       } else {
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       }
@@ -170,7 +185,7 @@ export default function SlideDeckCaseStudy({ project }) {
     setPan({ x: 0, y: 0 });
   }, [project.slug]);
 
-  // GSAP-driven 3D reverse-stacked peel-away scroll engine
+  // Frame-locked GSAP ticker engine: cascading per-layer inertia + fluid 3D peel-away arc
   useEffect(() => {
     const track = trackRef.current;
     const stage = stageRef.current;
@@ -178,129 +193,156 @@ export default function SlideDeckCaseStudy({ project }) {
 
     const mobileQuery = window.matchMedia('(max-width: 860px)');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const proxy = { norm: 0, enterOffsetPx: 0 };
 
-    const renderCards = () => {
-      if (mobileQuery.matches) return;
+    let masterProg = 0;
+    const cardProgs = new Float32Array(totalSlides);
+    let smoothEnterPx = 0;
+    let smoothVel = 0;
+    let smoothDwell = 0;
+
+    const clearMobileStyles = () => {
       const slots = slotRefs.current;
       const veils = veilRefs.current;
-      const vh = window.innerHeight || 900;
-      const prefersReduced = reducedMotionQuery.matches;
+      stage.style.transform = '';
+      for (let i = 0; i < totalSlides; i++) {
+        if (slots[i]) {
+          slots[i].style.transform = '';
+          slots[i].style.opacity = '';
+          slots[i].style.pointerEvents = '';
+        }
+        if (veils[i]) veils[i].style.opacity = '0';
+      }
+    };
 
-      const segFloat = proxy.norm * totalTransitions;
+    const stepEngine = (immediate = false) => {
+      if (mobileQuery.matches) {
+        clearMobileStyles();
+        return;
+      }
+
+      const slots = slotRefs.current;
+      const veils = veilRefs.current;
+      const prefersReduced = reducedMotionQuery.matches;
+      const dtRatio = Math.min(2.5, gsap.ticker.deltaRatio(60));
+
+      const { vh, maxScroll, activeRange } = getTrackMetrics();
+      const trackRect = track.getBoundingClientRect();
+      const scrolled = -trackRect.top;
+
+      // Bulletproof transform-pinned stage synced frame-for-frame with Lenis on gsap.ticker
+      const pinnedY = clamp(scrolled, 0, maxScroll);
+      stage.style.transform = `translate3d(0px, ${pinnedY.toFixed(2)}px, 0px)`;
+
+      // Pull Card 1 gently up toward the intro at scroll=0, then glide to dead-center when pinned
+      const enterRatio = clamp(trackRect.top / Math.max(180, vh * 0.3), 0, 1);
+      const targetEnterPx = -enterRatio * Math.min(96, vh * 0.11);
+      const targetNorm = clamp(scrolled / activeRange, 0, 1);
+
+      const segFloat = targetNorm * totalTransitions;
       const currentSeg = Math.min(totalTransitions - 1, Math.floor(segFloat));
       const localP = segFloat >= totalTransitions ? 1 : segFloat - currentSeg;
 
-      let peelP = 0;
-      if (segFloat >= totalTransitions) {
-        peelP = 1;
-      } else if (localP > HOLD_FRAC) {
-        peelP = easeInOutCubic((localP - HOLD_FRAC) / (1 - HOLD_FRAC));
+      const targetDwell = segFloat >= totalTransitions ? 0 : clamp(localP / HOLD_FRAC, 0, 1);
+      const targetPeel =
+        segFloat >= totalTransitions
+          ? 1
+          : localP <= HOLD_FRAC
+            ? 0
+            : easePeel((localP - HOLD_FRAC) / (1 - HOLD_FRAC));
+      const targetEffective = segFloat >= totalTransitions ? totalTransitions : currentSeg + targetPeel;
+
+      if (immediate || prefersReduced) {
+        masterProg = targetEffective;
+        cardProgs.fill(targetEffective);
+        smoothEnterPx = targetEnterPx;
+        smoothDwell = 0;
+        smoothVel = 0;
+      } else {
+        const prevMaster = masterProg;
+        masterProg += (targetEffective - masterProg) * (1 - Math.pow(1 - 0.22, dtRatio));
+        const instVel = (masterProg - prevMaster) / Math.max(0.25, dtRatio);
+        smoothVel += (instVel - smoothVel) * (1 - Math.pow(1 - 0.18, dtRatio));
+        smoothEnterPx += (targetEnterPx - smoothEnterPx) * (1 - Math.pow(1 - 0.2, dtRatio));
+        smoothDwell += (targetDwell - smoothDwell) * (1 - Math.pow(1 - 0.24, dtRatio));
+
+        const leadFloor = Math.floor(masterProg);
+        for (let i = 0; i < totalSlides; i++) {
+          const depth = Math.max(0, i - leadFloor);
+          const layerAlpha =
+            depth === 0 ? 0.24 : depth === 1 ? 0.155 : depth === 2 ? 0.12 : 0.095;
+          cardProgs[i] += (masterProg - cardProgs[i]) * (1 - Math.pow(1 - layerAlpha, dtRatio));
+        }
       }
 
-      const effectiveProgress =
-        segFloat >= totalTransitions ? totalTransitions : currentSeg + peelP;
+      const frontVelX = prefersReduced ? 0 : clamp(smoothVel * 10, -2.5, 2.5);
+      const peelVelX = prefersReduced ? 0 : clamp(smoothVel * 22, -4.5, 4.5);
+      const peelVelZ = prefersReduced ? 0 : clamp(smoothVel * 6, -1.2, 1.2);
 
       for (let i = 0; i < totalSlides; i++) {
         const slot = slots[i];
         const veil = veils[i];
         if (!slot) continue;
 
-        const delta = i - effectiveProgress;
+        const delta = i - cardProgs[i];
 
         if (delta <= -1) {
-          const rot = prefersReduced ? 0 : 12;
-          const exitY = -1.18 * vh;
-          slot.style.transform = `translate3d(0px, ${exitY.toFixed(1)}px, 0px) rotateX(${rot}deg)`;
+          const rot = prefersReduced ? 0 : 17;
+          const exitY = -1.14 * vh - 10;
+          slot.style.transform = `translate3d(0px, ${exitY.toFixed(1)}px, 0px) scale(0.945) rotateX(${rot}deg)`;
           slot.style.opacity = '0';
           slot.style.pointerEvents = 'none';
           if (veil) veil.style.opacity = '0';
         } else if (delta < 0) {
           const p = -delta;
-          const exitY = -1.18 * vh * p;
-          const rot = prefersReduced ? 0 : 12 * p;
-          const opacity = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
-          slot.style.transform = `translate3d(0px, ${exitY.toFixed(1)}px, 0px) rotateX(${rot.toFixed(2)}deg)`;
+          // Continuous exit trajectory starting from dwell anticipation (-10px, +10px Z, +1.6deg, 1.005 scale)
+          const exitY = -(1.14 * vh) * Math.pow(p, 1.06) - 10 * (1 - p * 0.2);
+          const zPx = prefersReduced ? 0 : 10 * (1 - p) + Math.sin(p * Math.PI) * 56;
+          const velBlendX = frontVelX + (peelVelX - frontVelX) * Math.min(1, p * 3);
+          const sideSign = i % 2 === 0 ? 1 : -1;
+          const rotX = prefersReduced
+            ? 0
+            : 1.6 + 15.4 * Math.pow(p, 0.92) + velBlendX * (1 - p * 0.5);
+          const rotZ = prefersReduced ? 0 : peelVelZ * sideSign * Math.sin(p * Math.PI);
+          const scale = 1 + 0.005 * (1 - Math.min(1, p * 5)) - 0.055 * p;
+          const opacity = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+
+          slot.style.transform = `translate3d(0px, ${exitY.toFixed(1)}px, ${zPx.toFixed(1)}px) scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
           slot.style.opacity = opacity.toFixed(3);
-          slot.style.pointerEvents = p > 0.25 ? 'none' : 'auto';
+          slot.style.pointerEvents = p > 0.22 ? 'none' : 'auto';
           if (veil) veil.style.opacity = '0';
         } else {
-          // Cap visual depth peek to 3 slots behind active card for crisp stack silhouette
           const visualDelta = Math.min(delta, 3.2);
-          const scale = 1 - 0.042 * visualDelta;
-          const tyPx = 18 * visualDelta + proxy.enterOffsetPx;
+          // Subtle anticipation breath on active front card only so scroll feels tactile immediately
+          const frontWeight = delta < 0.08 ? 1 - delta / 0.08 : 0;
+          const breath = prefersReduced ? 0 : easeOutSine(smoothDwell) * frontWeight;
+          const dwellY = -10 * breath;
+          const dwellZ = 10 * breath;
+          const dwellRotX = 1.6 * breath + frontVelX * frontWeight;
+          const dwellScale = 1 + 0.005 * breath;
+
+          const scale = (1 - 0.046 * visualDelta) * dwellScale;
+          const tyPx = 20 * visualDelta + smoothEnterPx + dwellY;
+          const zPx = prefersReduced ? 0 : -36 * visualDelta + dwellZ;
+          const rotX = prefersReduced ? 0 : -3.2 * Math.min(visualDelta, 1.5) + dwellRotX;
           const opacity = delta > 3.2 ? Math.max(0, 1 - (delta - 3.2)) : 1;
-          const veilOpacity = Math.min(0.24, visualDelta * 0.075);
-          slot.style.transform = `translate3d(0px, ${tyPx.toFixed(1)}px, 0px) scale(${scale.toFixed(4)}) rotateX(0deg)`;
+          const veilOpacity = Math.min(0.22, visualDelta * 0.07);
+
+          slot.style.transform = `translate3d(0px, ${tyPx.toFixed(1)}px, ${zPx.toFixed(1)}px) scale(${scale.toFixed(4)}) rotateX(${rotX.toFixed(2)}deg)`;
           slot.style.opacity = opacity.toFixed(3);
           slot.style.pointerEvents = delta < 0.15 ? 'auto' : 'none';
           if (veil) veil.style.opacity = veilOpacity.toFixed(3);
         }
       }
 
-      const nextActive = Math.max(0, Math.min(totalSlides - 1, Math.round(effectiveProgress)));
+      const nextActive = Math.max(0, Math.min(totalSlides - 1, Math.round(masterProg)));
       if (nextActive !== activeIdxRef.current) {
         activeIdxRef.current = nextActive;
         setActiveIdx(nextActive);
       }
     };
 
-    const quickNorm = gsap.quickTo(proxy, 'norm', {
-      duration: 0.42,
-      ease: 'power3.out',
-      onUpdate: renderCards,
-    });
-
-    const quickEnter = gsap.quickTo(proxy, 'enterOffsetPx', {
-      duration: 0.35,
-      ease: 'power2.out',
-      onUpdate: renderCards,
-    });
-
-    const syncScroll = (immediate = false) => {
-      const slots = slotRefs.current;
-      const veils = veilRefs.current;
-
-      if (mobileQuery.matches) {
-        gsap.killTweensOf(proxy);
-        stage.style.transform = '';
-        for (let i = 0; i < totalSlides; i++) {
-          if (slots[i]) {
-            slots[i].style.transform = '';
-            slots[i].style.opacity = '';
-            slots[i].style.pointerEvents = '';
-          }
-          if (veils[i]) veils[i].style.opacity = '0';
-        }
-        return;
-      }
-
-      const { vh, maxScroll, activeRange } = getTrackMetrics();
-      const trackRect = track.getBoundingClientRect();
-      const scrolled = -trackRect.top;
-
-      // Bulletproof transform-pinned stage (immune to SiteShell transform context)
-      const pinnedY = Math.max(0, Math.min(maxScroll, scrolled));
-      stage.style.transform = `translate3d(0px, ${pinnedY.toFixed(1)}px, 0px)`;
-
-      // Pull Card 1 gently up toward the intro at scroll=0, then glide to dead-center when pinned
-      const enterRatio = Math.max(0, Math.min(1, trackRect.top / Math.max(180, vh * 0.32)));
-      const targetEnterPx = -enterRatio * Math.min(108, vh * 0.12);
-      const targetNorm = Math.max(0, Math.min(1, scrolled / activeRange));
-
-      if (immediate || reducedMotionQuery.matches) {
-        gsap.killTweensOf(proxy);
-        proxy.norm = targetNorm;
-        proxy.enterOffsetPx = targetEnterPx;
-        renderCards();
-      } else {
-        quickNorm(targetNorm);
-        quickEnter(targetEnterPx);
-      }
-    };
-
-    const onScroll = () => syncScroll(false);
-    const onResize = () => syncScroll(true);
+    const tick = () => stepEngine(false);
+    const syncImmediate = () => stepEngine(true);
 
     const onKeyDown = (e) => {
       if (mobileQuery.matches || lightboxOpenRef.current) return;
@@ -322,21 +364,20 @@ export default function SlideDeckCaseStudy({ project }) {
       }
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    syncImmediate();
+    gsap.ticker.add(tick);
+    window.addEventListener('resize', syncImmediate, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     if (mobileQuery.addEventListener) {
-      mobileQuery.addEventListener('change', onResize);
+      mobileQuery.addEventListener('change', syncImmediate);
     }
-    syncScroll(true);
 
     return () => {
-      gsap.killTweensOf(proxy);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      gsap.ticker.remove(tick);
+      window.removeEventListener('resize', syncImmediate);
       window.removeEventListener('keydown', onKeyDown);
       if (mobileQuery.removeEventListener) {
-        mobileQuery.removeEventListener('change', onResize);
+        mobileQuery.removeEventListener('change', syncImmediate);
       }
     };
   }, [getTrackMetrics, jumpToSlide, totalSlides, totalTransitions]);

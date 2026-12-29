@@ -240,8 +240,8 @@
   align-items: center;
   justify-content: center;
   padding: calc(var(--nav-height, 76px) + 4px) clamp(20px, 5vw, 72px) 28px;
-  perspective: 1200px;
-  perspective-origin: 50% 45%;
+  perspective: 1400px;
+  perspective-origin: 50% 46%;
   overflow: visible;
   pointer-events: none;
   will-change: transform;
