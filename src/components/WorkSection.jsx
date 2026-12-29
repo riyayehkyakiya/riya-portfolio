@@ -434,11 +434,11 @@ function titleCase(str) {
 
 function drawPlaqueCanvas(canvas, project) {
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, 640, 260);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.textBaseline = 'alphabetic';
 
-  const title = titleCase(project.title);
-  const maxW = 580;
+  const title = project.displayTitle || titleCase(project.title);
+  const maxW = canvas.width - 60;
   let fontSize = 72;
   ctx.fillStyle = '#141413';
   ctx.font = `700 ${fontSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
@@ -560,7 +560,7 @@ export default function WorkSection() {
         const extra = PROJECT_LENSES[p.slug] || {};
         return {
           ...p,
-          displayTitle: titleCase(p.title),
+          displayTitle: p.displayTitle || titleCase(p.title),
           coverSrc: p.cardImage || auraDataUrl,
           domain: extra.domain || p.basis || '',
           highlights: extra.highlights || p.highlights || [],
@@ -868,11 +868,11 @@ export default function WorkSection() {
     const frameGeo = new THREE.BoxGeometry(PW + 0.044, PH + 0.044, 0.05);
     const frameMat = new THREE.MeshBasicMaterial({ color: '#141413' });
     const planeGeo = new THREE.PlaneGeometry(PW, PH);
-    const plaqueGeo = new THREE.PlaneGeometry(0.92, (0.92 * 260) / 640);
+    const plaqueGeo = new THREE.PlaneGeometry(PW, (PW * 260) / 946);
 
     const plaqueEntries = projects.map((proj) => {
       const c = document.createElement('canvas');
-      c.width = 640;
+      c.width = 946;
       c.height = 260;
       drawPlaqueCanvas(c, proj);
       const tex = new THREE.CanvasTexture(c);
@@ -936,7 +936,7 @@ export default function WorkSection() {
       exhibitPlanes.push(plane);
 
       const plaque = new THREE.Mesh(plaqueGeo, plaqueMaterials[projectIndex]);
-      plaque.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.24, 0.02);
+      plaque.position.set(0, PY - PH / 2 - 0.24, 0.02);
       group.add(plaque);
 
       scene.add(group);

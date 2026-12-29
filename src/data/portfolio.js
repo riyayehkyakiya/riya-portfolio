@@ -86,7 +86,8 @@ export const portfolioData = {
       orderLabel: '01',
       duration: 'may – jun 2026',
       basis: 'ideation',
-      title: 'spotify aura',
+      title: 'Spotify Aura - a GenAI integration',
+      displayTitle: 'Spotify Aura - a GenAI integration',
       cardRole: 'ai-pm · live prototype',
       /**
        * Card visual theme — stays strictly inside the white + terracotta + warm sand + pastel yellow palette:
@@ -95,11 +96,10 @@ export const portfolioData = {
       theme: 'terracotta',
       accentHex: '#C85A3A',
       /**
-       * Optional: replace the built-in preview with a static image in `public/`.
-       * Aura uses the live re-themed Deep Focus Recovery Arc screen component.
+       * Static cover image in `public/`.
        */
-      cardImage: '',
-      cardVisualType: 'aura',
+      cardImage: asset('/cover-aura.png'),
+      cardVisualType: 'image',
       bannerRole: 'AI-PM Case Study + Interactive Prototype',
       metadata: [
         { label: 'ROLE', value: 'AI Product Manager' },
