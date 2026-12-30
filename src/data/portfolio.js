@@ -95,13 +95,19 @@ export const portfolioData = {
        * 'terracotta' | 'sand' | 'yellow'
        */
       theme: 'terracotta',
-      accentHex: '#C85A3A',
+      accentHex: '#1DB954',
       /**
        * Static cover image in `public/`.
        */
       cardImage: asset('/cover-aura.png'),
       cardVisualType: 'image',
+      directCaseStudy: true,
       bannerRole: 'AI-PM Case Study + Interactive Prototype',
+      readTime: '~4 min read',
+      pmFocus: 'GenAI · Adaptive Listening',
+      deckHeadline: 'Spotify Aura: A GenAI Integration',
+      deckSubtitle:
+        'A GenAI product integration for Spotify that turns natural-language mood prompts into adaptive 4-phase listening arcs, sensing skip and dwell signals without biometrics to lift Premium conversion, session depth, and retention.',
       metadata: [
         { label: 'ROLE', value: 'AI Product Manager' },
         { label: 'FOCUS', value: 'AI-PM · Discovery · Personalization' },
@@ -112,11 +118,23 @@ export const portfolioData = {
        * Add your live deployed Aura demo URL here when ready (e.g. 'https://aura-demo.vercel.app').
        */
       liveDemo: {
-        url: 'https://vibe-adapt.vercel.app/',
-        ctaLabel: 'launch live interactive demo ↗',
+        url: 'https://riyayehkyakiya.github.io/spotify-aura/',
+        ctaLabel: 'VIEW PROTOTYPE ↗',
         placeholderNote:
-          'Interactive demo live at https://vibe-adapt.vercel.app/.',
+          'Interactive prototype live at https://riyayehkyakiya.github.io/spotify-aura/.',
       },
+      listHoverMockups: [
+        {
+          src: asset('/aura/mockup-compose.png'),
+          alt: 'Spotify Aura natural-language mood composer screen',
+          caption: '01 MOOD COMPOSER',
+        },
+        {
+          src: asset('/aura/mockup-playing.png'),
+          alt: 'Spotify Aura Deep Focus Recovery Arc live playing screen',
+          caption: '02 LIVE ADAPTIVE ARC',
+        },
+      ],
       introParagraph:
         'Aura is a concept AI layer for Spotify that translates subtle listener mood, time-of-day context, and natural-language intent into adaptive playlists, solving decision fatigue without breaking listener trust.',
       highlightedPhrases: ['adaptive playlists', 'decision fatigue'],
@@ -131,6 +149,56 @@ export const portfolioData = {
         { value: '0→1', label: 'AI Feature Concept & PRD' },
         { value: 'Live', label: 'Interactive Prototype Flow' },
         { value: '3 Pillars', label: 'Intent · Context · Control' },
+      ],
+      slides: [
+        {
+          index: '01',
+          label: 'Problem & Market',
+          caption: 'Cognitive state mismatch, competitive gaps across streaming and wellness apps, and Spotify scale',
+          src: asset('/aura/01_Problem_Market.png'),
+        },
+        {
+          index: '02',
+          label: 'Why GenAI',
+          caption: 'Why backward-looking ML fails emotional regulation and what present-moment GenAI unlocks',
+          src: asset('/aura/02_Why_GenAI.png'),
+        },
+        {
+          index: '03',
+          label: 'Users & Trade-offs',
+          caption: 'Core personas across focus, emotional processing, and recovery plus deliberate product cuts',
+          src: asset('/aura/03_Users_Tradeoffs.png'),
+        },
+        {
+          index: '04',
+          label: 'Aura Flow',
+          caption: 'End-to-end 4-screen mobile journey from mood expression to silent recalibration and reflection',
+          src: asset('/aura/04_Aura_Flow.png'),
+        },
+        {
+          index: '05',
+          label: 'Solution Deep Dive',
+          caption: 'Five-layer GenAI architecture and key differentiators without intrusive biometrics',
+          src: asset('/aura/05_Solution_Deep_Dive.png'),
+        },
+        {
+          index: '06',
+          label: 'AI System & MVP',
+          caption: 'Safety-first JSON arc pipeline, golden eval targets, phased v0-v2 rollout, and guardrails',
+          src: asset('/aura/06_AI_System_MVP.png'),
+        },
+        {
+          index: '07',
+          label: 'Impact',
+          caption: 'Modeled business impact across Premium conversion, churn reduction, and session depth',
+          src: asset('/aura/07_Impact.png'),
+        },
+        {
+          index: '08',
+          label: 'Risks',
+          caption: 'Risk analysis and mitigations across safety, privacy, latency, user trust, scalability, and adoption',
+          src: asset('/aura/08_Risks.png'),
+        },
       ],
       sections: [
         {

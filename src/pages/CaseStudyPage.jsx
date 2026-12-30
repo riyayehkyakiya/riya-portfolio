@@ -42,6 +42,11 @@ function makeShortTabLabel(sec, idx) {
 export default function CaseStudyPage() {
   const { slug } = useParams();
 
+  const matchedProject = portfolioData.projects.find((p) => p.slug === slug);
+  if (matchedProject?.slides?.length) {
+    return <SlideDeckCaseStudy project={matchedProject} />;
+  }
+
   if (slug === 'aura-spotify') {
     return <AuraCaseStudy />;
   }
@@ -52,11 +57,6 @@ export default function CaseStudyPage() {
 
   if (slug === 'mkt-leakage') {
     return <OlistCaseStudy />;
-  }
-
-  const matchedProject = portfolioData.projects.find((p) => p.slug === slug);
-  if (matchedProject?.slides?.length) {
-    return <SlideDeckCaseStudy project={matchedProject} />;
   }
 
   return <GenericDossierCaseStudy slug={slug} />;
