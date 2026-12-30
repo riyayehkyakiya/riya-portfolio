@@ -562,6 +562,7 @@ export default function WorkSection() {
         return {
           ...p,
           displayTitle: p.displayTitle || titleCase(p.title),
+          listTitle: p.listTitle || p.displayTitle || titleCase(p.title),
           coverSrc: p.cardImage || auraDataUrl,
           domain: extra.domain || p.basis || '',
           highlights: extra.highlights || p.highlights || [],
@@ -1813,9 +1814,22 @@ export default function WorkSection() {
                     }
                     onClick={() => openProjectOverlay(idx)}
                   >
-                    <span className="wg-list-dot" aria-hidden="true" />
-                    <span className="wg-list-title">{p.displayTitle}</span>
-                    <span className="wg-list-tagline">{p.cardRole || p.bannerRole}</span>
+                    <span className="wg-list-glyph" aria-hidden="true">
+                      <svg
+                        className="wg-list-px"
+                        viewBox="0 0 9 9"
+                        width="18"
+                        height="18"
+                        shapeRendering="crispEdges"
+                      >
+                        <rect x="3" y="0" width="3" height="3" fill="#C85A3A" />
+                        <rect x="0" y="3" width="3" height="3" fill="#C85A3A" />
+                        <rect x="6" y="3" width="3" height="3" fill="#C85A3A" />
+                        <rect x="3" y="6" width="3" height="3" fill="#C85A3A" />
+                        <rect x="3" y="3" width="3" height="3" fill="#FCE588" />
+                      </svg>
+                    </span>
+                    <span className="wg-list-title">{p.listTitle}</span>
                   </button>
                 ))}
               </div>

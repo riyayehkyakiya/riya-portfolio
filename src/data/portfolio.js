@@ -88,6 +88,7 @@ export const portfolioData = {
       basis: 'ideation',
       title: 'Spotify Aura - a GenAI integration',
       displayTitle: 'Spotify Aura - a GenAI integration',
+      listTitle: 'Spotify Aura',
       cardRole: 'ai-pm · live prototype',
       /**
        * Card visual theme — stays strictly inside the white + terracotta + warm sand + pastel yellow palette:
@@ -475,48 +476,54 @@ export const portfolioData = {
 
   skillsSection: {
     title: 'skills',
-    subtitle: 'methods / tools / technical',
+    subtitle: 'skills & stack',
     groups: [
       {
-        category: 'Methods',
+        category: 'Discovery & Strategy',
         items: [
-          'Product Strategy',
-          'A/B Experimentation',
+          'User Discovery',
+          'User Research',
+          'Surveys',
           'Funnel & Cohort Analysis',
+          'Product Strategy',
+          'RICE Prioritization',
           'Monetization & Pricing',
           'PRD & Roadmapping',
-          'User Discovery',
+          'Data Modeling',
+        ],
+      },
+      {
+        category: 'Design & Prototyping',
+        items: [
+          'UI/UX Design',
+          'Graphic Design',
+          'LLM Prototyping',
+          'Prompt Engineering',
+          'Vibe Coding',
+        ],
+      },
+      {
+        category: 'Experimentation & AI',
+        items: [
+          'A/B Experimentation',
+          'Statistical Testing',
           'AI Product & Evals',
           'KPI & North Star Design',
-          'RICE Prioritization',
         ],
       },
-      {
-        category: 'Tools',
-        items: [
-          'Power BI',
-          'Figma',
-          'Amplitude / Mixpanel',
-          'Notion',
-          'Jira & Linear',
-          'Excel / Sheets',
-          'Miro',
-          'Google Analytics',
-        ],
-      },
-      {
-        category: 'Technical',
-        items: [
-          'SQL',
-          'Python (Pandas / NumPy)',
-          'Prompt Engineering',
-          'LLM Prototyping',
-          'Statistical Testing',
-          'Data Modeling',
-          'APIs & JSON',
-          'HTML / CSS / JS',
-        ],
-      },
+    ],
+    techStack: [
+      { id: 'figma', name: 'Figma' },
+      { id: 'canva', name: 'Canva' },
+      { id: 'html', name: 'HTML5' },
+      { id: 'css', name: 'CSS3' },
+      { id: 'sql', name: 'SQL' },
+      { id: 'python', name: 'Python' },
+      { id: 'powerbi', name: 'Power BI' },
+      { id: 'excel', name: 'Excel' },
+      { id: 'ga', name: 'Google Analytics' },
+      { id: 'amplitude', name: 'Amplitude' },
+      { id: 'notion', name: 'Notion' },
     ],
   },
 
