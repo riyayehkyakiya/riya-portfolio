@@ -4270,13 +4270,20 @@ varying float vFogDepth;
 uniform sampler2D uMap;
 uniform float uColorMix;
 
+vec3 linearToSrgb(vec3 c) {
+  vec3 lo = c * 12.92;
+  vec3 hi = pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) * 1.055 - 0.055;
+  return mix(lo, hi, step(vec3(0.0031308), c));
+}
+
 void main() {
   vec4 tex = texture2D(uMap, vUv);
-  float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+  vec3 texSrgb = linearToSrgb(tex.rgb);
+  float luma = dot(texSrgb, vec3(0.299, 0.587, 0.114));
   // Soft warm-paper monochrome resting state
   vec3 mono = vec3(luma) * vec3(1.01, 0.995, 0.975);
   mono = mix(vec3(0.5), mono, 0.94);
-  vec3 col = mix(mono, tex.rgb, clamp(uColorMix, 0.0, 1.0));
+  vec3 col = mix(mono, texSrgb, clamp(uColorMix, 0.0, 1.0));
   float fogFactor = smoothstep(10.0, 46.0, vFogDepth);
   col = mix(col, vec3(0.9608, 0.9490, 0.9216), fogFactor); // #F5F2EB
   gl_FragColor = vec4(col, 1.0);
