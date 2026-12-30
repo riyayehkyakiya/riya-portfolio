@@ -2389,22 +2389,17 @@ body [role='radio'] {
   background: var(--rd-mat);
   border: 1px solid rgba(20, 20, 19, 0.12);
   text-align: center;
-  cursor: pointer;
+  cursor: default;
   transform-origin: 50% 0%;
   rotate: var(--sway, 0deg);
   transform: rotate(var(--tilt, -1.4deg));
   will-change: transform, rotate;
-  transition:
-    transform 0.36s var(--ease-out),
-    border-color 0.25s ease;
+  transition: transform 0.36s var(--ease-out);
 }
 
-.ab-garland-card:hover,
-.ab-garland-card:focus-visible {
+.ab-garland-card:hover {
   rotate: 0deg;
   transform: rotate(0deg);
-  border-color: var(--rd-accent);
-  outline: none;
 }
 
 .ab-garland-mat {
@@ -2425,11 +2420,6 @@ body [role='radio'] {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.65s var(--ease-out);
-}
-
-.ab-garland-card:hover .ab-garland-frame img {
-  transform: scale(1.04);
 }
 
 .ab-garland-caption {
@@ -2448,77 +2438,6 @@ body [role='radio'] {
   font-size: 9.5px;
   color: var(--rd-ink-soft);
   white-space: nowrap;
-}
-
-/* Lightbox */
-.ab-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: rgba(14, 14, 14, 0.82);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.ab-lightbox-sheet {
-  width: min(680px, 100%);
-  background: var(--rd-paper);
-  border: 1px solid rgba(20, 20, 19, 0.2);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ab-lightbox-bar,
-.ab-lightbox-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.ab-lightbox-bar--end {
-  justify-content: flex-end;
-}
-
-.ab-lightbox-close,
-.ab-lightbox-nav button {
-  border: 0;
-  background: transparent;
-  font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  color: var(--rd-ink);
-  cursor: pointer;
-  padding: 4px 6px;
-}
-
-.ab-lightbox-close:hover,
-.ab-lightbox-nav button:hover {
-  color: var(--rd-accent);
-}
-
-.ab-lightbox-img {
-  width: 100%;
-  max-height: 68vh;
-  object-fit: contain;
-  background: #ffffff;
-  display: block;
-}
-
-.ab-lightbox-cap {
-  font-family: var(--font-hand);
-  font-size: 24px;
-  color: var(--rd-ink);
-}
-
-.ab-lightbox-nav {
-  display: flex;
-  gap: 12px;
 }
 
 /* ============================================================================

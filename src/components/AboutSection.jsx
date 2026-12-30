@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { portfolioData } from '../data/portfolio';
 import VikiLink from './VikiLink';
 import PixelHeading from './PixelHeading';
@@ -10,7 +10,7 @@ function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
-function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registerCard, side }) {
+function PhotoGarland({ items, offset, tilts, label, spineRef, registerCard, side }) {
   return (
     <div className={`ab-garland-track ab-garland-track--${side}`}>
       <span className="ab-garland-dome" aria-hidden="true" />
@@ -23,14 +23,10 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
                 className={`ab-garland-thread ${idx === 0 ? 'ab-garland-thread--lead' : ''}`}
                 aria-hidden="true"
               />
-              <button
+              <div
                 ref={(el) => registerCard(globalIdx, el)}
-                type="button"
                 className="ab-garland-card"
-                data-cta-cursor=""
                 style={{ '--tilt': tilts[idx % tilts.length] }}
-                onClick={() => onSelect(globalIdx)}
-                aria-label={`View photo: ${photo.caption}`}
               >
                 <figure className="ab-garland-mat">
                   <div className="ab-garland-frame">
@@ -42,7 +38,7 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
                   </div>
                   <figcaption className="ab-garland-caption">{photo.caption}</figcaption>
                 </figure>
-              </button>
+              </div>
             </div>
           );
         })}
@@ -61,7 +57,6 @@ function PhotoGarland({ items, offset, tilts, onSelect, label, spineRef, registe
  */
 export default function AboutSection() {
   const { aboutSection, site } = portfolioData;
-  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(null);
 
   const leftSpineRef = useRef(null);
   const rightSpineRef = useRef(null);
@@ -70,7 +65,6 @@ export default function AboutSection() {
   const photos = aboutSection.polaroids || [];
   const leftPhotos = photos.slice(0, 3);
   const rightPhotos = photos.slice(3, 6);
-  const activePhoto = selectedPhotoIdx !== null ? photos[selectedPhotoIdx] : null;
 
   const registerCard = (index, el) => {
     cardRefs.current[index] = el;
@@ -183,23 +177,6 @@ export default function AboutSection() {
     };
   }, []);
 
-  useEffect(() => {
-    if (selectedPhotoIdx === null) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedPhotoIdx(null);
-      if (e.key === 'ArrowRight') {
-        setSelectedPhotoIdx((prev) => (prev === null ? null : (prev + 1) % photos.length));
-      }
-      if (e.key === 'ArrowLeft') {
-        setSelectedPhotoIdx((prev) =>
-          prev === null ? null : (prev - 1 + photos.length) % photos.length
-        );
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedPhotoIdx, photos.length]);
-
   return (
     <section id="about-section" aria-labelledby="about-heading" className="rd-about-section">
       <div className="ab-triptych">
@@ -209,7 +186,6 @@ export default function AboutSection() {
             items={leftPhotos}
             offset={0}
             tilts={LEFT_TILTS}
-            onSelect={setSelectedPhotoIdx}
             label="Personal photo garland (left)"
             spineRef={leftSpineRef}
             registerCard={registerCard}
@@ -236,7 +212,6 @@ export default function AboutSection() {
             items={rightPhotos}
             offset={3}
             tilts={RIGHT_TILTS}
-            onSelect={setSelectedPhotoIdx}
             label="Personal photo garland (right)"
             spineRef={rightSpineRef}
             registerCard={registerCard}
@@ -278,57 +253,6 @@ export default function AboutSection() {
           </div>
         </div>
       </div>
-
-      {/* Minimal Photo Lightbox */}
-      {activePhoto && (
-        <div
-          className="ab-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activePhoto.caption}
-          data-no-cta-cursor=""
-          onClick={() => setSelectedPhotoIdx(null)}
-        >
-          <div className="ab-lightbox-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="ab-lightbox-bar ab-lightbox-bar--end">
-              <button
-                type="button"
-                className="ab-lightbox-close"
-                data-cta-cursor=""
-                onClick={() => setSelectedPhotoIdx(null)}
-              >
-                CLOSE ×
-              </button>
-            </div>
-            <img
-              src={activePhoto.image}
-              alt={activePhoto.caption}
-              className="ab-lightbox-img"
-            />
-            <div className="ab-lightbox-foot">
-              <span className="ab-lightbox-cap">{activePhoto.caption}</span>
-              <div className="ab-lightbox-nav">
-                <button
-                  type="button"
-                  data-cta-cursor=""
-                  onClick={() =>
-                    setSelectedPhotoIdx((selectedPhotoIdx - 1 + photos.length) % photos.length)
-                  }
-                >
-                  ← prev
-                </button>
-                <button
-                  type="button"
-                  data-cta-cursor=""
-                  onClick={() => setSelectedPhotoIdx((selectedPhotoIdx + 1) % photos.length)}
-                >
-                  next →
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
