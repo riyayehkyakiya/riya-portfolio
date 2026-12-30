@@ -2222,8 +2222,14 @@ body [role='radio'] {
 /* 2-Column Architectural Closing Band: How I Landed Here | Say Hi About */
 .ab-closing {
   max-width: 920px;
-  margin: clamp(64px, 8vh, 96px) auto 0;
+  margin: clamp(32px, 4vh, 48px) auto 0;
   padding: 0 clamp(22px, 4vw, 48px) 16px;
+}
+
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  .ab-closing {
+    margin-top: -6px;
+  }
 }
 
 .ab-closing-divider {
@@ -2333,7 +2339,7 @@ body [role='radio'] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 12px;
+  padding-bottom: 0;
   will-change: transform;
 }
 
