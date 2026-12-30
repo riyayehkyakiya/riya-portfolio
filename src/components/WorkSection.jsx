@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
 import { portfolioData } from '../data/portfolio';
 import PixelHeading from './PixelHeading';
+import VikiLink from './VikiLink';
 import '../styles/volumetric.css';
 
 /* ============================================================================
@@ -1492,14 +1493,12 @@ export default function WorkSection() {
         <div className="wg-caption">
           <div className="wg-headline-row wg-reveal-ctrl" style={{ animationDelay: '380ms' }}>
             <PixelHeading id="work-heading" text="work gallery" align="left" className="wg-pixel-heading" />
-            <button
-              type="button"
+            <VikiLink
+              label="VIEW ALL PROJECTS →"
+              srLabel="View all projects"
               className="wg-view-all"
-              data-cta-cursor=""
               onClick={openListView}
-            >
-              VIEW ALL PROJECTS →
-            </button>
+            />
           </div>
         </div>
       </div>

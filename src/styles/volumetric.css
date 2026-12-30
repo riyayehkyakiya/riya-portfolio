@@ -17,13 +17,14 @@
   z-index: 24;
   background: transparent;
   border-top: 0;
-  padding: 10px clamp(20px, 3vw, 48px) 14px;
+  padding: 0 clamp(20px, 3vw, 48px) 16px;
   pointer-events: none;
 }
 
 .rd-page-work .rd-footer-inner {
   max-width: none;
-  padding: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(20, 20, 19, 0.12);
 }
 
 .rd-page-work .rd-footer-meta {
@@ -143,11 +144,11 @@
   pointer-events: auto;
 }
 
-/* Bottom-Left Caption Block (sits cleanly above our pinned Footer) */
+/* Bottom-Left Caption Block (sits comfortably above the footer hairline) */
 .wg-caption {
   position: absolute;
   left: clamp(20px, 3vw, 48px);
-  bottom: clamp(46px, calc(54 * var(--u)), 74px);
+  bottom: clamp(72px, calc(82 * var(--u)), 104px);
 }
 
 .wg-headline-row {
@@ -161,22 +162,7 @@
 }
 
 .wg-view-all {
-  min-height: 24px;
-  margin-bottom: 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--wg-ink);
-  font-family: var(--wg-mono);
-  font-size: max(11px, calc(11 * var(--u)));
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0 0 10px rgba(253, 251, 247, 0.6);
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.wg-view-all:hover {
-  color: var(--wg-terra);
-  border-color: var(--wg-terra);
+  margin-bottom: 4px;
 }
 
 /* Masked Entrance Animations */
