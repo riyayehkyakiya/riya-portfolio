@@ -852,9 +852,9 @@
   margin: 0;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(330px, 440px);
+  grid-template-columns: minmax(0, 1fr) minmax(490px, 610px);
   align-items: center;
-  gap: clamp(24px, 3.6vw, 56px);
+  gap: clamp(24px, 3vw, 48px);
 }
 
 .wg-list {
@@ -932,8 +932,89 @@
 .wg-list-stage {
   position: relative;
   width: 100%;
-  height: min(64vh, 520px);
+  height: min(74vh, 650px);
   pointer-events: none;
+}
+
+.wg-list-idle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wg-list-idle.is-hidden {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+}
+
+.wg-list-perch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wg-list-bird {
+  display: block;
+  width: 25px;
+  height: 25px;
+  margin-bottom: -1px;
+  transform-origin: 50% 100%;
+  animation: wg-bird-bob 2.8s ease-in-out infinite;
+}
+
+.wg-list-bird-eye {
+  animation: wg-bird-blink 4.6s steps(1, end) infinite;
+}
+
+.wg-list-perch-line {
+  position: relative;
+  width: 88px;
+  height: 1px;
+  background: rgba(20, 20, 19, 0.22);
+}
+
+.wg-list-perch-line::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: 3px;
+  height: 3px;
+  background: #C85A3A;
+}
+
+.wg-list-idle-hint {
+  font-family: var(--wg-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: rgba(20, 20, 19, 0.46);
+  text-shadow: 0 0 10px rgba(253, 251, 247, 0.78);
+}
+
+@keyframes wg-bird-bob {
+  0%, 100% {
+    transform: scaleX(-1) translateY(0);
+  }
+  50% {
+    transform: scaleX(-1) translateY(-2px);
+  }
+}
+
+@keyframes wg-bird-blink {
+  0%, 92%, 100% {
+    fill: #FDFBF7;
+  }
+  94%, 97% {
+    fill: #141413;
+  }
 }
 
 .wg-list-mockups {
@@ -954,7 +1035,7 @@
 .wg-list-phones {
   position: relative;
   width: 100%;
-  height: calc(100% - 34px);
+  height: calc(100% - 46px);
 }
 
 .wg-list-phone {
@@ -967,9 +1048,9 @@
 }
 
 .wg-list-phone--back {
-  width: clamp(168px, 14vw, 218px);
-  left: 4%;
-  top: 53%;
+  width: clamp(190px, min(17.8vw, 28.5vh), 258px);
+  left: 3%;
+  top: 52%;
   z-index: 1;
   opacity: 0;
   transform: translate3d(-16px, calc(-46% + 28px), 0) rotate(-7deg) scale(0.91);
@@ -981,11 +1062,11 @@
 
 .wg-list-mockups.is-visible .wg-list-phone--back {
   opacity: 1;
-  transform: translate3d(0, -46%, 0) rotate(-4.2deg) scale(0.96);
+  transform: translate3d(0, -46%, 0) rotate(-4deg) scale(0.97);
 }
 
 .wg-list-phone--front {
-  width: clamp(180px, 15.2vw, 234px);
+  width: clamp(210px, min(19.8vw, 31.6vh), 286px);
   right: 2%;
   top: 47%;
   z-index: 2;
@@ -999,17 +1080,21 @@
 
 .wg-list-mockups.is-visible .wg-list-phone--front {
   opacity: 1;
-  transform: translate3d(0, -52%, 0) rotate(3deg) scale(1);
+  transform: translate3d(0, -52%, 0) rotate(2.8deg) scale(1);
 }
 
 .wg-list-mockups-caption {
-  margin-top: 8px;
-  font-family: var(--wg-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(20, 20, 19, 0.56);
-  text-shadow: 0 0 10px rgba(253, 251, 247, 0.72);
+  margin-top: 12px;
+  max-width: 100%;
+  text-align: center;
+  font-family: var(--wg-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: rgba(20, 20, 19, 0.72);
+  text-shadow: 0 0 12px rgba(253, 251, 247, 0.85);
   opacity: 0;
   transform: translateY(8px);
   transition:

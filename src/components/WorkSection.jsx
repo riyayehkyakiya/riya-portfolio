@@ -1840,6 +1840,41 @@ export default function WorkSection() {
                 ))}
               </div>
               <div className="wg-list-stage" aria-hidden="true">
+                {(() => {
+                  const hoveredProject =
+                    projects.find((item) => item.slug === hoveredListSlug) || null;
+                  const hasActiveMockups = Boolean(hoveredProject?.listHoverMockups?.length);
+                  return (
+                    <div className={`wg-list-idle ${hasActiveMockups ? 'is-hidden' : ''}`}>
+                      <div className="wg-list-perch">
+                        <svg
+                          className="wg-list-bird"
+                          viewBox="0 0 5 5"
+                          width="25"
+                          height="25"
+                          shapeRendering="crispEdges"
+                          aria-hidden="true"
+                        >
+                          <rect x="1" y="0" width="2" height="1" fill="#141413" />
+                          <rect x="0" y="1" width="2" height="1" fill="#141413" />
+                          <rect className="wg-list-bird-eye" x="2" y="1" width="1" height="1" fill="#FDFBF7" />
+                          <rect x="3" y="1" width="1" height="1" fill="#141413" />
+                          <rect x="4" y="1" width="1" height="1" fill="#C85A3A" />
+                          <rect x="1" y="2" width="3" height="1" fill="#141413" />
+                          <rect x="1" y="3" width="2" height="1" fill="#141413" />
+                          <rect x="1" y="4" width="1" height="1" fill="#141413" />
+                          <rect x="3" y="4" width="1" height="1" fill="#141413" />
+                        </svg>
+                        <span className="wg-list-perch-line" />
+                      </div>
+                      <span className="wg-list-idle-hint">
+                        {hoveredListSlug === null
+                          ? 'hover a project to preview'
+                          : 'click to open case study'}
+                      </span>
+                    </div>
+                  );
+                })()}
                 {projects
                   .filter((p) => p.listHoverMockups?.length)
                   .map((p) => (
@@ -1860,11 +1895,12 @@ export default function WorkSection() {
                         ))}
                       </div>
                       <div className="wg-list-mockups-caption">
-                        {p.listHoverMockups
-                          .slice(0, 2)
-                          .map((m) => m.caption)
-                          .filter(Boolean)
-                          .join(' · ')}
+                        {p.listHoverIntro ||
+                          p.listHoverMockups
+                            .slice(0, 2)
+                            .map((m) => m.caption)
+                            .filter(Boolean)
+                            .join(' · ')}
                       </div>
                     </div>
                   ))}
