@@ -1930,9 +1930,9 @@ body [role='radio'] {
 }
 
 .pr-stack-label {
-  font-family: var(--font-sans);
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 700;
+  font-family: var(--font-code);
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: 400;
   line-height: 1;
   letter-spacing: 0.02em;
   color: var(--rd-ink);
