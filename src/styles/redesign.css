@@ -1958,34 +1958,27 @@ body [role='radio'] {
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 14px;
-  background: rgba(250, 246, 239, 0.86);
-  border: 1px solid rgba(20, 20, 19, 0.13);
-  padding: 10px 0;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  box-shadow: 0 10px 26px -22px rgba(20, 20, 19, 0.25);
-}
-
-.pr-stack-track::before,
-.pr-stack-track::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 36px;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.pr-stack-track::before {
-  left: 0;
-  background: linear-gradient(to right, rgba(250, 246, 239, 0.96), transparent);
-}
-
-.pr-stack-track::after {
-  right: 0;
-  background: linear-gradient(to left, rgba(250, 246, 239, 0.96), transparent);
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 28px,
+    #000 84px,
+    #000 calc(100% - 84px),
+    rgba(0, 0, 0, 0.25) calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 28px,
+    #000 84px,
+    #000 calc(100% - 84px),
+    rgba(0, 0, 0, 0.25) calc(100% - 28px),
+    transparent 100%
+  );
 }
 
 .pr-stack-belt {
@@ -2023,18 +2016,14 @@ body [role='radio'] {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
   flex-shrink: 0;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   outline: none;
 }
 
 .pr-stack-item:hover,
 .pr-stack-item:focus-visible {
-  transform: translateY(-2px) scale(1.1);
-  background: rgba(20, 20, 19, 0.05);
+  transform: translateY(-2px) scale(1.12);
 }
 
 .pr-stack-item svg {

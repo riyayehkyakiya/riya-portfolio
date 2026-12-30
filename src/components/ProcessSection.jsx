@@ -218,18 +218,6 @@ function TechStackIcon({ id }) {
         </svg>
       );
 
-    case 'amplitude':
-      return (
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <circle cx="16" cy="16" r="14.5" fill="#1E61F0" />
-          <path
-            d="M6.4 18.8c1.5 0 2.5-.9 3.5-3.1l2.8-6.4c.5-1.1 1.2-1.7 2.1-1.7.9 0 1.6.6 2 1.8l3.5 11.4c.4 1.3.9 1.9 1.6 1.9.8 0 1.5-.8 2.2-2.6l1.9.8c-.9 2.7-2.4 4.1-4.3 4.1-1.8 0-3-1.2-3.7-3.5l-3.2-10.3-2.6 5.9c-1.2 2.8-2.9 4.2-5.3 4.2h-.5v-2.5z"
-            fill="#FFFFFF"
-          />
-          <path d="M10.4 17.5h9.5" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" />
-        </svg>
-      );
-
     case 'notion':
       return (
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">

@@ -522,7 +522,6 @@ export const portfolioData = {
       { id: 'powerbi', name: 'Power BI' },
       { id: 'excel', name: 'Excel' },
       { id: 'ga', name: 'Google Analytics' },
-      { id: 'amplitude', name: 'Amplitude' },
       { id: 'notion', name: 'Notion' },
     ],
   },
