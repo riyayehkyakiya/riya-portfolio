@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import VikiLink from './VikiLink';
 
 const BIRD_UP = [
@@ -19,7 +18,25 @@ const BIRD_DOWN = [
 
 const GOOD_PAL = { 1: '#141413', 2: '#C85A3A', 3: '#FDFBF7' };
 const SPARK_COUNT = 6;
-const MILESTONE_TARGET = 10;
+const BEST_SCORE_KEY = 'riya-pixel-bird-best';
+
+function readBestScore() {
+  try {
+    const raw = window.localStorage.getItem(BEST_SCORE_KEY);
+    const parsed = Number.parseInt(raw || '0', 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeBestScore(val) {
+  try {
+    window.localStorage.setItem(BEST_SCORE_KEY, String(Math.max(0, Math.floor(val))));
+  } catch {
+    // Ignore storage failures in restricted browsing contexts
+  }
+}
 
 function clamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
@@ -44,18 +61,16 @@ function drawSprite(ctx, x, y, facing, grid, palette, px = 3) {
  * PixelBirdGame: Act 1 landing-screen mini-game.
  * Starts calm and minimal with a tiny 5x5 pixel bird perched near the headline
  * and "PRESS SPACE TO PLAY" on the bottom-left. Collect butter and terracotta
- * sparks with mouse/trackpad or keyboard to unlock a warm milestone moment.
+ * sparks endlessly with mouse/trackpad or keyboard; personal best persists in localStorage.
  */
 export default function PixelBirdGame() {
-  const navigate = useNavigate();
   const canvasRef = useRef(null);
   const hudRef = useRef(null);
-  const milestoneRef = useRef(null);
   const apiRef = useRef(null);
 
   const [mode, setMode] = useState('perched'); // 'perched' | 'playing'
   const [score, setScore] = useState(0);
-  const [milestoneShown, setMilestoneShown] = useState(false);
+  const [bestScore, setBestScore] = useState(() => readBestScore());
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -72,7 +87,7 @@ export default function PixelBirdGame() {
 
     let gameMode = 'perched';
     let localScore = 0;
-    let milestoneReached = false;
+    let localBest = readBestScore();
 
     const pointer = { x: vw * 0.5, y: vh * 0.5, active: false };
     const keys = {};
@@ -180,28 +195,10 @@ export default function PixelBirdGame() {
       pickups.push({ x: px, y: py, tone, phase: Math.random() * Math.PI * 2 });
     };
 
-    const triggerMilestoneBurst = (cx, cy) => {
-      window.dispatchEvent(new CustomEvent('riya-pixel-burst', { detail: { x: cx, y: cy } }));
-      for (let k = 0; k < 24; k += 1) {
-        const ang = (k / 24) * Math.PI * 2 + Math.random() * 0.2;
-        const spd = 1.6 + Math.random() * 3.6;
-        bursts.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 1.05,
-          col: k % 2 === 0 ? '#FCE588' : '#C85A3A',
-          size: k % 3 === 0 ? 3.5 : 2.5,
-        });
-      }
-    };
-
     const startGame = () => {
       if (scrollAlpha < 0.3) return;
       gameMode = 'playing';
       localScore = 0;
-      milestoneReached = false;
       pointer.active = false;
       pickups.length = 0;
       trail.length = 0;
@@ -217,7 +214,6 @@ export default function PixelBirdGame() {
         spawnSpark(i < 4 ? 'butter' : 'terra');
       }
       setScore(0);
-      setMilestoneShown(false);
       setMode('playing');
     };
 
@@ -225,7 +221,6 @@ export default function PixelBirdGame() {
       if (gameMode === 'perched') return;
       gameMode = 'perched';
       localScore = 0;
-      milestoneReached = false;
       pointer.active = false;
       pickups.length = 0;
       trail.length = 0;
@@ -238,7 +233,6 @@ export default function PixelBirdGame() {
       bird.vy = 0;
       bird.facing = 1;
       setScore(0);
-      setMilestoneShown(false);
       setMode('perched');
     };
 
@@ -257,10 +251,6 @@ export default function PixelBirdGame() {
       if (hudRef.current) {
         hudRef.current.style.opacity = scrollAlpha.toFixed(3);
         hudRef.current.style.pointerEvents = scrollAlpha > 0.25 ? 'auto' : 'none';
-      }
-      if (milestoneRef.current) {
-        milestoneRef.current.style.opacity = scrollAlpha.toFixed(3);
-        milestoneRef.current.style.pointerEvents = scrollAlpha > 0.25 ? 'auto' : 'none';
       }
       canvas.style.opacity = scrollAlpha.toFixed(3);
       if (scrollAlpha < 0.15 && gameMode !== 'perched') {
@@ -415,10 +405,10 @@ export default function PixelBirdGame() {
             life: 0.9,
           });
 
-          if (localScore === MILESTONE_TARGET && !milestoneReached) {
-            milestoneReached = true;
-            setMilestoneShown(true);
-            triggerMilestoneBurst(bird.x, bird.y);
+          if (localScore > localBest) {
+            localBest = localScore;
+            writeBestScore(localBest);
+            setBestScore(localBest);
           }
 
           while (pickups.length < SPARK_COUNT) {
@@ -489,53 +479,34 @@ export default function PixelBirdGame() {
     <>
       <canvas ref={canvasRef} className="pb-game-canvas" aria-hidden="true" />
 
-      {mode === 'playing' && milestoneShown && (
-        <div ref={milestoneRef} className="pb-milestone" role="status" aria-live="polite">
-          <span className="pb-milestone-msg">
-            you found your spark.{' '}
-            <span className="pb-milestone-star" aria-hidden="true">
-              ✳
-            </span>
-          </span>
-          <div className="pb-milestone-actions">
-            <button
-              type="button"
-              className="pb-btn pb-btn--primary"
-              data-cta-cursor=""
-              onClick={() => apiRef.current?.startGame()}
-            >
-              play again
-            </button>
-            <button
-              type="button"
-              className="pb-btn"
-              data-cta-cursor=""
-              onClick={() => {
-                apiRef.current?.exitGame();
-                navigate('/work');
-              }}
-            >
-              explore work →
-            </button>
-          </div>
-        </div>
-      )}
-
       <div ref={hudRef} className="pb-hud">
         {mode === 'perched' ? (
-          <VikiLink
-            label="PRESS SPACE TO PLAY"
-            srLabel="Press space to play Pixel Bird"
-            onClick={() => apiRef.current?.startGame()}
-          />
+          <div className="pb-perched-bar">
+            <VikiLink
+              label="PRESS SPACE TO PLAY"
+              srLabel="Press space to play Pixel Bird"
+              onClick={() => apiRef.current?.startGame()}
+            />
+            {bestScore > 0 && (
+              <span className="pb-best-inline" aria-label={`Personal best score ${bestScore}`}>
+                <span className="pb-best-sep" aria-hidden="true">
+                  ·
+                </span>
+                BEST <span className="pb-score-num">{String(bestScore).padStart(2, '0')}</span>
+              </span>
+            )}
+          </div>
         ) : (
           <div className="pb-active-bar">
             <div className="pb-score-box">
               <span>
-                SPARKS{' '}
-                <span className="pb-score-num">{String(score).padStart(2, '0')}</span>
-                {score < MILESTONE_TARGET ? ` / ${MILESTONE_TARGET}` : ' ✳'}
+                SPARKS <span className="pb-score-num">{String(score).padStart(2, '0')}</span>
               </span>
+              {bestScore > 0 && (
+                <span className="pb-best-tag">
+                  BEST <span className="pb-score-num">{String(bestScore).padStart(2, '0')}</span>
+                </span>
+              )}
               <span className="pb-controls-hint">mouse / wasd</span>
             </div>
 

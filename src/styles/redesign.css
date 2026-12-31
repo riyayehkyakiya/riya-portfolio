@@ -833,16 +833,26 @@ body [role='radio'] {
   color: var(--rd-accent);
 }
 
-.pb-btn--primary {
-  background: var(--rd-ink);
-  color: var(--rd-bg);
-  border-color: var(--rd-ink);
+.pb-perched-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.pb-btn--primary:hover {
-  background: var(--rd-accent);
-  border-color: var(--rd-accent);
-  color: var(--rd-bg);
+.pb-best-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--rd-ink-muted);
+  text-shadow: 0 0 10px rgba(253, 251, 247, 0.72);
+}
+
+.pb-best-sep {
+  opacity: 0.45;
 }
 
 .pb-score-box {
@@ -864,60 +874,16 @@ body [role='radio'] {
   font-variant-numeric: tabular-nums;
 }
 
-.pb-controls-hint {
+.pb-best-tag {
   color: var(--rd-ink-muted);
   border-left: 1px solid var(--rd-line);
   padding-left: 10px;
 }
 
-.pb-milestone {
-  position: absolute;
-  left: 50%;
-  bottom: 68px;
-  transform: translateX(-50%);
-  z-index: 12;
-  background: rgba(253, 251, 247, 0.96);
-  border: 1px solid rgba(20, 20, 19, 0.22);
-  padding: 10px 14px 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: calc(100vw - 44px);
-  font-family: var(--font-code);
-  font-size: 11.5px;
-  letter-spacing: 0.03em;
-  color: var(--rd-ink);
-  box-shadow: 0 14px 32px -18px rgba(20, 20, 19, 0.24);
-  animation: pbMilestoneIn 260ms var(--ease-out);
-}
-
-.pb-milestone-msg {
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.pb-milestone-star {
-  color: var(--rd-accent);
-  font-weight: 700;
-}
-
-.pb-milestone-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-@keyframes pbMilestoneIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 8px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+.pb-controls-hint {
+  color: var(--rd-ink-muted);
+  border-left: 1px solid var(--rd-line);
+  padding-left: 10px;
 }
 
 .rd-scroll-cue span {
@@ -2717,8 +2683,7 @@ body [role='radio'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rd-scroll-cue span,
-  .pb-milestone {
+  .rd-scroll-cue span {
     animation: none;
   }
 
