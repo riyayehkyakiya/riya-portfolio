@@ -779,11 +779,11 @@
 
 .wg-list-inner {
   position: relative;
-  max-width: 1380px;
+  max-width: 1220px;
   min-height: 100svh;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 0 clamp(24px, 4.5vw, 64px);
+  padding: 0 clamp(24px, 3vw, 40px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -792,7 +792,7 @@
 .wg-list-topbar {
   position: absolute;
   top: calc(var(--nav-height, 76px) + clamp(16px, 2.2vh, 28px));
-  left: clamp(24px, 4.5vw, 64px);
+  left: clamp(24px, 3vw, 40px);
   z-index: 4;
   display: flex;
   align-items: center;
@@ -852,9 +852,9 @@
   margin: 0;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(490px, 610px);
+  grid-template-columns: minmax(0, 1fr) minmax(480px, 600px);
   align-items: center;
-  gap: clamp(24px, 3vw, 48px);
+  gap: clamp(20px, 2.6vw, 36px);
 }
 
 .wg-list {
@@ -904,7 +904,7 @@
 .wg-list-title {
   font-family: var(--wg-sans);
   font-weight: 600;
-  font-size: clamp(2rem, 3.45vw, 3.35rem);
+  font-size: clamp(2rem, 3.2vw, 3.15rem);
   letter-spacing: -0.03em;
   line-height: 1.08;
   color: rgba(20, 20, 19, 0.36);
@@ -932,7 +932,7 @@
 .wg-list-stage {
   position: relative;
   width: 100%;
-  height: min(74vh, 650px);
+  height: min(72vh, 620px);
   pointer-events: none;
 }
 
@@ -1035,7 +1035,7 @@
 .wg-list-phones {
   position: relative;
   width: 100%;
-  height: calc(100% - 46px);
+  height: calc(100% - 42px);
 }
 
 .wg-list-phone {
@@ -1048,8 +1048,8 @@
 }
 
 .wg-list-phone--back {
-  width: clamp(190px, min(17.8vw, 28.5vh), 258px);
-  left: 3%;
+  width: clamp(190px, min(17.8vw, 28.4vh), 256px);
+  left: 1%;
   top: 52%;
   z-index: 1;
   opacity: 0;
@@ -1066,8 +1066,8 @@
 }
 
 .wg-list-phone--front {
-  width: clamp(210px, min(19.8vw, 31.6vh), 286px);
-  right: 2%;
+  width: clamp(210px, min(19.8vw, 31.7vh), 286px);
+  right: 1%;
   top: 47%;
   z-index: 2;
   opacity: 0;
