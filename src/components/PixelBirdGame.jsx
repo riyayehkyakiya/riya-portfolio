@@ -71,6 +71,23 @@ export default function PixelBirdGame() {
   const [mode, setMode] = useState('perched'); // 'perched' | 'playing'
   const [score, setScore] = useState(0);
   const [bestScore, setBestScore] = useState(() => readBestScore());
+  const [isTouch, setIsTouch] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(pointer: coarse)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(pointer: coarse)');
+    const sync = (e) => setIsTouch(e.matches);
+    setIsTouch(mq.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    return undefined;
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -93,8 +110,8 @@ export default function PixelBirdGame() {
     const keys = {};
 
     const getPerchPos = () => {
-      const maxWidthRatio = vw < 640 ? 0.9 : 0.82;
-      let sansSize = Math.round(clamp(vw * 0.052, 24, 72));
+      const maxWidthRatio = vw < 640 ? 0.88 : 0.82;
+      let sansSize = Math.round(clamp(vw * (vw < 640 ? 0.078 : 0.052), 24, 72));
       let serifSize = Math.round(sansSize * 0.98);
       const line1 = 'Where product rigor';
       const line2Pre = 'meets a ';
@@ -259,6 +276,13 @@ export default function PixelBirdGame() {
     };
     updateScrollAlpha();
 
+    const onPointerDown = (e) => {
+      if (gameMode !== 'playing') return;
+      if (e.target?.closest?.('.pb-hud')) return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    };
     const onPointerMove = (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
@@ -285,6 +309,7 @@ export default function PixelBirdGame() {
 
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', updateScrollAlpha, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('keydown', onKeyDown);
@@ -468,6 +493,7 @@ export default function PixelBirdGame() {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', updateScrollAlpha);
+      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onKeyDown);
@@ -477,14 +503,18 @@ export default function PixelBirdGame() {
 
   return (
     <>
-      <canvas ref={canvasRef} className="pb-game-canvas" aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        className={`pb-game-canvas ${mode === 'playing' && isTouch ? 'pb-game-canvas--interactive' : ''}`.trim()}
+        aria-hidden="true"
+      />
 
       <div ref={hudRef} className="pb-hud">
         {mode === 'perched' ? (
           <div className="pb-perched-bar">
             <VikiLink
-              label="PRESS SPACE TO PLAY"
-              srLabel="Press space to play Pixel Bird"
+              label={isTouch ? 'TAP TO PLAY' : 'PRESS SPACE TO PLAY'}
+              srLabel={isTouch ? 'Tap to play Pixel Bird' : 'Press space to play Pixel Bird'}
               onClick={() => apiRef.current?.startGame()}
             />
             {bestScore > 0 && (
@@ -507,7 +537,7 @@ export default function PixelBirdGame() {
                   BEST <span className="pb-score-num">{String(bestScore).padStart(2, '0')}</span>
                 </span>
               )}
-              <span className="pb-controls-hint">mouse / wasd</span>
+              <span className="pb-controls-hint">{isTouch ? 'tap / drag' : 'mouse / wasd'}</span>
             </div>
 
             <button
@@ -516,7 +546,7 @@ export default function PixelBirdGame() {
               data-cta-cursor=""
               onClick={() => apiRef.current?.exitGame()}
             >
-              esc · exit
+              {isTouch ? 'exit' : 'esc · exit'}
             </button>
           </div>
         )}

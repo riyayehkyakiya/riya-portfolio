@@ -39,12 +39,14 @@
 html {
   scroll-behavior: auto;
   background-color: var(--rd-bg);
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--rd-bg);
   color: var(--rd-ink);
   cursor: auto;
+  overflow-x: clip;
 }
 
 body a,
@@ -100,6 +102,7 @@ body [role='radio'] {
 .rd-site {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .rd-site-dark {
@@ -136,6 +139,7 @@ body [role='radio'] {
   position: relative;
   z-index: 2;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--rd-bg);
   transform-origin: 100% 0;
   transition:
@@ -542,6 +546,12 @@ body [role='radio'] {
   opacity: 1;
 }
 
+@media (hover: none), (pointer: coarse) {
+  .viki-diff-cursor {
+    display: none !important;
+  }
+}
+
 /* Keny Zachelin Signature Menu ■ Button */
 .keny-menu-btn {
   display: inline-flex;
@@ -732,6 +742,7 @@ body [role='radio'] {
   top: 0;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: transparent;
 }
@@ -794,6 +805,11 @@ body [role='radio'] {
   display: block;
   z-index: 4;
   pointer-events: none;
+}
+
+.pb-game-canvas--interactive {
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .pb-hud {
@@ -1999,7 +2015,7 @@ body [role='radio'] {
 }
 
 /* Desktop single-screen lock (zero vertical scroll, Footer pinned cleanly) */
-@media (min-width: 960px) {
+@media (min-width: 1120px) and (min-height: 700px) {
   .rd-shell:has(.rd-process-section) {
     height: 100vh;
     min-height: 100vh;
@@ -2064,8 +2080,8 @@ body [role='radio'] {
   }
 }
 
-/* Graceful vertical stacking on narrow screens (< 960px) */
-@media (max-width: 959px) {
+/* Graceful vertical stacking on narrow or short screens (< 1120px or < 700px tall) */
+@media (max-width: 1119px), (max-height: 699px) {
   .pr-stage {
     gap: 32px;
   }
@@ -2597,8 +2613,45 @@ body [role='radio'] {
 }
 
 @media (max-width: 767px) {
+  :root {
+    --nav-height: 64px;
+  }
+
+  .rd-topbar {
+    padding-top: env(safe-area-inset-top);
+    height: calc(var(--nav-height) + env(safe-area-inset-top));
+  }
+
+  .rd-topbar-inner {
+    padding: 0 18px;
+    gap: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rd-topbar-inner > [aria-hidden='true'] {
+    display: none;
+  }
+
   .rd-panel {
-    padding: 24px 28px 28px 34px;
+    padding: calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)) 28px;
+    overflow-y: auto;
+  }
+
+  .rd-panel-nav {
+    margin-top: clamp(44px, 8vh, 84px);
+    gap: 16px;
+  }
+
+  .rd-panel-link {
+    font-size: clamp(28px, 8.5vw, 38px);
+  }
+
+  .rd-resume-toast {
+    left: 16px;
+    right: 16px;
+    max-width: none;
   }
 
   .rd-site.is-shown .rd-shell {
@@ -2609,16 +2662,40 @@ body [role='radio'] {
     display: none;
   }
 
-  .rd-topbar-inner {
-    grid-template-columns: auto 1fr;
+  .ab-triptych {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+    padding: 0 16px;
   }
 
-  .ab-triptych {
-    grid-template-columns: 1fr;
+  .ab-col-center {
+    padding-top: 10px;
   }
 
   .ab-garland-card {
+    padding: 5px;
     transform: none;
+  }
+
+  .ab-garland-mat {
+    padding: 5px 5px 7px;
+  }
+
+  .ab-garland-caption {
+    font-size: 14.5px;
+    line-height: 1.2;
+    margin-top: 5px;
+  }
+
+  .ab-garland-thread,
+  .ab-garland-track--left .ab-garland-thread--lead,
+  .ab-garland-track--right .ab-garland-thread--lead {
+    height: 16px;
+  }
+
+  .ab-closing {
+    padding: 0 18px 12px;
+    margin-top: 28px;
   }
 
   .ab-closing-grid {
@@ -2680,6 +2757,119 @@ body [role='radio'] {
 @media (max-width: 640px) {
   .rd-nav-links {
     gap: 16px;
+  }
+
+  .rd-footer {
+    padding: 14px 0 calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .rd-footer-inner {
+    padding: 0 18px;
+    justify-content: center;
+    text-align: center;
+    gap: 6px 14px;
+  }
+
+  .rd-footer-left {
+    justify-content: center;
+    gap: 8px 14px;
+  }
+
+  .rd-footer-social {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rd-footer-note {
+    text-align: center;
+  }
+
+  .pb-hud {
+    left: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 116px);
+  }
+
+  .rd-scroll-cue {
+    right: 16px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .rd-mobile-story {
+    left: 16px;
+    right: 16px;
+    padding: 12px 16px;
+    gap: 4px;
+  }
+
+  .rd-mobile-hand {
+    font-size: 26px;
+  }
+
+  .rd-mobile-story .rd-right-lead {
+    font-size: 14.5px;
+    line-height: 1.46;
+  }
+
+  .rd-mobile-cta {
+    margin-top: 8px;
+  }
+
+  .pr-stage {
+    padding: 14px 18px 0;
+    gap: 24px;
+  }
+
+  .pr-col-trigger {
+    gap: 14px;
+    padding: 16px 0 20px;
+  }
+
+  .pr-col-num {
+    font-size: clamp(44px, 12vw, 66px);
+  }
+
+  .pr-skill-tag {
+    white-space: normal;
+  }
+
+  .pr-stack-track {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.25) 14px,
+      #000 38px,
+      #000 calc(100% - 38px),
+      rgba(0, 0, 0, 0.25) calc(100% - 14px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.25) 14px,
+      #000 38px,
+      #000 calc(100% - 38px),
+      rgba(0, 0, 0, 0.25) calc(100% - 14px),
+      transparent 100%
+    );
+  }
+}
+
+@media (max-width: 520px) {
+  .rd-panel-foot {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding-top: 20px;
+  }
+
+  .pb-controls-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 349px) {
+  .ab-triptych {
+    grid-template-columns: 1fr;
   }
 }
 

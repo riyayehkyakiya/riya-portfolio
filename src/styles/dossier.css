@@ -1363,6 +1363,47 @@
   }
 }
 
+@media (max-width: 767px) {
+  .dossier-edge-zone {
+    display: none;
+  }
+
+  .dossier-cover,
+  .dossier-shell,
+  .dossier-up-next-wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .dossier-sheet {
+    padding: 20px 16px;
+  }
+
+  .dossier-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    width: 100%;
+    padding-bottom: 1px;
+  }
+
+  .dossier-tab {
+    flex-shrink: 0;
+  }
+
+  .dossier-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .dossier-table-wrap,
+  .dossier-sheet table {
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 600px) {
   .dossier-persona-grid,
   .dossier-arc-grid,

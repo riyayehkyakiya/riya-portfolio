@@ -738,7 +738,7 @@ export default function WorkSection() {
       renderer.setSize(w, h, false);
       sharedUniforms.uDpr.value = renderer.getPixelRatio();
       sharedUniforms.uViewport.value.set(w, h);
-      camera.fov = w >= h ? 56 : 70;
+      camera.fov = w >= h ? 56 : 72;
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
     };
@@ -940,10 +940,14 @@ export default function WorkSection() {
     const D = 0.14;
 
     const getWalkPose = (th) => ({ th, r: 15.6, yaw: -0.3, y: 1.92, pitch: -0.12 });
-    const getFocusPose = (angle, wall) =>
-      wall === 'outer'
-        ? { th: angle, r: R - 4.26, yaw: Math.PI / 2, y: PY - 0.52, pitch: 0 }
-        : { th: angle, r: RIN + 4.26, yaw: -Math.PI / 2, y: PY - 0.52, pitch: 0 };
+    const getFocusPose = (angle, wall) => {
+      const w = stageEl.clientWidth || window.innerWidth;
+      const h = stageEl.clientHeight || window.innerHeight;
+      const focusDist = w < h ? 4.72 : 4.26;
+      return wall === 'outer'
+        ? { th: angle, r: R - focusDist, yaw: Math.PI / 2, y: PY - 0.52, pitch: 0 }
+        : { th: angle, r: RIN + focusDist, yaw: -Math.PI / 2, y: PY - 0.52, pitch: 0 };
+    };
 
     const applyPose = (pose) => {
       const cos = Math.cos(pose.th);
@@ -1001,19 +1005,36 @@ export default function WorkSection() {
       const cardEl = hoverCardRef.current;
       if (!cardEl) return;
       const rect = projectExhibitScreenRect(mesh);
-      cardEl.style.left = `${rect.left}px`;
-      cardEl.style.top = `${rect.top}px`;
-      cardEl.style.width = `${rect.width}px`;
-      cardEl.style.height = `${rect.height}px`;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const navH = vw <= 767 ? 64 : 76;
+      const clampedW = Math.min(rect.width, vw - 24);
+      const clampedH = Math.min(rect.height, Math.max(120, vh - navH - 124));
+      const clampedLeft = Math.max(12, Math.min(rect.left, vw - 12 - clampedW));
+      const clampedTop = Math.max(navH + 8, Math.min(rect.top, vh - 116 - clampedH));
+      cardEl.style.left = `${clampedLeft}px`;
+      cardEl.style.top = `${clampedTop}px`;
+      cardEl.style.width = `${clampedW}px`;
+      cardEl.style.height = `${clampedH}px`;
       cardEl.classList.add('is-visible');
     };
 
     const lastPointer = { x: 0, y: 0, active: false };
 
     const syncFocusHoverAtPointer = () => {
-      if (mode !== 'focus' || !focusedMesh || !lastPointer.active) return;
+      if (mode !== 'focus' || !focusedMesh) return;
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) return;
+      const isCoarse =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(hover: none), (pointer: coarse)').matches;
+      if (isCoarse) {
+        hoveredMesh = focusedMesh;
+        showHoverCardFor(focusedMesh);
+        return;
+      }
+      if (!lastPointer.active) return;
       const hit = pickExhibit(lastPointer.x, lastPointer.y);
       const rect = projectExhibitScreenRect(focusedMesh);
       const inRect =
@@ -1206,7 +1227,8 @@ export default function WorkSection() {
         }
         if (pointerMoved) {
           const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-          targetTh = angleAtDown + delta * 0.0022;
+          const dragGain = e.pointerType === 'touch' ? 0.0034 : 0.0022;
+          targetTh = angleAtDown + delta * dragGain;
           stageEl.removeAttribute('data-cta-cursor');
           hidePill();
           return;
@@ -1520,6 +1542,7 @@ export default function WorkSection() {
                 </div>
               )}
             </dl>
+            <div className="wg-hc-tap-cta">TAP EXHIBIT TO OPEN ↗</div>
           </>
         )}
       </div>
@@ -1813,7 +1836,12 @@ export default function WorkSection() {
                         <rect x="3" y="3" width="3" height="3" fill="#FCE588" />
                       </svg>
                     </span>
-                    <span className="wg-list-title">{p.listTitle}</span>
+                    <span className="wg-list-copy">
+                      <span className="wg-list-title">{p.listTitle}</span>
+                      <span className="wg-list-mobile-meta">
+                        {p.cardRole} · {p.duration}
+                      </span>
+                    </span>
                   </button>
                 ))}
               </div>

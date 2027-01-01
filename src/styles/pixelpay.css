@@ -865,8 +865,13 @@
 }
 
 @media (max-width: 640px) {
-  .pp-merchant-tabs {
+  .pp-merchant-tabs,
+  .pp-guardrail-row {
     grid-template-columns: 1fr;
+  }
+
+  .pp-details-body {
+    padding: 16px;
   }
 
   .pp-chapter-nav {

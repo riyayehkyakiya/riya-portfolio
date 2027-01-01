@@ -57,6 +57,26 @@ function measureTrackedText(ctx, text, tracking) {
   };
 }
 
+function wrapTrackedLines(ctx, text, tracking, maxW) {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return [text];
+  if (measureTrackedText(ctx, text, tracking).width <= maxW) return [text];
+
+  const lines = [];
+  let current = words[0];
+  for (let i = 1; i < words.length; i += 1) {
+    const candidate = `${current} ${words[i]}`;
+    if (measureTrackedText(ctx, candidate, tracking).width <= maxW) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = words[i];
+    }
+  }
+  lines.push(current);
+  return lines;
+}
+
 /**
  * Interactive movable micro-pixel page heading matching the Hero particle craft.
  * Renders a screen-reader `<h1>` alongside a Canvas2D particle field sampled in
@@ -80,6 +100,7 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
     let rafId = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let currentFontSize = 0;
+    let currentAvailW = 0;
     let canvasW = 1;
     let canvasH = 1;
     let particles = [];
@@ -95,7 +116,21 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
       lastMoveTs: 0,
     };
 
-    const getFontSize = () => Math.round(clamp(window.innerWidth * 0.036, 38, 52));
+    const getFontSize = () => {
+      const vw = window.innerWidth;
+      if (vw < 640) return Math.round(clamp(vw * 0.072, 26, 36));
+      if (vw < 1024) return Math.round(clamp(vw * 0.044, 34, 44));
+      return Math.round(clamp(vw * 0.036, 38, 52));
+    };
+
+    const getAvailW = () => {
+      const vw = window.innerWidth;
+      const parentW =
+        canvas.parentElement?.parentElement?.clientWidth ||
+        canvas.parentElement?.clientWidth ||
+        vw;
+      return Math.max(200, Math.min(parentW, vw - 36));
+    };
 
     const drawStatic = () => {
       ctx.clearRect(0, 0, canvasW, canvasH);
@@ -108,33 +143,56 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
 
     const sampleHeading = () => {
       if (disposed) return;
-      const fontSize = getFontSize();
-      currentFontSize = fontSize;
+      const vw = window.innerWidth;
+      const padX = vw < 640 ? 12 : PAD_X;
+      const padY = vw < 640 ? 14 : PAD_Y;
+      const availW = getAvailW();
+      let fontSize = getFontSize();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      const fontSpec = `700 ${fontSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
-      const tracking = -0.028 * fontSize;
 
       const measureCanvas = document.createElement('canvas');
       const mCtx = measureCanvas.getContext('2d');
       if (!mCtx) return;
+
+      let tracking = -0.028 * fontSize;
+      let fontSpec = `700 ${fontSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
       mCtx.font = fontSpec;
       mCtx.textBaseline = 'alphabetic';
 
-      const metrics = measureTrackedText(mCtx, text, tracking);
-      const safeAscent = Math.max(metrics.maxAscent, Math.round(fontSize * 0.72));
-      const safeDescent = Math.max(metrics.maxDescent, Math.round(fontSize * 0.22));
-      const textW = Math.ceil(metrics.width) + 2;
-      const textH = Math.ceil(safeAscent + safeDescent) + 2;
+      let lines = wrapTrackedLines(mCtx, text, tracking, availW);
+      let lineMetrics = lines.map((line) => measureTrackedText(mCtx, line, tracking));
+      let widest = Math.max(...lineMetrics.map((m) => m.width));
 
-      canvasW = textW + PAD_X * 2;
-      canvasH = textH + PAD_Y * 2;
+      if (widest > availW && fontSize > 20) {
+        fontSize = Math.max(20, Math.floor(fontSize * (availW / widest)));
+        tracking = -0.028 * fontSize;
+        fontSpec = `700 ${fontSize}px "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, sans-serif`;
+        mCtx.font = fontSpec;
+        lines = wrapTrackedLines(mCtx, text, tracking, availW);
+        lineMetrics = lines.map((line) => measureTrackedText(mCtx, line, tracking));
+        widest = Math.max(...lineMetrics.map((m) => m.width));
+      }
+
+      currentFontSize = fontSize;
+      currentAvailW = availW;
+
+      const firstMetrics = lineMetrics[0];
+      const lastMetrics = lineMetrics[lineMetrics.length - 1];
+      const safeAscent = Math.max(firstMetrics.maxAscent, Math.round(fontSize * 0.72));
+      const safeDescent = Math.max(lastMetrics.maxDescent, Math.round(fontSize * 0.22));
+      const lineHeight = Math.round(fontSize * 1.14);
+      const textW = Math.ceil(widest) + 2;
+      const textH =
+        Math.ceil(safeAscent + (lines.length - 1) * lineHeight + safeDescent) + 2;
+
+      canvasW = textW + padX * 2;
+      canvasH = textH + padY * 2;
 
       canvas.width = Math.floor(canvasW * dpr);
       canvas.height = Math.floor(canvasH * dpr);
       canvas.style.width = `${canvasW}px`;
       canvas.style.height = `${canvasH}px`;
-      canvas.style.margin = `${-PAD_Y}px ${-PAD_X}px`;
+      canvas.style.margin = `${-padY}px ${-padX}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const ow = Math.ceil(textW * SAMPLE_SCALE);
@@ -150,11 +208,15 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
       oCtx.textBaseline = 'alphabetic';
       oCtx.fillStyle = INK_COLOR;
 
-      const originX = -metrics.minLeft + 1;
-      const baselineY = safeAscent + 1;
-      for (let i = 0; i < metrics.glyphs.length; i += 1) {
-        const g = metrics.glyphs[i];
-        oCtx.fillText(g.ch, originX + g.x, baselineY);
+      for (let l = 0; l < lines.length; l += 1) {
+        const m = lineMetrics[l];
+        const lineOffsetX = align === 'center' ? (textW - 2 - m.width) / 2 : 0;
+        const originX = lineOffsetX - m.minLeft + 1;
+        const baselineY = safeAscent + 1 + l * lineHeight;
+        for (let i = 0; i < m.glyphs.length; i += 1) {
+          const g = m.glyphs[i];
+          oCtx.fillText(g.ch, originX + g.x, baselineY);
+        }
       }
 
       const scan = oCtx.getImageData(0, 0, ow, oh).data;
@@ -264,8 +326,13 @@ export default function PixelHeading({ text, id, align = 'left', className = '' 
 
     const onResize = () => {
       const nextFontSize = getFontSize();
+      const nextAvailW = getAvailW();
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (nextFontSize !== currentFontSize || nextDpr !== dpr) {
+      if (
+        nextFontSize !== currentFontSize ||
+        Math.abs(nextAvailW - currentAvailW) > 12 ||
+        nextDpr !== dpr
+      ) {
         sampleHeading();
       }
     };

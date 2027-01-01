@@ -707,7 +707,7 @@ export default function HeroStory({ footerRef }) {
 
     const computeLayout = () => {
       vw = window.innerWidth;
-      vh = window.innerHeight;
+      vh = stickyEl.clientHeight || window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       glCanvas.width = Math.floor(vw * dpr);
@@ -724,14 +724,35 @@ export default function HeroStory({ footerRef }) {
       }
 
       const isCompact = vw <= 1040;
-      portraitRect.w = isCompact
-        ? Math.min(280, Math.round(vw * 0.56))
-        : Math.min(340, Math.round(vw * 0.27));
-      portraitRect.h = Math.round(portraitRect.w * (404 / 340));
-      portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
-      portraitRect.y = isCompact
-        ? Math.round(((vh - portraitRect.h) * 0.36) / activeGrid) * activeGrid
-        : Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 18;
+      if (mobileStoryRef.current) {
+        const footerReserve = vw <= 640 ? 98 : 76;
+        mobileStoryRef.current.style.bottom = isCompact ? `${footerReserve}px` : '';
+      }
+
+      if (isCompact) {
+        const footerReserve = vw <= 640 ? 98 : 76;
+        const mobileStoryH = mobileStoryRef.current
+          ? Math.max(145, mobileStoryRef.current.offsetHeight)
+          : 168;
+        const navH = vw <= 767 ? 64 : 76;
+        const availBottom = vh - footerReserve - mobileStoryH - 12;
+        const availH = Math.max(150, availBottom - navH - 8);
+        portraitRect.w = clamp(
+          Math.min(260, Math.round(vw * 0.56), Math.round(availH * 0.88 * (340 / 404))),
+          132,
+          260
+        );
+        portraitRect.h = Math.round(portraitRect.w * (404 / 340));
+        portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
+        portraitRect.y =
+          Math.round((navH + 6 + Math.max(0, (availH - portraitRect.h) * 0.5)) / activeGrid) *
+          activeGrid;
+      } else {
+        portraitRect.w = Math.min(340, Math.round(vw * 0.27));
+        portraitRect.h = Math.round(portraitRect.w * (404 / 340));
+        portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
+        portraitRect.y = Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 18;
+      }
 
       const midY = portraitRect.y + Math.round(portraitRect.h * 0.47);
       const sideGap = Math.max(18, Math.min(30, vw * 0.022));
@@ -743,9 +764,6 @@ export default function HeroStory({ footerRef }) {
       if (rightStoryRef.current) {
         rightStoryRef.current.style.left = `${portraitRect.x + portraitRect.w + sideGap}px`;
         rightStoryRef.current.style.top = `${midY}px`;
-      }
-      if (mobileStoryRef.current) {
-        mobileStoryRef.current.style.bottom = isCompact ? '76px' : '';
       }
 
       pointer.lensX = portraitRect.x + portraitRect.w * 0.5;
@@ -767,8 +785,8 @@ export default function HeroStory({ footerRef }) {
       const line2Prefix = 'meets a ';
       const line2Accent = 'designer\u2019s eye.';
 
-      const maxWidthRatio = vw < 640 ? 0.9 : 0.82;
-      let sansSize = Math.round(clamp(vw * 0.052, 24, 72));
+      const maxWidthRatio = vw < 640 ? 0.88 : 0.82;
+      let sansSize = Math.round(clamp(vw * (vw < 640 ? 0.078 : 0.052), 24, 72));
       let serifSize = Math.round(sansSize * 0.98);
 
       const measureLines = (sSize, eSize) => {
@@ -1219,9 +1237,15 @@ export default function HeroStory({ footerRef }) {
       pointer.clickPulse = 1.0;
     };
 
+    const onTouchBurst = (e) => {
+      if (e.pointerType !== 'touch') return;
+      onClick(e);
+    };
+
     stickyEl.addEventListener('mousemove', onMouseMove);
     stickyEl.addEventListener('mouseleave', onMouseLeave);
     stickyEl.addEventListener('click', onClick);
+    stickyEl.addEventListener('pointerdown', onTouchBurst, { passive: true });
     window.addEventListener('riya-pixel-burst', onPixelBurst);
 
     const drawViewfinderLens = (alpha, lx, ly, LENS) => {
@@ -1591,6 +1615,7 @@ export default function HeroStory({ footerRef }) {
       stickyEl.removeEventListener('mousemove', onMouseMove);
       stickyEl.removeEventListener('mouseleave', onMouseLeave);
       stickyEl.removeEventListener('click', onClick);
+      stickyEl.removeEventListener('pointerdown', onTouchBurst);
       window.removeEventListener('riya-pixel-burst', onPixelBurst);
 
       if (gl && glState) {

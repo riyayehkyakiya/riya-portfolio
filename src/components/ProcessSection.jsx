@@ -356,6 +356,7 @@ export default function ProcessSection() {
                         aria-label={tool.name}
                         title={tool.name}
                         data-no-cta-cursor=""
+                        onClick={() => setHoveredTool(tool.name)}
                         onMouseEnter={() => setHoveredTool(tool.name)}
                         onMouseLeave={() => setHoveredTool('')}
                         onFocus={() => setHoveredTool(tool.name)}

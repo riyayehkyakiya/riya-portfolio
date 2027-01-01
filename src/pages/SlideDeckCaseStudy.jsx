@@ -42,6 +42,7 @@ export default function SlideDeckCaseStudy({ project }) {
   const veilRefs = useRef([]);
   const activeIdxRef = useRef(0);
   const lightboxOpenRef = useRef(false);
+  const touchStartXRef = useRef(null);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState(null);
@@ -466,6 +467,7 @@ export default function SlideDeckCaseStudy({ project }) {
         </div>
 
         <p className="sdeck-subtitle">{project.deckSubtitle || project.introParagraph}</p>
+        <p className="sdeck-mobile-hint">tap any slide to zoom</p>
       </header>
 
       {/* 3D Reverse-Stacked Peel-Away Slide Track */}
@@ -600,6 +602,25 @@ export default function SlideDeckCaseStudy({ project }) {
               className={`sdeck-lightbox-viewport ${isZoomed ? 'is-zoomed' : ''}`}
               onClick={toggleLightboxZoom}
               onPointerMove={handleLightboxPointerMove}
+              onTouchStart={(e) => {
+                if (isZoomed || !e.touches?.length) {
+                  touchStartXRef.current = null;
+                  return;
+                }
+                touchStartXRef.current = e.touches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                if (isZoomed || touchStartXRef.current === null || !e.changedTouches?.length) {
+                  touchStartXRef.current = null;
+                  return;
+                }
+                const dx = e.changedTouches[0].clientX - touchStartXRef.current;
+                touchStartXRef.current = null;
+                if (Math.abs(dx) >= 42) {
+                  e.stopPropagation();
+                  stepLightbox(dx < 0 ? 1 : -1);
+                }
+              }}
               data-no-cta-cursor=""
             >
               <img
