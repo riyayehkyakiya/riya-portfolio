@@ -477,7 +477,7 @@ export default function SiteShell({ children }) {
             </div>
             <div className="rd-panel-meta">
               <span className="rd-panel-meta-k">Open to</span>
-              <span className="rd-panel-meta-v">PM · AI-PM · Analytics · Design</span>
+              <span className="rd-panel-meta-v">PM · AI-PM · Design</span>
             </div>
             <div className="rd-panel-meta">
               <span className="rd-panel-meta-k">Say hello</span>
@@ -523,7 +523,7 @@ export default function SiteShell({ children }) {
 
               {isHome ? (
                 <div className="rd-topbar-clock">
-                  Delhi NCR <span>· {istTime} IST</span>
+                  Delhi NCR, India <span>· {istTime} IST</span>
                 </div>
               ) : (
                 <div aria-hidden="true" />

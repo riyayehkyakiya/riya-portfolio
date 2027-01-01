@@ -504,28 +504,6 @@ const PROJECT_LENSES = {
     deliverablesSummary:
       'End-to-end activation-to-paid funnel teardown, RICE-scored experiment backlog (E1 Guided First Transfer, E2 Value-Moment Paywall, E3 Tiered Cashback Bundles), and retention-safe pricing specs.',
   },
-  'mkt-leakage': {
-    domain: 'E-Commerce · SQL · Analytics',
-    highlights: [
-      { value: '99,441', label: 'Orders Audited (R$0.00 Variance)' },
-      { value: 'R$70.1K/yr', label: 'Base Line A GMV Protected' },
-      { value: '6.79%→5.66%', label: 'Modeled Late Rate (-1.13 pp)' },
-    ],
-    lenses: {
-      Overview:
-        'Audited all 9 raw Olist CSVs into a 5-mart MySQL 8.0 Star Schema (25 QA assertions, R$0.00 variance) and built a strictly deduplicated 4-pool impact waterfall.',
-      'Problem & Signal':
-        'Isolated a 6.73× Day +1 SLA cliff (12.42% → 19.63% DSAT, peaking at 80.15%), 77.6% Carrier-Only vs. 22.4% Seller blame split, SP→RJ bottleneck (17.63% of late orders), and 135 chronic bad sellers.',
-      'Metrics & Impact':
-        'Base Case protects R$70,112/yr GMV from 1–2★ risk (Line A), cutting late rate 6.79% → 5.66% and DSAT 12.80% → 12.07%; Line B retained repeat GMV (R$252/yr 90d) kept strictly separate.',
-    },
-    callout: {
-      label: 'KEY DIAGNOSTIC',
-      text: 'Day +1 late delivery triggers an immediate 6.73× DSAT cliff (12.42% → 19.63%), while 135 chronic bad sellers account for 20.37% of all 1–2★ reviews across 99,441 orders.',
-    },
-    deliverablesSummary:
-      'Zero-explosion MySQL 8.0 Star Schema (25 QA assertions), Python 6-hypothesis root-cause EDA, deduplicated 4-pool Excel & Power BI What-If simulator, and 6-week unit-matched RCT/DiD test plans.',
-  },
 };
 
 export default function WorkSection() {

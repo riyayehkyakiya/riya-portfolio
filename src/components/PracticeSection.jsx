@@ -26,7 +26,7 @@ const PRACTICE_STEPS = [
     italic: 'model before roadmapping',
     summary:
       'Build clean schemas and deduplicated impact models before committing engineering time, with zero double-counting and honest denominators.',
-    proof: 'Olist 99,441-order Star Schema · PixelPay 10,800 RICE',
+    proof: 'PixelPay 10,800 RICE · Splitwise D30 Retention',
     skills: [
       'SQL',
       'Python (Pandas / NumPy)',
@@ -43,8 +43,8 @@ const PRACTICE_STEPS = [
     verb: 'Test small and fast',
     italic: 'match unit to mechanism',
     summary:
-      'Pair the right experiment design (Seller RCT, Lane DiD, or a clickable AI prototype) to validate the riskiest assumption cheaply.',
-    proof: 'Aura live prototype · Olist 6-week unit-matched tests',
+      'Pair the right experiment design (cohort A/B, phased rollout, or a clickable AI prototype) to validate the riskiest assumption cheaply.',
+    proof: 'Aura live prototype · Splitwise Figma flows',
     skills: [
       'A/B Experimentation',
       'Statistical Testing',

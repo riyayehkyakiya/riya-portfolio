@@ -199,7 +199,7 @@ export default function PixelPayCaseStudy() {
   const activeTabRef = useRef(0);
   const dossierRef = useRef(null);
 
-  const nextProject = portfolioData.projects[2]; // growth analytics
+  const nextProject = portfolioData.projects[2] || portfolioData.projects[0]; // splitwise D30 retention
   const activeTab = TABS[activeTabIdx];
   const activeMerchant = MERCHANTS.find((m) => m.id === activeMerchantId) || MERCHANTS[0];
   const activeProto = SUMMARY_STATES.find((s) => s.id === activeProtoId) || SUMMARY_STATES[0];

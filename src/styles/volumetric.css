@@ -864,7 +864,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(14px, 2.2vh, 24px);
+  gap: clamp(28px, 4.8vh, 48px);
 }
 
 .wg-list-row {
@@ -905,10 +905,10 @@
 .wg-list-title {
   font-family: var(--wg-sans);
   font-weight: 600;
-  font-size: clamp(1.85rem, 2.75vw, 2.7rem);
+  font-size: clamp(2.05rem, 3.05vw, 2.95rem);
   white-space: nowrap;
   letter-spacing: -0.03em;
-  line-height: 1.08;
+  line-height: 1.12;
   color: rgba(20, 20, 19, 0.36);
   transition: color 0.22s ease;
 }

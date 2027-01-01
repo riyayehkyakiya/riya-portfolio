@@ -353,80 +353,8 @@ export const portfolioData = {
     },
 
     {
-      slug: 'mkt-leakage',
-      orderLabel: '03',
-      duration: 'dec 2026',
-      basis: 'product analytics',
-      title: 'marketplace leakage',
-      cardRole: 'sql · python · excel · power bi',
-      theme: 'yellow',
-      accentHex: '#B87A14',
-      cardImage: asset('/cover-analytics.jpg'),
-      cardVisualType: 'analytics',
-      bannerRole: 'Product & Marketplace Analytics · MySQL 8.0 + Python + Excel + Power BI',
-      metadata: [
-        { label: 'ROLE', value: 'Product & Data Analyst' },
-        { label: 'STACK', value: 'MySQL 8.0 · Python · Excel · Power BI' },
-        { label: 'DATASET', value: '99,441 Olist Orders · 20 Full Months' },
-        { label: 'IMPACT', value: 'R$70.1K/yr Line A · Late 6.79% → 5.66%' },
-      ],
-      introParagraph:
-        'An end-to-end marketplace leakage investigation across 99,441 Olist orders, engineering a zero-explosion MySQL 8.0 Star Schema, isolating a 6.73× Day +1 SLA cliff and 135 chronic bad sellers, and sizing R$70.1K/yr in Base-Case GMV protected (Line A, cutting late rate 6.79% → 5.66%) via a deduplicated live Excel & Power BI simulator.',
-      highlightedPhrases: [
-        'MySQL 8.0 Star Schema',
-        '6.73× Day +1 SLA cliff',
-        'R$70.1K/yr in Base-Case GMV protected',
-      ],
-      methods: [
-        'MySQL 8.0 Star Schema',
-        'Python Root-Cause EDA',
-        'Deduplicated Impact Sizing',
-        'Power BI DAX + What-If',
-        'Unit-Matched Experiments',
-      ],
-      highlights: [
-        { value: '99,441', label: 'Orders Audited (R$0.00 QA Variance)' },
-        { value: 'R$70.1K/yr', label: 'Base Line A GMV Protected' },
-        { value: '6.79% → 5.66%', label: 'Modeled Late Rate (-1.13 pp)' },
-      ],
-      sections: [
-        {
-          id: 'problem-hygiene',
-          tabLabel: 'Problem & Hygiene',
-          heading: 'Problem Framing & Data Hygiene',
-          body: [
-            'Audited all 9 raw Olist CSVs (99,441 orders, 96,096 unique buyers) and built a strict MySQL 8.0 Star Schema across 5 marts with 25 automated SQL QA assertions reconciling to R$0.00 GMV variance.',
-          ],
-        },
-        {
-          id: 'root-causes',
-          tabLabel: 'Root Causes',
-          heading: 'Root-Cause EDA Across 6 Hypotheses',
-          body: [
-            'Quantified the Day +1 SLA cliff (12.42% → 19.63% DSAT, peaking at 80.15%), 77.6% Carrier-Only vs. 22.4% Seller-involved blame split, SP → RJ bottleneck (17.63% of all late orders), Simpson’s Paradox freight friction, 135 Chronic Bad Sellers (20.37% of all 1–2★), and -25.7% 90-day repeat drop.',
-          ],
-        },
-        {
-          id: 'impact-pbi',
-          tabLabel: 'Impact & Power BI',
-          heading: 'Deduplicated Impact Sizing & Power BI Simulator',
-          body: [
-            'Modeled a strictly deduplicated 4-pool waterfall (9,391 targeted orders, 0 overlap) annualized from 20 full months: Base Case protects R$70,112/yr (Line A), cuts Late Rate 6.79% → 5.66% and DSAT 12.80% → 12.07%, with Line B repeat GMV (R$252/yr 90d) strictly separated.',
-          ],
-        },
-        {
-          id: 'action-plan',
-          tabLabel: 'Action Plan & Tests',
-          heading: 'ROI-Ranked Resolution & 6-Week Unit-Matched Experiments',
-          body: [
-            'Prioritized P1 Seller Dispatch SLA (60.4% of Line A, Seller Stratified 50/50 RCT), P2 Top-10 Interstate 3PL Rerouting (37.3%, Lane-Level DiD on SP→RJ/BA vs SP→ES/CE), and P3 High-Freight Checkout Guardrail (2.3%, Buyer 50/50 A/B) with 7-day hard stop-loss guardrails.',
-          ],
-        },
-      ],
-    },
-    {
       slug: 'splitwise-retention',
-      orderLabel: '04',
+      orderLabel: '03',
       duration: '2026',
       basis: 'product teardown',
       title: 'splitwise D30 retention',

@@ -2389,12 +2389,13 @@ body [role='radio'] {
 }
 
 .ab-garland-caption {
-  margin-top: 8px;
+  margin-top: 7px;
   padding: 1px 4px 0;
   text-align: center;
-  font-family: var(--font-code);
-  font-size: 10.5px;
-  line-height: 1.4;
+  font-family: var(--font-hand);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
   letter-spacing: 0.01em;
   color: var(--rd-ink-muted);
 }
