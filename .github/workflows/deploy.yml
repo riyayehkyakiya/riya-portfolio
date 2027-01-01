@@ -36,7 +36,7 @@ jobs:
 
       - name: Enable SPA route fallback on GitHub Pages
         run: |
-          cp dist/index.html dist/404.html
+          [ -f dist/404.html ] || cp dist/index.html dist/404.html
           touch dist/.nojekyll
 
       - name: Publish main build to gh-pages branch (preserving PR previews)
