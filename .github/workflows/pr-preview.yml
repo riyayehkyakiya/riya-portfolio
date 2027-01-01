@@ -34,7 +34,7 @@ jobs:
       - name: Build preview bundle for PR subfolder
         if: github.event.action != 'closed'
         env:
-          VITE_BASE_PATH: /riya-portfolio/pr-preview/pr-${{ github.event.number }}/
+          VITE_BASE_PATH: /pr-preview/pr-${{ github.event.number }}/
         run: npm run build
 
       - name: Deploy or remove PR preview on gh-pages

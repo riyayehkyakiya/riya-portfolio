@@ -30,8 +30,8 @@ jobs:
 
       - name: Build static site for GitHub Pages
         env:
-          # Note: if you later attach a custom domain to GitHub Pages, change this to '/'
-          VITE_BASE_PATH: /riya-portfolio/
+          # Custom domain (riyanigam.in) serves from root path '/'
+          VITE_BASE_PATH: /
         run: npm run build
 
       - name: Enable SPA route fallback on GitHub Pages
@@ -45,6 +45,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./dist
+          cname: riyanigam.in
           keep_files: false
           exclude_assets: 'pr-preview'
           force_orphan: false
