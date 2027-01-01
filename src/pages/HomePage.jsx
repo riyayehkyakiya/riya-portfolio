@@ -12,7 +12,7 @@ export default function HomePage() {
       </main>
       <div
         ref={footerRef}
-        className="rd-home-footer-wrap"
+        className="rd-home-footer-wrap is-inactive"
         style={{
           position: 'fixed',
           left: 0,
@@ -20,6 +20,7 @@ export default function HomePage() {
           bottom: 0,
           zIndex: 30,
           opacity: 0,
+          visibility: 'hidden',
           transform: 'translateY(10px)',
           pointerEvents: 'none',
           willChange: 'opacity, transform',

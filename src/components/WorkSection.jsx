@@ -738,7 +738,7 @@ export default function WorkSection() {
       renderer.setSize(w, h, false);
       sharedUniforms.uDpr.value = renderer.getPixelRatio();
       sharedUniforms.uViewport.value.set(w, h);
-      camera.fov = w >= h ? 56 : 72;
+      camera.fov = w >= h ? 56 : 68;
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
     };
@@ -939,14 +939,23 @@ export default function WorkSection() {
     const STEP = (Math.PI * 2) / 36;
     const D = 0.14;
 
-    const getWalkPose = (th) => ({ th, r: 15.6, yaw: -0.3, y: 1.92, pitch: -0.12 });
+    const getWalkPose = (th) => {
+      const w = stageEl.clientWidth || window.innerWidth;
+      const h = stageEl.clientHeight || window.innerHeight;
+      if (w < h) {
+        return { th, r: 14.3, yaw: -0.28, y: 1.62, pitch: 0.08 };
+      }
+      return { th, r: 15.6, yaw: -0.3, y: 1.92, pitch: -0.12 };
+    };
     const getFocusPose = (angle, wall) => {
       const w = stageEl.clientWidth || window.innerWidth;
       const h = stageEl.clientHeight || window.innerHeight;
-      const focusDist = w < h ? 4.72 : 4.26;
+      const isPortrait = w < h;
+      const focusDist = isPortrait ? 2.75 : 4.26;
+      const focusY = isPortrait ? PY - 0.16 : PY - 0.52;
       return wall === 'outer'
-        ? { th: angle, r: R - focusDist, yaw: Math.PI / 2, y: PY - 0.52, pitch: 0 }
-        : { th: angle, r: RIN + focusDist, yaw: -Math.PI / 2, y: PY - 0.52, pitch: 0 };
+        ? { th: angle, r: R - focusDist, yaw: Math.PI / 2, y: focusY, pitch: 0 }
+        : { th: angle, r: RIN + focusDist, yaw: -Math.PI / 2, y: focusY, pitch: 0 };
     };
 
     const applyPose = (pose) => {
@@ -997,12 +1006,16 @@ export default function WorkSection() {
       pillEl.classList.add('is-visible');
     };
     const showHoverCardFor = (mesh) => {
+      const cardEl = hoverCardRef.current;
+      if (window.innerWidth <= 767) {
+        cardEl?.classList.remove('is-visible');
+        return;
+      }
       const idx = mesh.userData.projectIndex;
       if (lastHoveredIdx !== idx) {
         lastHoveredIdx = idx;
         setHoveredIdx(idx);
       }
-      const cardEl = hoverCardRef.current;
       if (!cardEl) return;
       const rect = projectExhibitScreenRect(mesh);
       const vw = window.innerWidth;
@@ -1025,6 +1038,10 @@ export default function WorkSection() {
       if (mode !== 'focus' || !focusedMesh) return;
       const st = uiStateRef.current;
       if (st.overlayOpen || st.listOpen) return;
+      if (window.innerWidth <= 767) {
+        hoverCardRef.current?.classList.remove('is-visible');
+        return;
+      }
       const isCoarse =
         typeof window !== 'undefined' &&
         window.matchMedia &&

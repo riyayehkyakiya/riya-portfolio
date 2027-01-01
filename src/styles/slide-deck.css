@@ -532,6 +532,20 @@
   display: none;
 }
 
+.sdeck-read-time--mobile {
+  display: none;
+}
+
+.sdeck-proto-label-mobile {
+  display: none;
+}
+
+.sdeck-heading-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 @media (hover: none), (pointer: coarse) {
   .sdeck-back-label {
     max-width: 220px;
@@ -541,11 +555,13 @@
   }
 }
 
-/* ── Mobile Fallback (Clean Vertical Stack) ────────────────────────────── */
-@media (max-width: 860px) {
+/* ── Tablet & Phone One-by-One Vertical Stack ─────────────────────────── */
+@media (max-width: 1080px), (hover: none) and (pointer: coarse) and (max-width: 1366px) {
   .sdeck-intro {
-    width: calc(100% - 36px);
-    padding: calc(var(--nav-height, 64px) + 12px) 0 12px;
+    width: 100%;
+    max-width: 1180px;
+    padding: calc(var(--nav-height, 64px) + 14px) clamp(20px, 4vw, 48px) 16px;
+    box-sizing: border-box;
   }
 
   .sdeck-pixel-heading .px-heading-canvas {
@@ -576,37 +592,41 @@
     top: auto !important;
     bottom: auto !important;
     height: auto !important;
-    padding: 0 16px;
+    padding: 0 clamp(20px, 4vw, 48px);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
     perspective: none;
     overflow: visible;
     pointer-events: auto;
+    box-sizing: border-box;
   }
 
   .sdeck-slot {
     position: relative;
     width: 100%;
+    max-width: 1084px;
     transform: none !important;
     opacity: 1 !important;
   }
 
   .sdeck-card {
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   .sdeck-closing {
-    width: calc(100% - 36px);
-    padding: 24px 0 8px;
+    width: 100%;
+    max-width: 1180px;
+    padding: 24px clamp(20px, 4vw, 48px) 8px;
+    box-sizing: border-box;
   }
 
   .sdeck-lightbox {
-    padding: 64px 12px calc(84px + env(safe-area-inset-bottom));
+    padding: 64px 16px calc(84px + env(safe-area-inset-bottom));
   }
 
   .sdeck-lightbox-viewport {
-    width: min(96vw, calc((100dvh - 168px) * 16 / 9));
+    width: min(94vw, calc((100dvh - 168px) * 16 / 9));
     border-radius: 8px;
   }
 
@@ -629,5 +649,67 @@
 
   .sdeck-lightbox-arrow--next {
     right: calc(50% - 62px);
+  }
+}
+
+/* ── Phone Alignment & Compact Header ──────────────────────────────────── */
+@media (max-width: 767px) {
+  .sdeck-intro {
+    padding: calc(var(--nav-height, 64px) + 12px) 20px 12px;
+  }
+
+  .sdeck-stage {
+    padding: 0 20px;
+    gap: 14px;
+  }
+
+  .sdeck-closing {
+    padding: 24px 20px 8px;
+  }
+
+  .sdeck-card {
+    border-radius: 10px;
+  }
+
+  .sdeck-intro-top {
+    margin-bottom: 10px;
+  }
+
+  .sdeck-read-time--top {
+    display: none;
+  }
+
+  .sdeck-read-time--mobile {
+    display: inline-block;
+  }
+
+  .sdeck-proto-label-desktop {
+    display: none;
+  }
+
+  .sdeck-proto-label-mobile {
+    display: inline;
+  }
+
+  .sdeck-heading-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .sdeck-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .sdeck-proto-btn {
+    padding: 7px 14px;
+    font-size: 10.5px;
+    min-height: 34px;
+    margin-left: auto;
   }
 }

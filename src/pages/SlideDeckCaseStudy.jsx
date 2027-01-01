@@ -69,7 +69,9 @@ export default function SlideDeckCaseStudy({ project }) {
   const jumpToSlide = useCallback(
     (idx) => {
       const clamped = Math.max(0, Math.min(totalSlides - 1, idx));
-      const isMobile = window.matchMedia('(max-width: 860px)').matches;
+      const isMobile = window.matchMedia(
+        '(max-width: 1080px), (hover: none) and (pointer: coarse) and (max-width: 1366px)'
+      ).matches;
       if (isMobile) {
         const el = slotRefs.current[clamped];
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -194,7 +196,9 @@ export default function SlideDeckCaseStudy({ project }) {
     const stage = stageRef.current;
     if (!track || !stage || !totalSlides) return undefined;
 
-    const mobileQuery = window.matchMedia('(max-width: 860px)');
+    const mobileQuery = window.matchMedia(
+      '(max-width: 1080px), (hover: none) and (pointer: coarse) and (max-width: 1366px)'
+    );
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let masterProg = 0;
@@ -439,7 +443,7 @@ export default function SlideDeckCaseStudy({ project }) {
               back to work gallery
             </span>
           </Link>
-          <span className="sdeck-read-time">{readTimeLabel}</span>
+          <span className="sdeck-read-time sdeck-read-time--top">{readTimeLabel}</span>
         </div>
 
         <div className="sdeck-heading-row">
@@ -451,19 +455,25 @@ export default function SlideDeckCaseStudy({ project }) {
               className="sdeck-pixel-heading"
             />
           </div>
-          {project.liveDemo?.url && (
-            <a
-              href={project.liveDemo.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sdeck-proto-btn"
-              style={{ '--proto-accent': project.accentHex || '#1CC29F' }}
-              data-cta-cursor=""
-            >
-              <span className="sdeck-proto-dot" aria-hidden="true" />
-              <span>{project.liveDemo.ctaLabel || 'VIEW PROTOTYPE ↗'}</span>
-            </a>
-          )}
+          <div className="sdeck-heading-actions">
+            <span className="sdeck-read-time sdeck-read-time--mobile">{readTimeLabel}</span>
+            {project.liveDemo?.url && (
+              <a
+                href={project.liveDemo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sdeck-proto-btn"
+                style={{ '--proto-accent': project.accentHex || '#1CC29F' }}
+                data-cta-cursor=""
+              >
+                <span className="sdeck-proto-dot" aria-hidden="true" />
+                <span className="sdeck-proto-label-desktop">
+                  {project.liveDemo.ctaLabel || 'VIEW PROTOTYPE ↗'}
+                </span>
+                <span className="sdeck-proto-label-mobile">PROTOTYPE ↗</span>
+              </a>
+            )}
+          </div>
         </div>
 
         <p className="sdeck-subtitle">{project.deckSubtitle || project.introParagraph}</p>

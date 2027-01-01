@@ -1195,21 +1195,33 @@
 
 @media (max-width: 767px) {
   .rd-page-work .rd-footer {
-    padding: 0 18px calc(12px + env(safe-area-inset-bottom));
+    padding: 0 20px calc(12px + env(safe-area-inset-bottom));
   }
 
   #work-section .wg-caption {
-    left: 18px;
-    right: 18px;
-    bottom: calc(96px + env(safe-area-inset-bottom));
+    left: 20px;
+    right: 20px;
+    bottom: calc(116px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
   }
 
   #work-section .wg-headline-row {
-    gap: 8px;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  #work-section .wg-pixel-heading {
+    margin-inline: auto;
+  }
+
+  .wg-hover-card {
+    display: none !important;
   }
 
   #work-section .wg-list-inner {
-    padding: calc(var(--nav-height, 64px) + 18px) 18px calc(92px + env(safe-area-inset-bottom));
+    padding: calc(var(--nav-height, 64px) + 18px) 20px calc(110px + env(safe-area-inset-bottom));
   }
 
   #work-section .wg-list-body {
@@ -1218,18 +1230,13 @@
 
   #work-section .wg-list {
     width: 100%;
-    gap: 18px;
+    gap: 20px;
   }
 
   #work-section .wg-list-row {
     width: 100%;
     align-items: flex-start;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(20, 20, 19, 0.09);
-  }
-
-  #work-section .wg-list-row:last-child {
-    border-bottom: none;
+    padding: 10px 0;
   }
 
   #work-section .wg-list-glyph {
@@ -1252,7 +1259,7 @@
   }
 
   #work-section .wg-ov-wrap {
-    padding: 18px 18px 80px;
+    padding: 18px 20px 80px;
     gap: 24px;
   }
 

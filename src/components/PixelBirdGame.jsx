@@ -276,12 +276,45 @@ export default function PixelBirdGame() {
     };
     updateScrollAlpha();
 
+    const tapStart = { x: 0, y: 0, valid: false };
     const onPointerDown = (e) => {
-      if (gameMode !== 'playing') return;
-      if (e.target?.closest?.('.pb-hud')) return;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.active = true;
+      if (gameMode === 'playing') {
+        if (e.target?.closest?.('.pb-hud')) return;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        return;
+      }
+      if (
+        gameMode === 'perched' &&
+        scrollAlpha > 0.5 &&
+        !document.querySelector('#siteRoot.is-shown') &&
+        e.target?.closest?.('#heroSticky') &&
+        !e.target?.closest?.('button, a, .rd-topbar, .pb-hud, .rd-footer, .rd-home-footer-wrap, .rd-panel, [data-cta-cursor]')
+      ) {
+        tapStart.x = e.clientX;
+        tapStart.y = e.clientY;
+        tapStart.valid = true;
+      } else {
+        tapStart.valid = false;
+      }
+    };
+    const onPointerUp = (e) => {
+      if (!tapStart.valid) return;
+      const dx = e.clientX - tapStart.x;
+      const dy = e.clientY - tapStart.y;
+      tapStart.valid = false;
+      if (
+        gameMode === 'perched' &&
+        scrollAlpha > 0.5 &&
+        Math.hypot(dx, dy) < 10 &&
+        !document.querySelector('#siteRoot.is-shown')
+      ) {
+        startGame();
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      }
     };
     const onPointerMove = (e) => {
       pointer.x = e.clientX;
@@ -310,6 +343,7 @@ export default function PixelBirdGame() {
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', updateScrollAlpha, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('keydown', onKeyDown);
@@ -494,6 +528,7 @@ export default function PixelBirdGame() {
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', updateScrollAlpha);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onKeyDown);

@@ -471,6 +471,7 @@ export default function HeroStory({ footerRef }) {
   const leftNoteRef = useRef(null);
   const rightStoryRef = useRef(null);
   const mobileStoryRef = useRef(null);
+  const phoneNoteRef = useRef(null);
 
   useEffect(() => {
     const trackEl = trackRef.current;
@@ -723,30 +724,45 @@ export default function HeroStory({ footerRef }) {
         rebuildTrailFBOs();
       }
 
-      const isCompact = vw <= 1040;
+      const isPhone = vw <= 767;
+      const isTablet = vw > 767 && vw <= 1040;
+
       if (mobileStoryRef.current) {
-        const footerReserve = vw <= 640 ? 98 : 76;
-        mobileStoryRef.current.style.bottom = isCompact ? `${footerReserve}px` : '';
+        mobileStoryRef.current.style.bottom = isPhone ? '114px' : '';
       }
 
-      if (isCompact) {
-        const footerReserve = vw <= 640 ? 98 : 76;
+      if (isPhone) {
+        const footerReserve = 114;
         const mobileStoryH = mobileStoryRef.current
-          ? Math.max(145, mobileStoryRef.current.offsetHeight)
-          : 168;
-        const navH = vw <= 767 ? 64 : 76;
+          ? Math.max(120, mobileStoryRef.current.offsetHeight)
+          : 136;
+        const navH = 64;
         const availBottom = vh - footerReserve - mobileStoryH - 12;
-        const availH = Math.max(150, availBottom - navH - 8);
+        const availH = Math.max(170, availBottom - navH - 10);
         portraitRect.w = clamp(
-          Math.min(260, Math.round(vw * 0.56), Math.round(availH * 0.88 * (340 / 404))),
-          132,
-          260
+          Math.min(300, Math.round(vw * 0.70), Math.round(availH * 0.94 * (340 / 404))),
+          175,
+          300
         );
         portraitRect.h = Math.round(portraitRect.w * (404 / 340));
-        portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
+        const shiftX = portraitRect.x + portraitRect.w + 88 > vw ? -6 : 0;
+        portraitRect.x =
+          Math.round(((vw - portraitRect.w) / 2 + shiftX) / activeGrid) * activeGrid;
         portraitRect.y =
-          Math.round((navH + 6 + Math.max(0, (availH - portraitRect.h) * 0.5)) / activeGrid) *
+          Math.round((navH + 10 + Math.max(0, (availH - portraitRect.h) * 0.5)) / activeGrid) *
           activeGrid;
+
+        if (phoneNoteRef.current) {
+          const noteTop = Math.max(navH + 6, portraitRect.y - 16);
+          const noteLeft = Math.min(portraitRect.x + portraitRect.w - 42, vw - 116);
+          phoneNoteRef.current.style.left = `${noteLeft}px`;
+          phoneNoteRef.current.style.top = `${noteTop}px`;
+        }
+      } else if (isTablet) {
+        portraitRect.w = clamp(Math.round(vw * 0.31), 236, 320);
+        portraitRect.h = Math.round(portraitRect.w * (404 / 340));
+        portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
+        portraitRect.y = Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 14;
       } else {
         portraitRect.w = Math.min(340, Math.round(vw * 0.27));
         portraitRect.h = Math.round(portraitRect.w * (404 / 340));
@@ -755,7 +771,9 @@ export default function HeroStory({ footerRef }) {
       }
 
       const midY = portraitRect.y + Math.round(portraitRect.h * 0.47);
-      const sideGap = Math.max(18, Math.min(30, vw * 0.022));
+      const sideGap = isTablet
+        ? Math.max(16, Math.min(26, vw * 0.02))
+        : Math.max(18, Math.min(30, vw * 0.022));
 
       if (leftNoteRef.current) {
         leftNoteRef.current.style.right = `${vw - portraitRect.x + sideGap}px`;
@@ -1299,11 +1317,15 @@ export default function HeroStory({ footerRef }) {
         scrollCueRef.current.style.opacity = cueAlpha.toFixed(3);
       }
 
-      // Act 3A: Left handwritten "that's me!" + curved arrow
+      // Act 3A: Left handwritten "that's me!" + curved arrow (tablet/desktop) & top-right phone note
       const act3AT = smoothstep(0.66, 0.76, p);
       if (leftNoteRef.current) {
         leftNoteRef.current.style.opacity = act3AT.toFixed(3);
         leftNoteRef.current.style.transform = `translate(${((1 - act3AT) * -22).toFixed(2)}px, -50%)`;
+      }
+      if (phoneNoteRef.current) {
+        phoneNoteRef.current.style.opacity = act3AT.toFixed(3);
+        phoneNoteRef.current.style.transform = `translateY(${((1 - act3AT) * -10).toFixed(2)}px)`;
       }
 
       // Act 3B: Right 5-line bio block & compact mobile caption
@@ -1323,9 +1345,12 @@ export default function HeroStory({ footerRef }) {
       // End-scroll fixed footer reveal — synced with SiteShell header bottomAlpha (0.86 -> 0.96)
       if (footerRef?.current) {
         const footerAlpha = prefersReduced ? 1 : smoothstep(0.86, 0.96, p);
+        const isFooterActive = footerAlpha > 0.5;
         footerRef.current.style.opacity = footerAlpha.toFixed(3);
         footerRef.current.style.transform = `translateY(${((1 - footerAlpha) * 10).toFixed(2)}px)`;
-        footerRef.current.style.pointerEvents = footerAlpha > 0.5 ? 'auto' : 'none';
+        footerRef.current.style.visibility = footerAlpha > 0.02 ? 'visible' : 'hidden';
+        footerRef.current.style.pointerEvents = isFooterActive ? 'auto' : 'none';
+        footerRef.current.classList.toggle('is-inactive', !isFooterActive);
       }
     };
 
@@ -1703,9 +1728,28 @@ export default function HeroStory({ footerRef }) {
           </div>
         </div>
 
-        {/* Responsive Compact Caption for Tablet & Phone Viewports */}
+        {/* Act 3C: Phone Top-Right Handwritten "that's me!" + Delicate Curved Arrow */}
+        <div className="rd-phone-annotation" ref={phoneNoteRef} aria-hidden="true">
+          <span className="rd-phone-hand">that&apos;s me!</span>
+          <svg className="rd-phone-arrow" viewBox="0 0 74 44" fill="none">
+            <path
+              d="M64 6 C 48 26, 28 34, 10 30"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M19 23 L 9 30 L 18 37"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+
+        {/* Responsive Compact Caption for Phone Viewports (borderless, text only) */}
         <div className="rd-mobile-story" ref={mobileStoryRef}>
-          <span className="rd-mobile-hand">that&apos;s me!</span>
           <p className="rd-right-lead">
             i <span className="try-to">(try to)</span> turn{' '}
             <span className="hl-butter">user behavior</span> and messy data into{' '}
