@@ -240,7 +240,7 @@ export default function AboutSection() {
           <div className="ab-closing-col ab-closing-col--right">
             <h2 className="ab-closing-heading">say hi about:</h2>
             <p className="ab-closing-text">
-              pm, ai-pm, product analytics, graphic/ui/ux design, or a good playlist.
+              pm, ai-pm, graphic/ui/ux design, or a good playlist.
             </p>
             <div className="ab-close-actions">
               <VikiLink
