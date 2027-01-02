@@ -204,18 +204,6 @@ export default function AboutSection() {
               <p key={idx}>{text}</p>
             ))}
           </div>
-
-          <aside
-            className="ab-landed-mobile"
-            aria-label={aboutSection.highlights?.[0]?.heading || 'how i landed here'}
-          >
-            <h2 className="ab-closing-heading">
-              {aboutSection.highlights?.[0]?.heading || 'how i landed here'}
-            </h2>
-            <p className="ab-closing-text">
-              {aboutSection.highlights?.[0]?.text}
-            </p>
-          </aside>
         </div>
 
         {/* Right Beaded Photo Garland (3 frames, staggered) */}

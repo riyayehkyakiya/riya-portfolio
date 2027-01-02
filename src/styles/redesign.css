@@ -2210,10 +2210,6 @@ body [role='radio'] {
   text-shadow: 0 0 12px rgba(253, 251, 247, 0.68);
 }
 
-.ab-landed-mobile {
-  display: none;
-}
-
 /* 2-Column Architectural Closing Band: How I Landed Here | Say Hi About */
 .ab-closing {
   max-width: 920px;
@@ -2825,9 +2821,9 @@ body [role='radio'] {
     order: 0;
     max-width: none;
     justify-self: stretch;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-height) + env(safe-area-inset-top) + 10px);
     text-align: left;
     padding-top: 6px;
   }
@@ -2844,33 +2840,12 @@ body [role='radio'] {
 
   .ab-copy {
     text-align: left;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 11px;
   }
 
   .ab-copy p {
-    font-size: 14px;
-    line-height: 1.56;
-  }
-
-  .ab-landed-mobile {
-    display: block;
-    margin: auto 0;
-    padding: 15px 14px 16px;
-    background: rgba(253, 251, 247, 0.86);
-    border: 1px solid rgba(20, 20, 19, 0.14);
-    text-align: left;
-  }
-
-  .ab-landed-mobile .ab-closing-heading {
-    font-size: 14.5px;
-    margin-bottom: 7px;
-  }
-
-  .ab-landed-mobile .ab-closing-text {
-    font-size: 13.5px;
+    font-size: clamp(13px, 3.6vw, 14px);
     line-height: 1.54;
-    max-width: none;
   }
 
   .ab-garland-card {
@@ -2912,23 +2887,23 @@ body [role='radio'] {
   }
 
   .ab-closing-divider {
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
 
   .ab-closing-grid {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 28px;
   }
 
   .ab-closing-col--left {
-    display: none;
+    padding-right: 0;
   }
 
   .ab-closing-col--right {
     padding-left: 0;
-    padding-top: 0;
+    padding-top: 28px;
     border-left: none;
-    border-top: none;
+    border-top: 1px solid var(--rd-line);
   }
 
   .wk-quad-grid {
@@ -3025,6 +3000,11 @@ body [role='radio'] {
 @media (max-width: 349px) {
   .ab-triptych {
     grid-template-columns: 1fr;
+  }
+
+  .ab-col-center {
+    position: static;
+    top: auto;
   }
 }
 
