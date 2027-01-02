@@ -524,8 +524,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  padding: 0 0 28px;
-  border-bottom: 1px solid rgba(20, 20, 19, 0.12);
+  padding: 0 0 18px;
 }
 
 .sdeck-mobile-hint {
@@ -555,12 +554,12 @@
   }
 }
 
-/* ── Tablet & Phone One-by-One Vertical Stack ─────────────────────────── */
+/* Tablet & Phone One-by-One Vertical Stack */
 @media (max-width: 1080px), (hover: none) and (pointer: coarse) and (max-width: 1366px) {
   .sdeck-intro {
     width: 100%;
     max-width: 1180px;
-    padding: calc(var(--nav-height, 64px) + 14px) clamp(20px, 4vw, 48px) 16px;
+    padding: calc(var(--nav-height, 64px) + 14px) clamp(20px, 4vw, 48px) 12px;
     box-sizing: border-box;
   }
 
@@ -568,9 +567,14 @@
     max-width: 100%;
   }
 
+  .sdeck-subtitle {
+    font-size: 15px;
+    line-height: 1.56;
+  }
+
   .sdeck-mobile-hint {
     display: block;
-    margin: 10px 0 0;
+    margin: 14px 0 0;
     font-family: var(--font-code, 'Space Mono', monospace);
     font-size: 10.5px;
     letter-spacing: 0.06em;
@@ -584,7 +588,7 @@
 
   .sdeck-track {
     height: auto !important;
-    padding: 8px 0 32px;
+    padding: 6px 0 32px;
   }
 
   .sdeck-stage {
@@ -652,27 +656,25 @@
   }
 }
 
-/* ── Phone Alignment & Compact Header ──────────────────────────────────── */
+/* Phone Alignment & Compact Header */
 @media (max-width: 767px) {
   .sdeck-intro {
-    padding: calc(var(--nav-height, 64px) + 12px) 20px 12px;
-  }
-
-  .sdeck-stage {
-    padding: 0 20px;
-    gap: 14px;
-  }
-
-  .sdeck-closing {
-    padding: 24px 20px 8px;
-  }
-
-  .sdeck-card {
-    border-radius: 10px;
+    padding: calc(var(--nav-height, 64px) + 8px) 20px 10px;
   }
 
   .sdeck-intro-top {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
+  }
+
+  .sdeck-back-btn {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px 8px 6px 0;
+    box-sizing: border-box;
+  }
+
+  .sdeck-back-label {
+    display: none !important;
   }
 
   .sdeck-read-time--top {
@@ -681,6 +683,9 @@
 
   .sdeck-read-time--mobile {
     display: inline-block;
+    margin-left: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .sdeck-proto-label-desktop {
@@ -695,7 +700,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .sdeck-heading-actions {
@@ -710,6 +715,55 @@
     padding: 7px 14px;
     font-size: 10.5px;
     min-height: 34px;
+    box-sizing: border-box;
+  }
+
+  .sdeck-subtitle {
+    font-size: 14.5px;
+    line-height: 1.56;
+    max-width: 100%;
+  }
+
+  .sdeck-mobile-hint {
+    margin: 12px 0 0;
+    font-size: 10px;
+  }
+
+  .sdeck-track {
+    padding: 4px 0 24px;
+  }
+
+  .sdeck-stage {
+    padding: 0 20px;
+    gap: 14px;
+  }
+
+  .sdeck-card {
+    border-radius: 10px;
+  }
+
+  .sdeck-closing {
+    padding: 16px 20px 8px;
+  }
+
+  .sdeck-closing-nav {
+    gap: 10px 16px;
+    padding: 0 0 16px;
+  }
+
+  .sdeck-closing-nav .viki-raw-link {
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .sdeck-closing-nav .viki-raw-link > span[aria-hidden='true'] {
+    min-width: 0 !important;
+  }
+
+  .sdeck-closing-nav .viki-raw-link:nth-child(2) {
     margin-left: auto;
+    text-align: right;
   }
 }

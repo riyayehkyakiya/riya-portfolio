@@ -456,7 +456,6 @@ export default function SlideDeckCaseStudy({ project }) {
             />
           </div>
           <div className="sdeck-heading-actions">
-            <span className="sdeck-read-time sdeck-read-time--mobile">{readTimeLabel}</span>
             {project.liveDemo?.url && (
               <a
                 href={project.liveDemo.url}
@@ -473,6 +472,7 @@ export default function SlideDeckCaseStudy({ project }) {
                 <span className="sdeck-proto-label-mobile">PROTOTYPE ↗</span>
               </a>
             )}
+            <span className="sdeck-read-time sdeck-read-time--mobile">{readTimeLabel}</span>
           </div>
         </div>
 

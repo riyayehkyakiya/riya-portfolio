@@ -506,6 +506,8 @@ const PROJECT_LENSES = {
   },
 };
 
+const COMPACT_WORK_QUERY = '(max-width: 767px), (max-height: 500px)';
+
 export default function WorkSection() {
   const navigate = useNavigate();
 
@@ -517,7 +519,12 @@ export default function WorkSection() {
   const ovCoverBoxRef = useRef(null);
   const overlayScrollRef = useRef(null);
 
+  const [isCompactWork, setIsCompactWork] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia(COMPACT_WORK_QUERY).matches;
+  });
   const [entered, setEntered] = useState(false);
+  const [isGalleryFocused, setIsGalleryFocused] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const [overlayIdx, setOverlayIdx] = useState(null);
   const [overlayVisible, setOverlayVisible] = useState(false);
@@ -535,6 +542,22 @@ export default function WorkSection() {
   const uiStateRef = useRef({ overlayOpen: false, listOpen: false });
   const galleryApiRef = useRef(null);
   const detailsTimerRef = useRef(null);
+
+  // Sync compact work breakpoint (phones and compressed viewports show the Work List directly)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(COMPACT_WORK_QUERY);
+    const handleChange = (e) => {
+      setIsCompactWork(e.matches);
+    };
+    setIsCompactWork(mq.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    mq.addListener(handleChange);
+    return () => mq.removeListener(handleChange);
+  }, []);
 
   const auraDataUrl = useMemo(() => {
     if (typeof document === 'undefined') return '';
@@ -560,25 +583,25 @@ export default function WorkSection() {
     [auraDataUrl]
   );
 
-  // Keep Lenis paused while in 3D gallery walk mode; resume when overlay/list is open or on unmount
+  // Keep Lenis paused while in 3D gallery walk mode; resume in compact list mode, overlay/list, or unmount
   useEffect(() => {
     uiStateRef.current = {
       overlayOpen: overlayIdx !== null,
-      listOpen,
+      listOpen: isCompactWork || listOpen,
     };
-    if (overlayIdx !== null || listOpen) {
+    if (isCompactWork || overlayIdx !== null || listOpen) {
       pillRef.current?.classList.remove('is-visible');
       hoverCardRef.current?.classList.remove('is-visible');
       setHoveredIdx(null);
     }
     const lenis = window.__lenis;
     if (!lenis) return;
-    if (overlayIdx !== null || listOpen) {
+    if (isCompactWork || overlayIdx !== null || listOpen) {
       lenis.start?.();
     } else {
       lenis.stop?.();
     }
-  }, [overlayIdx, listOpen]);
+  }, [isCompactWork, overlayIdx, listOpen]);
 
   useEffect(() => {
     return () => {
@@ -611,6 +634,16 @@ export default function WorkSection() {
       setOverlayVisible(true);
       setCoverHiddenDuringFly(false);
       setOverlayDetailsShown(true);
+      return;
+    }
+
+    if (isCompactWork) {
+      setCoverHiddenDuringFly(false);
+      setOverlayDetailsShown(true);
+      requestAnimationFrame(() => {
+        setOverlayVisible(true);
+        if (overlayScrollRef.current) overlayScrollRef.current.scrollTop = 0;
+      });
       return;
     }
 
@@ -667,10 +700,19 @@ export default function WorkSection() {
       setOverlayDetailsShown(false);
     }, reduced ? 0 : 300);
 
-    if (focusLast && galleryApiRef.current) {
+    if (focusLast && !isCompactWork && galleryApiRef.current) {
       galleryApiRef.current.focusLastViewed();
     }
   };
+
+  useEffect(() => {
+    if (!isCompactWork || overlayIdx === null) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeProjectOverlay(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCompactWork, overlayIdx]);
 
   const openListView = () => {
     setOverlayVisible(false);
@@ -693,8 +735,17 @@ export default function WorkSection() {
   const openProjectOverlayRef = useRef(openProjectOverlay);
   openProjectOverlayRef.current = openProjectOverlay;
 
-  // Main Three.js Curved Ring Corridor Lifecycle
+  // Main Three.js Curved Ring Corridor Lifecycle (disabled on compact / phone viewports)
   useEffect(() => {
+    if (isCompactWork) {
+      setIsGalleryFocused(false);
+      setEntered(false);
+      setHoveredIdx(null);
+      galleryApiRef.current = null;
+      window.__lenis?.start?.();
+      return undefined;
+    }
+
     const stageEl = stageRef.current;
     const canvasHost = canvasRef.current;
     const veilEl = veilRef.current;
@@ -943,7 +994,7 @@ export default function WorkSection() {
       const w = stageEl.clientWidth || window.innerWidth;
       const h = stageEl.clientHeight || window.innerHeight;
       if (w < h) {
-        return { th, r: 14.3, yaw: -0.28, y: 1.62, pitch: 0.08 };
+        return { th, r: 14.4, yaw: -0.28, y: 1.72, pitch: 0.04 };
       }
       return { th, r: 15.6, yaw: -0.3, y: 1.92, pitch: -0.12 };
     };
@@ -951,8 +1002,8 @@ export default function WorkSection() {
       const w = stageEl.clientWidth || window.innerWidth;
       const h = stageEl.clientHeight || window.innerHeight;
       const isPortrait = w < h;
-      const focusDist = isPortrait ? 2.75 : 4.26;
-      const focusY = isPortrait ? PY - 0.16 : PY - 0.52;
+      const focusDist = isPortrait ? 3.55 : 4.26;
+      const focusY = isPortrait ? PY - 0.12 : PY - 0.52;
       return wall === 'outer'
         ? { th: angle, r: R - focusDist, yaw: Math.PI / 2, y: focusY, pitch: 0 }
         : { th: angle, r: RIN + focusDist, yaw: -Math.PI / 2, y: focusY, pitch: 0 };
@@ -1074,6 +1125,7 @@ export default function WorkSection() {
       const nearAngle = shortestAngle(angle, currentPose.th);
       const toPose = getFocusPose(nearAngle, wall);
       focusedMesh = mesh;
+      setIsGalleryFocused(true);
 
       if (reducedMotionMq.matches) {
         currentPose = { ...toPose };
@@ -1100,6 +1152,7 @@ export default function WorkSection() {
       const walkTh = currentPose.th + D;
       const toPose = getWalkPose(walkTh);
       focusedMesh = null;
+      setIsGalleryFocused(false);
       hidePill();
 
       if (reducedMotionMq.matches) {
@@ -1494,75 +1547,101 @@ export default function WorkSection() {
         (t) => t.dispose()
       );
       renderer.dispose();
+      galleryApiRef.current = null;
+      setIsGalleryFocused(false);
     };
-  }, [projects]);
+  }, [projects, isCompactWork]);
 
   const activeProject = overlayIdx !== null ? projects[overlayIdx] : null;
   const hoveredProject = hoveredIdx !== null ? projects[hoveredIdx] : null;
   const hudHidden = overlayIdx !== null || listOpen;
+  const showList = isCompactWork ? !activeProject : listOpen;
+  const sectionClassName = [
+    isCompactWork ? 'is-compact-list' : '',
+    !isCompactWork && hudHidden ? 'is-modal-open' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <section
       id="work-section"
       ref={stageRef}
-      className={hudHidden ? 'is-modal-open' : ''}
-      aria-label="Selected Work 3D Gallery"
+      className={sectionClassName}
+      aria-label={isCompactWork ? 'Selected Work' : 'Selected Work 3D Gallery'}
     >
-      <canvas ref={canvasRef} className="wg-canvas" />
+      {!isCompactWork && (
+        <>
+          <canvas ref={canvasRef} className="wg-canvas" />
 
-      <div ref={veilRef} className={`wg-veil ${entered ? 'is-cleared' : ''}`} aria-hidden="true" />
+          <div
+            ref={veilRef}
+            className={`wg-veil ${entered ? 'is-cleared' : ''}`}
+            aria-hidden="true"
+          />
 
-      {/* Gallery HUD */}
-      <div className={`wg-gui ${entered ? 'is-entered' : ''} ${hudHidden ? 'is-hidden' : ''}`}>
-        <div className="wg-caption">
-          <div className="wg-headline-row wg-reveal-ctrl" style={{ animationDelay: '380ms' }}>
-            <PixelHeading id="work-heading" text="work gallery" align="left" className="wg-pixel-heading" />
-            <VikiLink
-              label="VIEW ALL PROJECTS →"
-              srLabel="View all projects"
-              className="wg-view-all"
-              onClick={openListView}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Price-Tag Floating Cursor CTA */}
-      <div ref={pillRef} className="wg-cursor-pill" aria-hidden="true">
-        VIEW CASE STUDY ↗
-      </div>
-
-      {/* Floating Hover Tag Card anchored over hovered 3D exhibit */}
-      <div ref={hoverCardRef} className="wg-hover-card" aria-hidden="true">
-        {hoveredProject && (
-          <>
-            <div className="wg-hc-pills">
-              <span className="wg-hc-pill wg-hc-pill-basis">{hoveredProject.basis}</span>
-              <span className="wg-hc-pill">{hoveredProject.duration}</span>
+          {/* Gallery HUD */}
+          <div
+            className={`wg-gui ${entered ? 'is-entered' : ''} ${hudHidden ? 'is-hidden' : ''} ${
+              isGalleryFocused ? 'is-focused' : ''
+            }`.trim()}
+          >
+            <div className="wg-caption">
+              <div className="wg-headline-row wg-reveal-ctrl" style={{ animationDelay: '380ms' }}>
+                <PixelHeading
+                  id="work-heading"
+                  text="work gallery"
+                  align="left"
+                  className="wg-pixel-heading"
+                />
+                <VikiLink
+                  label="VIEW ALL PROJECTS →"
+                  srLabel="View all projects"
+                  className="wg-view-all"
+                  onClick={openListView}
+                />
+              </div>
             </div>
-            <dl className="wg-hc-rows">
-              <div className="wg-hc-row">
-                <dt>Role</dt>
-                <dd>{hoveredProject.cardRole}</dd>
-              </div>
-              <div className="wg-hc-row">
-                <dt>Domain</dt>
-                <dd>{hoveredProject.domain}</dd>
-              </div>
-              {hoveredProject.highlights?.[0] && (
-                <div className="wg-hc-row">
-                  <dt>Impact</dt>
-                  <dd className="wg-hc-impact">
-                    <strong>{hoveredProject.highlights[0].value}</strong>{' '}
-                    <span>{hoveredProject.highlights[0].label}</span>
-                  </dd>
+          </div>
+
+          {/* Price-Tag Floating Cursor CTA */}
+          <div ref={pillRef} className="wg-cursor-pill" aria-hidden="true">
+            VIEW CASE STUDY ↗
+          </div>
+
+          {/* Floating Hover Tag Card anchored over hovered 3D exhibit */}
+          <div ref={hoverCardRef} className="wg-hover-card" aria-hidden="true">
+            {hoveredProject && (
+              <>
+                <div className="wg-hc-pills">
+                  <span className="wg-hc-pill wg-hc-pill-basis">{hoveredProject.basis}</span>
+                  <span className="wg-hc-pill">{hoveredProject.duration}</span>
                 </div>
-              )}
-            </dl>
-            <div className="wg-hc-tap-cta">TAP EXHIBIT TO OPEN ↗</div>
-          </>
-        )}
-      </div>
+                <dl className="wg-hc-rows">
+                  <div className="wg-hc-row">
+                    <dt>Role</dt>
+                    <dd>{hoveredProject.cardRole}</dd>
+                  </div>
+                  <div className="wg-hc-row">
+                    <dt>Domain</dt>
+                    <dd>{hoveredProject.domain}</dd>
+                  </div>
+                  {hoveredProject.highlights?.[0] && (
+                    <div className="wg-hc-row">
+                      <dt>Impact</dt>
+                      <dd className="wg-hc-impact">
+                        <strong>{hoveredProject.highlights[0].value}</strong>{' '}
+                        <span>{hoveredProject.highlights[0].label}</span>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="wg-hc-tap-cta">TAP EXHIBIT TO OPEN ↗</div>
+              </>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Project Quick-View Overlay */}
       {activeProject && (
@@ -1577,9 +1656,9 @@ export default function WorkSection() {
                 type="button"
                 className="wg-ov-back"
                 data-cta-cursor
-                onClick={() => closeProjectOverlay(true)}
+                onClick={() => closeProjectOverlay(!isCompactWork)}
               >
-                ← Back to Gallery
+                {isCompactWork ? '← Back to Work' : '← Back to Gallery'}
               </button>
             </div>
 
@@ -1600,12 +1679,12 @@ export default function WorkSection() {
                   type="button"
                   className="wg-ov-metabtn"
                   data-cta-cursor
-                  onClick={() => closeProjectOverlay(true)}
+                  onClick={() => closeProjectOverlay(!isCompactWork)}
                 >
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6">
                     <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5" />
                   </svg>
-                  <span>Back to gallery</span>
+                  <span>{isCompactWork ? 'Back to work' : 'Back to gallery'}</span>
                 </button>
               </div>
             </div>
@@ -1784,41 +1863,53 @@ export default function WorkSection() {
       )}
 
       {/* List View (Editorial Typographic Index) */}
-      {listOpen && (
+      {showList && (
         <section
-          className={`wg-list-view ${listVisible ? 'is-open' : ''}`}
+          className={`wg-list-view ${isCompactWork || listVisible ? 'is-open' : ''} ${
+            isCompactWork ? 'is-compact-direct' : ''
+          }`.trim()}
           aria-label="Selected Work Index"
         >
           <div className="wg-list-inner">
-            <div className="wg-list-topbar">
-              <button
-                type="button"
-                className="wg-list-back"
-                data-cta-cursor=""
-                aria-label="Back to gallery"
-                onClick={() => closeListView(true)}
-              >
-                <svg
-                  className="wg-list-back-chevron"
-                  viewBox="0 0 10 16"
-                  width="10"
-                  height="16"
-                  fill="none"
-                  aria-hidden="true"
+            {!isCompactWork && (
+              <div className="wg-list-topbar">
+                <button
+                  type="button"
+                  className="wg-list-back"
+                  data-cta-cursor=""
+                  aria-label="Back to gallery"
+                  onClick={() => closeListView(true)}
                 >
-                  <polyline
-                    points="8.5,1.5 2,8 8.5,14.5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="square"
-                    strokeLinejoin="miter"
-                  />
-                </svg>
-                <span className="wg-list-back-label" aria-hidden="true">
-                  back to gallery
-                </span>
-              </button>
-            </div>
+                  <svg
+                    className="wg-list-back-chevron"
+                    viewBox="0 0 10 16"
+                    width="10"
+                    height="16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <polyline
+                      points="8.5,1.5 2,8 8.5,14.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="square"
+                      strokeLinejoin="miter"
+                    />
+                  </svg>
+                  <span className="wg-list-back-label" aria-hidden="true">
+                    back to gallery
+                  </span>
+                </button>
+              </div>
+            )}
+            {isCompactWork && (
+              <PixelHeading
+                id="work-list-heading"
+                text="work"
+                align="left"
+                className="wg-list-heading"
+              />
+            )}
             <div className="wg-list-body">
               <div className="wg-list" role="list">
                 {projects.map((p, idx) => (
@@ -1828,14 +1919,22 @@ export default function WorkSection() {
                     role="listitem"
                     className="wg-list-row"
                     data-cta-cursor=""
-                    onMouseEnter={() => setHoveredListSlug(p.slug)}
-                    onMouseLeave={() =>
-                      setHoveredListSlug((prev) => (prev === p.slug ? null : prev))
-                    }
-                    onFocus={() => setHoveredListSlug(p.slug)}
-                    onBlur={() =>
-                      setHoveredListSlug((prev) => (prev === p.slug ? null : prev))
-                    }
+                    onMouseEnter={() => {
+                      if (!isCompactWork) setHoveredListSlug(p.slug);
+                    }}
+                    onMouseLeave={() => {
+                      if (!isCompactWork) {
+                        setHoveredListSlug((prev) => (prev === p.slug ? null : prev));
+                      }
+                    }}
+                    onFocus={() => {
+                      if (!isCompactWork) setHoveredListSlug(p.slug);
+                    }}
+                    onBlur={() => {
+                      if (!isCompactWork) {
+                        setHoveredListSlug((prev) => (prev === p.slug ? null : prev));
+                      }
+                    }}
                     onClick={() => openProjectOverlay(idx)}
                   >
                     <span className="wg-list-glyph" aria-hidden="true">
@@ -1862,72 +1961,74 @@ export default function WorkSection() {
                   </button>
                 ))}
               </div>
-              <div className="wg-list-stage" aria-hidden="true">
-                {(() => {
-                  const hoveredProject =
-                    projects.find((item) => item.slug === hoveredListSlug) || null;
-                  const hasActiveMockups = Boolean(hoveredProject?.listHoverMockups?.length);
-                  return (
-                    <div className={`wg-list-idle ${hasActiveMockups ? 'is-hidden' : ''}`}>
-                      <div className="wg-list-perch">
-                        <svg
-                          className="wg-list-bird"
-                          viewBox="0 0 5 5"
-                          width="25"
-                          height="25"
-                          shapeRendering="crispEdges"
-                          aria-hidden="true"
-                        >
-                          <rect x="1" y="0" width="2" height="1" fill="#141413" />
-                          <rect x="0" y="1" width="2" height="1" fill="#141413" />
-                          <rect className="wg-list-bird-eye" x="2" y="1" width="1" height="1" fill="#FDFBF7" />
-                          <rect x="3" y="1" width="1" height="1" fill="#141413" />
-                          <rect x="4" y="1" width="1" height="1" fill="#C85A3A" />
-                          <rect x="1" y="2" width="3" height="1" fill="#141413" />
-                          <rect x="1" y="3" width="2" height="1" fill="#141413" />
-                          <rect x="1" y="4" width="1" height="1" fill="#141413" />
-                          <rect x="3" y="4" width="1" height="1" fill="#141413" />
-                        </svg>
-                        <span className="wg-list-perch-line" />
+              {!isCompactWork && (
+                <div className="wg-list-stage" aria-hidden="true">
+                  {(() => {
+                    const hoveredProject =
+                      projects.find((item) => item.slug === hoveredListSlug) || null;
+                    const hasActiveMockups = Boolean(hoveredProject?.listHoverMockups?.length);
+                    return (
+                      <div className={`wg-list-idle ${hasActiveMockups ? 'is-hidden' : ''}`}>
+                        <div className="wg-list-perch">
+                          <svg
+                            className="wg-list-bird"
+                            viewBox="0 0 5 5"
+                            width="25"
+                            height="25"
+                            shapeRendering="crispEdges"
+                            aria-hidden="true"
+                          >
+                            <rect x="1" y="0" width="2" height="1" fill="#141413" />
+                            <rect x="0" y="1" width="2" height="1" fill="#141413" />
+                            <rect className="wg-list-bird-eye" x="2" y="1" width="1" height="1" fill="#FDFBF7" />
+                            <rect x="3" y="1" width="1" height="1" fill="#141413" />
+                            <rect x="4" y="1" width="1" height="1" fill="#C85A3A" />
+                            <rect x="1" y="2" width="3" height="1" fill="#141413" />
+                            <rect x="1" y="3" width="2" height="1" fill="#141413" />
+                            <rect x="1" y="4" width="1" height="1" fill="#141413" />
+                            <rect x="3" y="4" width="1" height="1" fill="#141413" />
+                          </svg>
+                          <span className="wg-list-perch-line" />
+                        </div>
+                        <span className="wg-list-idle-hint">
+                          {hoveredListSlug === null
+                            ? 'hover a project to preview'
+                            : 'click to open case study'}
+                        </span>
                       </div>
-                      <span className="wg-list-idle-hint">
-                        {hoveredListSlug === null
-                          ? 'hover a project to preview'
-                          : 'click to open case study'}
-                      </span>
-                    </div>
-                  );
-                })()}
-                {projects
-                  .filter((p) => p.listHoverMockups?.length)
-                  .map((p) => (
-                    <div
-                      key={p.slug}
-                      className={`wg-list-mockups ${hoveredListSlug === p.slug ? 'is-visible' : ''}`}
-                    >
-                      <div className="wg-list-phones">
-                        {p.listHoverMockups.slice(0, 2).map((mockup, mIdx) => (
-                          <img
-                            key={mockup.src}
-                            src={mockup.src}
-                            alt={mockup.alt || ''}
-                            loading="eager"
-                            decoding="async"
-                            className={`wg-list-phone ${mIdx === 0 ? 'wg-list-phone--back' : 'wg-list-phone--front'}`}
-                          />
-                        ))}
+                    );
+                  })()}
+                  {projects
+                    .filter((p) => p.listHoverMockups?.length)
+                    .map((p) => (
+                      <div
+                        key={p.slug}
+                        className={`wg-list-mockups ${hoveredListSlug === p.slug ? 'is-visible' : ''}`}
+                      >
+                        <div className="wg-list-phones">
+                          {p.listHoverMockups.slice(0, 2).map((mockup, mIdx) => (
+                            <img
+                              key={mockup.src}
+                              src={mockup.src}
+                              alt={mockup.alt || ''}
+                              loading="eager"
+                              decoding="async"
+                              className={`wg-list-phone ${mIdx === 0 ? 'wg-list-phone--back' : 'wg-list-phone--front'}`}
+                            />
+                          ))}
+                        </div>
+                        <div className="wg-list-mockups-caption">
+                          {p.listHoverIntro ||
+                            p.listHoverMockups
+                              .slice(0, 2)
+                              .map((m) => m.caption)
+                              .filter(Boolean)
+                              .join(' · ')}
+                        </div>
                       </div>
-                      <div className="wg-list-mockups-caption">
-                        {p.listHoverIntro ||
-                          p.listHoverMockups
-                            .slice(0, 2)
-                            .map((m) => m.caption)
-                            .filter(Boolean)
-                            .join(' · ')}
-                      </div>
-                    </div>
-                  ))}
-              </div>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
         </section>

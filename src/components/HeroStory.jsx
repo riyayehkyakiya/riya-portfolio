@@ -727,47 +727,66 @@ export default function HeroStory({ footerRef }) {
       const isPhone = vw <= 767;
       const isTablet = vw > 767 && vw <= 1040;
 
-      if (mobileStoryRef.current) {
-        mobileStoryRef.current.style.bottom = isPhone ? '114px' : '';
-      }
-
       if (isPhone) {
-        const footerReserve = 114;
-        const mobileStoryH = mobileStoryRef.current
-          ? Math.max(120, mobileStoryRef.current.offsetHeight)
-          : 136;
         const navH = 64;
-        const availBottom = vh - footerReserve - mobileStoryH - 12;
-        const availH = Math.max(170, availBottom - navH - 10);
+        const footerReserve = 112;
+        const bioH = mobileStoryRef.current
+          ? Math.max(64, mobileStoryRef.current.offsetHeight)
+          : 78;
+        const bioGap = clamp(Math.round(vh * 0.03), 18, 28);
+        const topPad = clamp(Math.round(vh * 0.032), 14, 30);
+        const maxPortraitH = Math.max(
+          165,
+          vh - navH - topPad - bioGap - bioH - footerReserve - 16
+        );
+
         portraitRect.w = clamp(
-          Math.min(300, Math.round(vw * 0.70), Math.round(availH * 0.94 * (340 / 404))),
-          175,
-          300
+          Math.min(286, Math.round(vw * 0.68), Math.round(maxPortraitH * (340 / 404))),
+          168,
+          286
         );
         portraitRect.h = Math.round(portraitRect.w * (404 / 340));
-        const shiftX = portraitRect.x + portraitRect.w + 88 > vw ? -6 : 0;
-        portraitRect.x =
-          Math.round(((vw - portraitRect.w) / 2 + shiftX) / activeGrid) * activeGrid;
+        const extraH = Math.max(0, maxPortraitH - portraitRect.h);
+        portraitRect.x = Math.round(((vw - portraitRect.w) / 2) / activeGrid) * activeGrid;
         portraitRect.y =
-          Math.round((navH + 10 + Math.max(0, (availH - portraitRect.h) * 0.5)) / activeGrid) *
-          activeGrid;
+          Math.round((navH + topPad + extraH * 0.18) / activeGrid) * activeGrid;
+
+        if (mobileStoryRef.current) {
+          mobileStoryRef.current.style.top = `${portraitRect.y + portraitRect.h + bioGap}px`;
+          mobileStoryRef.current.style.bottom = '';
+        }
 
         if (phoneNoteRef.current) {
-          const noteTop = Math.max(navH + 6, portraitRect.y - 16);
-          const noteLeft = Math.min(portraitRect.x + portraitRect.w - 42, vw - 116);
+          const noteLeft = clamp(
+            portraitRect.x + Math.round(portraitRect.w * 0.62),
+            Math.round(vw * 0.54),
+            vw - 118
+          );
+          const noteTop = Math.max(navH + 2, portraitRect.y - 10);
           phoneNoteRef.current.style.left = `${noteLeft}px`;
           phoneNoteRef.current.style.top = `${noteTop}px`;
         }
-      } else if (isTablet) {
-        portraitRect.w = clamp(Math.round(vw * 0.31), 236, 320);
-        portraitRect.h = Math.round(portraitRect.w * (404 / 340));
-        portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
-        portraitRect.y = Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 14;
       } else {
-        portraitRect.w = Math.min(340, Math.round(vw * 0.27));
-        portraitRect.h = Math.round(portraitRect.w * (404 / 340));
-        portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
-        portraitRect.y = Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 18;
+        if (mobileStoryRef.current) {
+          mobileStoryRef.current.style.top = '';
+          mobileStoryRef.current.style.bottom = '';
+        }
+        if (phoneNoteRef.current) {
+          phoneNoteRef.current.style.left = '';
+          phoneNoteRef.current.style.top = '';
+        }
+
+        if (isTablet) {
+          portraitRect.w = clamp(Math.round(vw * 0.31), 236, 320);
+          portraitRect.h = Math.round(portraitRect.w * (404 / 340));
+          portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
+          portraitRect.y = Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 14;
+        } else {
+          portraitRect.w = Math.min(340, Math.round(vw * 0.27));
+          portraitRect.h = Math.round(portraitRect.w * (404 / 340));
+          portraitRect.x = Math.round((vw - portraitRect.w) / 2 / activeGrid) * activeGrid;
+          portraitRect.y = Math.round((vh - portraitRect.h) / 2 / activeGrid) * activeGrid - 18;
+        }
       }
 
       const midY = portraitRect.y + Math.round(portraitRect.h * 0.47);
@@ -1756,9 +1775,6 @@ export default function HeroStory({ footerRef }) {
             <strong>product strategy</strong>, <strong>growth experiments</strong>, and{' '}
             <span className="hl-terra">ai experiences</span>.
           </p>
-          <div className="rd-right-cta rd-mobile-cta">
-            <VikiLink to="/work" label="VIEW WORK →" srLabel="View selected work" />
-          </div>
         </div>
       </div>
     </section>
