@@ -264,7 +264,13 @@ export const portfolioData = {
       accentHex: '#C85A3A',
       cardImage: asset('/cover-pixelpay.jpg'),
       cardVisualType: 'pixelpay',
+      directCaseStudy: true,
       bannerRole: 'Core PM · Experimentation & Monetization',
+      readTime: '~4 min read',
+      pmFocus: 'Activation · Merchant Growth',
+      deckHeadline: 'PixelPay: Merchant Growth',
+      deckSubtitle:
+        'A PM growth case study diagnosing why Indian kiranas, salons, and local shops stall after signing up for PixelPay, pairing merchant discovery with activation, settlement trust, and monetization strategy.',
       metadata: [
         { label: 'ROLE', value: 'Product Manager' },
         { label: 'FOCUS', value: 'Activation · Experimentation · Monetization' },
@@ -285,6 +291,20 @@ export const portfolioData = {
         { value: 'Funnel', label: 'Activation-to-Paid Diagnosis' },
         { value: 'A/B Tests', label: 'Hypothesis-Driven Roadmap' },
         { value: 'ARPU', label: 'Retention-Safe Monetization' },
+      ],
+      slides: [
+        {
+          index: '01',
+          label: 'Overview',
+          caption: 'Why merchant sign-ups stall before daily habits, funnel drop-off stages, core thesis, and early activation goals',
+          src: asset('/pixelpay/01_Overview.png'),
+        },
+        {
+          index: '02',
+          label: 'Discovery',
+          caption: 'Merchant interviews across Pune, Mumbai, and Bengaluru showing how cash anxiety drives churn and defining target persona Asha Sharma',
+          src: asset('/pixelpay/02_Discovery.png'),
+        },
       ],
       sections: [
         {

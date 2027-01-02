@@ -688,6 +688,10 @@
     flex-shrink: 0;
   }
 
+  .sdeck-read-time--mobile:only-child {
+    margin-left: 0;
+  }
+
   .sdeck-proto-label-desktop {
     display: none;
   }
