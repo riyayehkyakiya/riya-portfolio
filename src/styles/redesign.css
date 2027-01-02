@@ -2625,6 +2625,10 @@ body [role='radio'] {
     gap: 16px;
   }
 
+  .rd-nav-links .viki-raw-link {
+    padding: 8px 2px;
+  }
+
   .rd-page-head {
     padding: 14px 20px 14px;
   }

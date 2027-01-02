@@ -22,10 +22,9 @@ export const portfolioData = {
     name: 'riya nigam',
     email: 'riya.nigam.2705@gmail.com',
     /**
-     * When your resume PDF is ready, place it at `public/resume.pdf`
-     * and change this value to `'/resume.pdf'`.
+     * External resume PDF link (Google Drive share URL or local '/resume.pdf').
      */
-    resumeUrl: '',
+    resumeUrl: 'https://drive.google.com/file/d/1zVOLYgL1cFiRljr31zP40kksbH9DPdx6/view?usp=sharing',
     copyrightYear: '2026',
     footerNote: 'fueled by coffee & good playlists :)',
     socials: [

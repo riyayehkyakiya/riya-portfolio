@@ -16,7 +16,12 @@ export function useVikiScramble(text) {
   }, [text]);
 
   const trigger = useCallback(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(hover: none)').matches
+    ) {
+      return;
+    }
     cancelAnimationFrame(rafRef.current);
 
     const duration = 240;
